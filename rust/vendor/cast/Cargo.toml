@@ -1,0 +1,22 @@
+[package]
+name = "rustium-cast"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Stream Rustium downloads to TVs and phones: browser player, DLNA media server, Play on TV"
+
+[dependencies]
+anyhow = "1"
+bytes = "1"
+http-body-util = "0.1"
+httpdate = "1"
+hyper = { version = "1", features = ["http1", "server", "client"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+if-addrs = "0.14"
+log = "0.4"
+mime_guess = "2"
+percent-encoding = "2"
+quick-xml = "0.41"
+socket2 = { version = "0.6", features = ["all"] }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "fs", "io-util", "time", "sync", "macros"] }
+uuid = { version = "1", features = ["v4"] }

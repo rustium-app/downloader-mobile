@@ -1,0 +1,51 @@
+[package]
+name = "rustium-engine"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Multi-network segmented download engine for Rustium Downloader (mobile copy of rustium crates/engine at 8376b88, with Android network binding)"
+
+[dependencies]
+anyhow = "1"
+bytes = "1"
+dirs = "6"
+http = "1"
+http-body-util = "0.1"
+hyper = { version = "1", features = ["client", "http1"] }
+hyper-util = { version = "0.1", features = ["client-legacy", "http1", "tokio"] }
+hyper-rustls = { version = "0.27", default-features = false, features = ["http1", "tls12", "ring"] }
+# BitTorrent (Apache-2.0). Without its TLS features it would pull aws-lc-rs; instead SHA-1 comes
+# from the Windows crypto API (crypto-hash) and reqwest's rustls uses the ring provider below.
+librqbit = { version = "9.1", default-features = false }
+librqbit-core = { version = "9.1", default-features = false, features = ["sha1-crypto-hash"] }
+librqbit-sha1-wrapper = { version = "9.1", default-features = false, features = ["sha1-crypto-hash"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider"] }
+percent-encoding = "2"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "time", "sync", "net", "macros", "fs"] }
+tokio-util = "0.7"
+tower-service = "0.3"
+url = "2"
+webpki-roots = "1"
+
+[target.'cfg(target_os = "android")'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_NetworkManagement_Ndis",
+    "Win32_Networking_WinSock",
+    "Win32_System_IO",
+    "Win32_System_Ioctl",
+] }
+
+[dev-dependencies]
+axum = "0.8"
+futures-util = "0.3"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+sha2 = "0.10"
+tokio = { version = "1", features = ["full"] }

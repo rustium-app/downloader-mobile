@@ -1,0 +1,112 @@
+import 'dart:async';
+import 'dart:io' show Platform;
+
+import 'package:flutter/services.dart';
+
+/// The thin native layer: Kotlin on Android, Swift on the iPhone.
+class Native {
+  static const _ch = MethodChannel('rustium/native');
+  static const _links = EventChannel('rustium/links');
+
+  /// full (GitHub APK), play (Google Play) or ios.
+  static Future<String> edition() async {
+    if (Platform.isIOS) return 'ios';
+    return await _ch.invokeMethod<String>('edition') ?? 'play';
+  }
+
+  /// Where the engine keeps its list and where finished files go.
+  static Future<({String data, String downloads})> paths() async {
+    final m = Map<String, dynamic>.from(await _ch.invokeMethod('paths') as Map);
+    return (data: m['data'] as String, downloads: m['downloads'] as String);
+  }
+
+  static Future<String> deviceName() async => await _ch.invokeMethod<String>('deviceName') ?? 'Phone';
+
+  /// Links the app was opened with (share sheet, magnet link, .torrent file, pairing code).
+  static Future<List<String>> takeLinks() async {
+    final list = await _ch.invokeMethod<List<dynamic>>('takeLinks') ?? const [];
+    return list.cast<String>();
+  }
+
+  /// Links that arrive while the app is open.
+  static Stream<String> links() => _links.receiveBroadcastStream().map((e) => e as String);
+
+  static Future<bool> open(String path) async => await _ch.invokeMethod<bool>('open', {'path': path}) ?? false;
+
+  static Future<void> share(String path) => _ch.invokeMethod('share', {'path': path});
+
+  /// Android: the engine is up, so the network watcher can hand it Wi-Fi and mobile data.
+  static Future<void> engineStarted() async {
+    if (Platform.isAndroid) await _ch.invokeMethod('engineStarted');
+  }
+
+  /// Android: keeps downloads going in the background with a notification.
+  static Future<void> keepRunning() async {
+    if (Platform.isAndroid) await _ch.invokeMethod('keepRunning');
+  }
+
+  static Future<bool> notificationsAllowed() async => await _ch.invokeMethod<bool>('notificationsAllowed') ?? true;
+
+  static Future<void> askNotifications() => _ch.invokeMethod('askNotifications');
+
+  /// Android: keeps mobile data up next to Wi-Fi so both carry downloads.
+  static Future<void> setMobileData(bool on) async {
+    if (Platform.isAndroid) await _ch.invokeMethod('setMobileData', {'on': on});
+  }
+
+  static Future<({bool available, bool on})> mobileData() async {
+    if (!Platform.isAndroid) return (available: false, on: false);
+    final m = Map<String, dynamic>.from(await _ch.invokeMethod('mobileData') as Map);
+    return (available: m['available'] == true, on: m['on'] == true);
+  }
+
+  /// Picks a .torrent file and returns a readable copy's path.
+  static Future<String?> pickTorrent() => _ch.invokeMethod<String>('pickTorrent');
+
+  /// Android: lets TV discovery hear the network while the TV sheet is open.
+  static Future<void> tvListening(bool on) async {
+    if (Platform.isAndroid) await _ch.invokeMethod('tvListening', {'on': on});
+  }
+
+  static Future<String?> clipboardLink() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    return data?.text;
+  }
+
+  /// iPhone: plays a file with the system player, which has the AirPlay button.
+  static Future<void> play(String path) => _ch.invokeMethod('play', {'path': path});
+
+  static Future<String> version() async => await _ch.invokeMethod<String>('version') ?? '0.1.0';
+}
+
+/// Downloads the native side runs itself: video sites through yt-dlp (Android full edition)
+/// and plain downloads through the background URLSession (iPhone).
+class NativeJobs {
+  static const _ch = MethodChannel('rustium/jobs');
+  static const _events = EventChannel('rustium/jobs/events');
+
+  static Stream<Map<String, dynamic>> events() =>
+      _events.receiveBroadcastStream().map((e) => Map<String, dynamic>.from(e as Map));
+
+  static Future<List<Map<String, dynamic>>> list() async {
+    final l = await _ch.invokeMethod<List<dynamic>>('list') ?? const [];
+    return l.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+  }
+
+  /// iPhone: a plain web download.
+  static Future<String?> add(String url) => _ch.invokeMethod<String>('add', {'url': url});
+
+  /// Video sites: what the link holds (title, formats).
+  static Future<Map<String, dynamic>> videoInfo(String url) async =>
+      Map<String, dynamic>.from(await _ch.invokeMethod('videoInfo', {'url': url}) as Map);
+
+  static Future<String?> addVideo({required String url, required String format, required String title, required bool audioOnly}) =>
+      _ch.invokeMethod<String>('addVideo', {'url': url, 'format': format, 'title': title, 'audioOnly': audioOnly});
+
+  static Future<void> pause(String id) => _ch.invokeMethod('pause', {'id': id});
+  static Future<void> resume(String id) => _ch.invokeMethod('resume', {'id': id});
+  static Future<void> remove(String id, bool deleteFile) => _ch.invokeMethod('remove', {'id': id, 'deleteFile': deleteFile});
+
+  /// Full edition: fetches the newest yt-dlp so video sites keep working.
+  static Future<String> updateVideoSupport() async => await _ch.invokeMethod<String>('updateVideo') ?? '';
+}

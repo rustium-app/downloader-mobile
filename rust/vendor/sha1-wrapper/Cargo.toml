@@ -1,0 +1,16 @@
+# Stand-in for librqbit-sha1-wrapper 9.1.0 (Apache-2.0, same API). The original hashes with
+# OpenSSL (crypto-hash) or aws-lc-rs; neither cross-builds cleanly for Android and iOS from
+# Windows, so both features hash with ring here, which the engine already uses for TLS.
+[package]
+name = "librqbit-sha1-wrapper"
+version = "9.1.0"
+edition = "2021"
+license = "Apache-2.0"
+
+[features]
+default = ["sha1-crypto-hash"]
+sha1-crypto-hash = []
+sha1-ring = []
+
+[dependencies]
+ring = "0.17"
