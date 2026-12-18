@@ -33,6 +33,8 @@ object VideoJobs {
         @Volatile var done = 0L
         @Volatile var speed = 0L
         @Volatile var eta: Long? = null
+        /** Was running when the list was saved, so it resumes on the next start. */
+        var carryOn = false
 
         fun toMap(): Map<String, Any?> = mapOf(
             "id" to id, "url" to url, "name" to name, "path" to path,
@@ -55,7 +57,11 @@ object VideoJobs {
         app = context.applicationContext
         dir = File(downloads)
         this.sink = sink
-        if (jobs.isEmpty()) load()
+        if (jobs.isEmpty()) {
+            load()
+            // Downloads cut off when the app closed carry on by themselves.
+            jobs.values.filter { it.carryOn }.forEach { run(it) }
+        }
     }
 
     /** Unpacks Python, yt-dlp and ffmpeg once (a few seconds on first use). */
@@ -291,6 +297,7 @@ object VideoJobs {
                 // A download cut off by the app closing comes back paused.
                 put("state", if (j.state == "done" || j.state == "failed") j.state else "paused")
                 put("error", j.error ?: JSONObject.NULL)
+                put("carryOn", j.state == "queued" || j.state == "connecting" || j.state == "downloading")
             })
         }
         runCatching { file().writeText(arr.toString()) }
@@ -307,6 +314,7 @@ object VideoJobs {
             j.total = if (o.isNull("total")) null else o.optLong("total")
             j.done = o.optLong("done")
             j.error = if (o.isNull("error")) null else o.optString("error")
+            j.carryOn = o.optBoolean("carryOn") && j.state == "paused"
             jobs[j.id] = j
         }
     }

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../format.dart' as f;
 import '../model/store.dart';
@@ -40,10 +41,7 @@ class _ComputerPageState extends State<ComputerPage> {
   }
 
   Future<void> _load() async {
-    if (widget.pairLink != null) {
-      await _pairWith(widget.pairLink!);
-      return;
-    }
+    if (widget.pairLink != null) return _pairWith(widget.pairLink!);
     try {
       if (await _file.exists()) {
         final m = jsonDecode(await _file.readAsString()) as Map<String, dynamic>;
@@ -78,10 +76,12 @@ class _ComputerPageState extends State<ComputerPage> {
     if (c == null) return;
     try {
       final s = await pc.computerStatus(computer: c);
-      if (mounted) setState(() {
-        _status = s;
-        _error = null;
-      });
+      if (mounted) {
+        setState(() {
+          _status = s;
+          _error = null;
+        });
+      }
     } catch (e) {
       if (mounted) setState(() => _error = _clean(e));
     }
@@ -124,128 +124,314 @@ class _ComputerPageState extends State<ComputerPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          backgroundColor: Rc.page,
-          surfaceTintColor: Colors.transparent,
-          leading: IconButton(tooltip: 'Back  Esc', icon: const Glyph('left', size: 18), onPressed: () => Navigator.pop(context)),
-          title: const Text('Your computer', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-          actions: [
-            if (_pc != null) Padding(padding: const EdgeInsets.only(right: 10), child: IconPill(icon: 'close', tip: 'Forget this computer', onTap: _forget)),
+  Widget build(BuildContext context) => CallbackShortcuts(
+    bindings: {const SingleActivator(LogicalKeyboardKey.escape): () => Navigator.maybePop(context)},
+    child: PageFrame(
+      title: 'Your computer',
+      subtitle: 'Send links to Rustium on your computer',
+      actions: [if (_pc != null) IconPill(icon: 'close', tip: 'Forget this computer', onTap: _forget)],
+      child: _pc == null ? _pairView() : _linkedView(),
+    ),
+  );
+
+  Widget _pairView() => ListView(
+    padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
+    children: [
+      Panel(
+        glow: Rc.amber,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Glyph('warning', size: 18),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'This needs the next update of Rustium Downloader on your computer. Once it is out, pairing takes a few seconds.',
+                style: txt(12.5, color: Rc.soft),
+              ),
+            ),
           ],
         ),
-        body: _pc == null ? _pairView() : _linkedView(),
-      );
-
-  Widget _pairView() => ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 30), children: [
-        Panel(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Row(children: [Glyph('screens', size: 18), SizedBox(width: 10), Text('Pair with your computer', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600))]),
-            const SizedBox(height: 10),
-            for (final (i, t) in const [
-              'Open Rustium Downloader on the computer.',
-              'Choose Phone in the menu, then Show code.',
-              'Scan the code with this phone\'s camera.',
-            ].indexed)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  SizedBox(width: 18, child: Text('${i + 1}', style: fig(12, color: Rc.n2))),
-                  Expanded(child: Text(t, style: const TextStyle(fontSize: 12.5, color: Rc.soft))),
-                ]),
-              ),
-            const SizedBox(height: 4),
-            const Text('Both must be on the same Wi-Fi. Nothing goes through the internet.', style: TextStyle(fontSize: 11.5, color: Rc.muted)),
-          ]),
+      ),
+      const SizedBox(height: 16),
+      for (final (i, step) in const [
+        ('Open Rustium on your computer', 'Rustium Downloader for Mac or Windows, on the same Wi-Fi as this phone.'),
+        ('Choose Phone, then Show code', 'A code appears on the computer\'s screen.'),
+        ('Scan it with this phone\'s camera', 'The camera opens Rustium here and the two are paired. Nothing goes through the internet.'),
+      ].indexed)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Panel(
+            padding: EdgeInsets.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  height: 150,
+                  width: double.infinity,
+                  child: ClipRRect(
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
+                    child: CustomPaint(painter: _StepArt(i)),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${i + 1}',
+                        style: fig(18, weight: FontWeight.w700, color: Rc.n2),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(step.$1, style: txt(14.5, weight: FontWeight.w600)),
+                            const SizedBox(height: 3),
+                            Text(step.$2, style: txt(12.5, color: Rc.soft)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
-        const SizedBox(height: 14),
-        const Text('Or paste the pairing link', style: TextStyle(fontSize: 12.5, color: Rc.soft)),
-        const SizedBox(height: 8),
-        _field(_pair, 'rustium://pair?...', 'link', () => _pairWith(_pair.text)),
-        if (_error != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_error!, style: const TextStyle(color: Rc.red, fontSize: 12))),
-        const SizedBox(height: 14),
-        Align(alignment: Alignment.centerRight, child: NeonButton(label: 'Pair', icon: 'link', tip: 'Pair  Enter', height: 42, onTap: () => _pairWith(_pair.text))),
-      ]);
+      const SizedBox(height: 6),
+      Text('Or paste the pairing link', style: txt(12.5, color: Rc.soft)),
+      const SizedBox(height: 8),
+      _field(_pair, 'rustium://pair?...', 'link', () => _pairWith(_pair.text)),
+      if (_error != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: Text(_error!, style: txt(12, color: Rc.red)),
+        ),
+      const SizedBox(height: 14),
+      NeonButton(label: 'Pair', icon: 'tick', tip: 'Pair  Enter', expand: true, onTap: () => _pairWith(_pair.text)),
+    ],
+  );
 
   Widget _linkedView() {
     final s = _status;
-    return ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 30), children: [
-      Panel(
-        glow: _error == null && s != null ? Rc.n2 : null,
-        child: Row(children: [
-          const Glyph('screens', size: 20),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(s?.name ?? _pc!.name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 2),
-              Text(_error ?? (s == null ? 'Connecting' : '${s.items.where((i) => i.state == 'downloading').length} downloading'),
-                  style: TextStyle(fontSize: 11.5, color: _error == null ? Rc.soft : Rc.amber)),
-            ]),
-          ),
-          if (s != null) Text(f.speed(s.down), style: fig(14, color: Rc.n2)),
-        ]),
-      ),
-      const SizedBox(height: 14),
-      _field(_link, 'Send a link to the computer', 'upload', _send),
-      const SizedBox(height: 10),
-      Row(children: [
-        IconPill(icon: 'paste', label: 'Paste', tip: 'Paste link  ${key('Mod+V')}', size: 38, onTap: () async {
-          final t = await Native.clipboardLink();
-          if (t != null) _link.text = f.firstLink(t) ?? t.trim();
-        }),
-        const Spacer(),
-        NeonButton(label: _sending ? 'Sending' : 'Send', icon: 'upload', tip: 'Send to computer  Enter', height: 40, onTap: _sending ? null : _send),
-      ]),
-      const SizedBox(height: 18),
-      if (s != null && s.items.isNotEmpty) ...[
-        const Text('On the computer', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
-        const SizedBox(height: 8),
-        for (final i in s.items.take(50))
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 7),
-            child: Row(children: [
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
+      children: [
+        Panel(
+          glow: _error == null && s != null ? Rc.n2 : null,
+          child: Row(
+            children: [
+              const Glyph('screens', size: 20),
+              const SizedBox(width: 12),
               Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(i.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
-                  if (i.state != 'done') ...[
-                    const SizedBox(height: 3),
-                    FlowBar(value: (i.total ?? 0) == 0 ? 0 : i.done / i.total!, live: i.state == 'downloading', height: 2),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(s?.name ?? _pc!.name, style: txt(14.5, weight: FontWeight.w600)),
+                    const SizedBox(height: 2),
+                    Text(
+                      _error ?? (s == null ? 'Connecting' : '${s.items.where((i) => i.state == 'downloading').length} downloading'),
+                      style: txt(12, color: _error == null ? Rc.soft : Rc.amber),
+                    ),
                   ],
-                  Text(
-                    i.state == 'done'
-                        ? f.size(i.total ?? i.done)
-                        : [i.total == null ? f.size(i.done) : '${f.size(i.done)} of ${f.size(i.total)}', if (i.state == 'downloading') f.speed(i.speed), if (i.eta != null) '${f.eta(i.eta)} left'].join('  ·  '),
-                    style: fig(11, color: Rc.soft, weight: FontWeight.w400),
-                  ),
-                ]),
+                ),
               ),
-              const SizedBox(width: 8),
-              if (i.state == 'downloading' || i.state == 'queued')
-                IconPill(icon: 'pause', tip: 'Pause on the computer', size: 30, onTap: () => pc.computerPause(computer: _pc!, id: i.id).then((_) => _refresh()))
-              else if (i.state == 'paused' || i.state == 'failed')
-                IconPill(icon: 'resume', tip: 'Resume on the computer', size: 30, onTap: () => pc.computerResume(computer: _pc!, id: i.id).then((_) => _refresh())),
-            ]),
+              if (s != null) Text(f.speed(s.down), style: fig(14, color: Rc.n2)),
+            ],
           ),
+        ),
+        const SizedBox(height: 14),
+        _field(_link, 'Send a link to the computer', 'upload', _send),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            IconPill(
+              icon: 'paste',
+              label: 'Paste',
+              tip: 'Paste link  ${key('Mod+V')}',
+              size: 40,
+              onTap: () async {
+                final t = await Native.clipboardLink();
+                if (t != null) _link.text = f.firstLink(t) ?? t.trim();
+              },
+            ),
+            const Spacer(),
+            NeonButton(
+              label: _sending ? 'Sending' : 'Send',
+              icon: 'download',
+              tip: 'Send to computer  Enter',
+              height: 42,
+              onTap: _sending ? null : _send,
+            ),
+          ],
+        ),
+        const SizedBox(height: 18),
+        if (s != null && s.items.isNotEmpty) ...[
+          Text('On the computer', style: txt(13.5, weight: FontWeight.w600)),
+          const SizedBox(height: 8),
+          for (final i in s.items.take(50))
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 7),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          i.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: txt(13.5, weight: FontWeight.w500),
+                        ),
+                        if (i.state != 'done') ...[
+                          const SizedBox(height: 3),
+                          FlowBar(value: (i.total ?? 0) == 0 ? 0 : i.done / i.total!, live: i.state == 'downloading', height: 2),
+                        ],
+                        Text(
+                          i.state == 'done'
+                              ? f.size(i.total ?? i.done)
+                              : [
+                                  i.total == null ? f.size(i.done) : '${f.size(i.done)} of ${f.size(i.total)}',
+                                  if (i.state == 'downloading') f.speed(i.speed),
+                                  if (i.eta != null) '${f.eta(i.eta)} left',
+                                ].join('  ·  '),
+                          style: fig(11, color: Rc.soft, weight: FontWeight.w400),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  if (i.state == 'downloading' || i.state == 'queued')
+                    IconPill(
+                      icon: 'pause',
+                      tip: 'Pause on the computer',
+                      size: 32,
+                      onTap: () => pc.computerPause(computer: _pc!, id: i.id).then((_) => _refresh()),
+                    )
+                  else if (i.state == 'paused' || i.state == 'failed')
+                    IconPill(
+                      icon: 'resume',
+                      tip: 'Resume on the computer',
+                      size: 32,
+                      onTap: () => pc.computerResume(computer: _pc!, id: i.id).then((_) => _refresh()),
+                    ),
+                ],
+              ),
+            ),
+        ],
       ],
-    ]);
+    );
   }
 
   Widget _field(TextEditingController c, String hint, String icon, VoidCallback onGo) => Container(
-        decoration: BoxDecoration(color: Rc.sunk, borderRadius: BorderRadius.circular(12), border: Border.all(color: Rc.lineStrong)),
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Row(children: [
-          Glyph(icon, size: 18),
-          const SizedBox(width: 10),
-          Expanded(
-            child: TextField(
-              controller: c,
-              keyboardType: TextInputType.url,
-              style: const TextStyle(fontSize: 13.5),
-              decoration: InputDecoration(border: InputBorder.none, hintText: hint, hintStyle: const TextStyle(color: Rc.muted)),
-              onSubmitted: (_) => onGo(),
+    decoration: BoxDecoration(
+      color: Rc.sunk,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: Rc.lineStrong),
+    ),
+    padding: const EdgeInsets.symmetric(horizontal: 12),
+    child: Row(
+      children: [
+        Glyph(icon, size: 18),
+        const SizedBox(width: 10),
+        Expanded(
+          child: TextField(
+            controller: c,
+            keyboardType: TextInputType.url,
+            style: txt(14),
+            decoration: InputDecoration(
+              border: InputBorder.none,
+              hintText: hint,
+              hintStyle: txt(14, color: Rc.muted),
             ),
+            onSubmitted: (_) => onGo(),
           ),
-        ]),
+        ),
+      ],
+    ),
+  );
+}
+
+/// The tutorial pictures, drawn in thin neon lines: a laptop with the Phone menu, the laptop
+/// showing a code, a phone camera reading it.
+class _StepArt extends CustomPainter {
+  _StepArt(this.step);
+  final int step;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFF040406));
+    final glow = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+    final line = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+    final shader = Rc.rampGradient().createShader(Offset.zero & size);
+    glow.shader = shader;
+    line.shader = shader;
+    void stroke(Path p) {
+      canvas.drawPath(p, glow..color = Colors.white.withValues(alpha: 0.35));
+      canvas.drawPath(p, line);
+    }
+
+    final cx = size.width / 2, cy = size.height / 2;
+    if (step < 2) {
+      // Laptop.
+      final screen = RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy - 10), width: 170, height: 100), const Radius.circular(6));
+      stroke(Path()..addRRect(screen));
+      stroke(
+        Path()
+          ..moveTo(cx - 105, cy + 48)
+          ..lineTo(cx + 105, cy + 48)
+          ..lineTo(cx + 92, cy + 40)
+          ..lineTo(cx - 92, cy + 40)
+          ..close(),
       );
+      if (step == 0) {
+        // A menu with one lit row.
+        final menu = RRect.fromRectAndRadius(Rect.fromLTWH(cx + 10, cy - 52, 64, 62), const Radius.circular(4));
+        stroke(Path()..addRRect(menu));
+        for (var k = 0; k < 4; k++) {
+          canvas.drawRect(Rect.fromLTWH(cx + 18, cy - 44 + k * 14.0, k == 2 ? 46 : 36, 3), Paint()..color = k == 2 ? Rc.n2 : const Color(0x55FFFFFF));
+        }
+      } else {
+        _qr(canvas, Offset(cx, cy - 10), 54);
+      }
+    } else {
+      // Phone with a camera frame over a code.
+      final phone = RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy), width: 76, height: 132), const Radius.circular(14));
+      stroke(Path()..addRRect(phone));
+      _qr(canvas, Offset(cx, cy), 40);
+      final s = 30.0;
+      final corners = Path();
+      for (final (dx, dy) in [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)]) {
+        final x = cx + dx * s, y = cy + dy * s;
+        corners
+          ..moveTo(x, y - dy * 10)
+          ..lineTo(x, y)
+          ..lineTo(x - dx * 10, y);
+      }
+      stroke(corners);
+    }
+  }
+
+  void _qr(Canvas canvas, Offset c, double side) {
+    final cell = side / 9;
+    final p = Paint()..color = const Color(0xCCFFFFFF);
+    const pattern = ['111101111', '100101001', '101111101', '111010111', '010111010', '111001101', '100110001', '101011101', '111101111'];
+    for (var y = 0; y < 9; y++) {
+      for (var x = 0; x < 9; x++) {
+        if (pattern[y][x] == '1') canvas.drawRect(Rect.fromLTWH(c.dx - side / 2 + x * cell, c.dy - side / 2 + y * cell, cell * 0.9, cell * 0.9), p);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StepArt o) => o.step != step;
 }

@@ -1,5 +1,5 @@
 name: rustium_core
-description: "Utility to build Rust code"
+description: "Builds the Rustium Downloader Rust core for the Flutter app."
 version: 0.0.1
 publish_to: none
 

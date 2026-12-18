@@ -122,7 +122,8 @@ class DownloadService : Service() {
         if (idleSince == 0L) idleSince = System.currentTimeMillis()
         nm.notify(ID, build(s))
         if (System.currentTimeMillis() - idleSince > IDLE_STOP_MS) {
-            if (hadWork && s.paused == 0) nm.notify(ID_DONE, done())
+            val wanted = getSharedPreferences("app", MODE_PRIVATE).getBoolean("notifyDone", true)
+            if (hadWork && s.paused == 0 && wanted) nm.notify(ID_DONE, done())
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
             stopSelf()
         }

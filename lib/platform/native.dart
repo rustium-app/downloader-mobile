@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart' show Uint8List;
 
 /// The thin native layer: Kotlin on Android, Swift on the iPhone.
 class Native {
@@ -76,6 +77,32 @@ class Native {
   /// iPhone: plays a file with the system player, which has the AirPlay button.
   static Future<void> play(String path) => _ch.invokeMethod('play', {'path': path});
 
+  /// A small picture of a video's first frames, cached on the phone. Null when there is none.
+  static Future<String?> thumbnail(String path) async {
+    try {
+      return await _ch.invokeMethod<String>('thumbnail', {'path': path});
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Shares a picture (the speed test card) to WhatsApp, Instagram and the rest.
+  static Future<void> shareImage(Uint8List png, String name) => _ch.invokeMethod('shareImage', {'png': png, 'name': name});
+
+  /// Shares a line of text, such as the player link, to any app.
+  static Future<void> shareText(String text) => _ch.invokeMethod('shareText', {'text': text});
+
+  /// Copies text, for "Copy link".
+  static Future<void> copy(String text) => Clipboard.setData(ClipboardData(text: text));
+
+  /// Android: whether to post "Downloads finished".
+  static Future<void> setNotifyDone(bool on) async {
+    if (Platform.isAndroid) await _ch.invokeMethod('setNotifyDone', {'on': on});
+  }
+
+  /// Opens the phone's notification settings for this app.
+  static Future<void> notificationSettings() => _ch.invokeMethod('notificationSettings');
+
   static Future<String> version() async => await _ch.invokeMethod<String>('version') ?? '0.1.0';
 }
 
@@ -85,8 +112,7 @@ class NativeJobs {
   static const _ch = MethodChannel('rustium/jobs');
   static const _events = EventChannel('rustium/jobs/events');
 
-  static Stream<Map<String, dynamic>> events() =>
-      _events.receiveBroadcastStream().map((e) => Map<String, dynamic>.from(e as Map));
+  static Stream<Map<String, dynamic>> events() => _events.receiveBroadcastStream().map((e) => Map<String, dynamic>.from(e as Map));
 
   static Future<List<Map<String, dynamic>>> list() async {
     final l = await _ch.invokeMethod<List<dynamic>>('list') ?? const [];
@@ -109,4 +135,25 @@ class NativeJobs {
 
   /// Full edition: fetches the newest yt-dlp so video sites keep working.
   static Future<String> updateVideoSupport() async => await _ch.invokeMethod<String>('updateVideo') ?? '';
+}
+
+/// The speed test: how fast each network really is, then all of them together.
+class SpeedTest {
+  static const _ch = MethodChannel('rustium/speed');
+  static const _events = EventChannel('rustium/speed/events');
+
+  /// Live samples: {"phase": "ping|down|up|done|error", "network": "wifi|cell|ethernet|all",
+  /// "bps": int, "ping": int ms, "progress": 0..1, "message": str}.
+  static Stream<Map<String, dynamic>> events() => _events.receiveBroadcastStream().map((e) => Map<String, dynamic>.from(e as Map));
+
+  /// Networks the phone can test now: [{"id", "name", "kind"}].
+  static Future<List<Map<String, dynamic>>> networks() async {
+    final l = await _ch.invokeMethod<List<dynamic>>('networks') ?? const [];
+    return l.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+  }
+
+  static Future<void> start({required List<String> networks, bool upload = true}) =>
+      _ch.invokeMethod('start', {'networks': networks, 'upload': upload});
+
+  static Future<void> stop() => _ch.invokeMethod('stop');
 }

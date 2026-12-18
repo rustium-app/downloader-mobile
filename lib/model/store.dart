@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 
 import '../platform/native.dart';
 import '../src/rust/api/engine.dart' as rust;
+import 'settings.dart';
 
 /// Who runs a download: the Rust engine, yt-dlp (video sites) or iOS itself.
 enum Runner { engine, video, ios }
@@ -33,6 +34,9 @@ class Job {
     this.addedAt = 0,
     this.shares = const [],
     this.connectionsLimit,
+    this.downLimit = 0,
+    this.upLimit = 0,
+    this.forced = false,
     this.engineId,
     this.nativeId,
   });
@@ -51,10 +55,11 @@ class Job {
   final int done, speed, upload;
   final int? eta;
   final int connections, peers;
-  final bool resumable;
+  final bool resumable, forced;
   final int addedAt;
   final List<rust.Share> shares;
   final int? connectionsLimit;
+  final int downLimit, upLimit;
   final int? engineId;
   final String? nativeId;
 
@@ -62,31 +67,35 @@ class Job {
   bool get finished => state == 'done';
   bool get paused => state == 'paused';
   bool get failed => state == 'failed';
+  bool get waiting => state == 'queued';
   double get share => (total == null || total == 0) ? (finished ? 1 : 0) : (done / total!).clamp(0, 1).toDouble();
 
   static Job fromEngine(rust.Item i) => Job(
-        key: 'e${i.id}',
-        runner: Runner.engine,
-        name: i.name,
-        url: i.url,
-        path: i.path,
-        kind: i.kind,
-        source: i.source,
-        state: i.state,
-        error: i.error,
-        total: i.total,
-        done: i.done,
-        speed: i.speed,
-        upload: i.upload,
-        eta: i.eta,
-        connections: i.connections,
-        peers: i.peers,
-        resumable: i.resumable,
-        addedAt: i.addedAt,
-        shares: i.shares,
-        connectionsLimit: i.connectionsLimit,
-        engineId: i.id,
-      );
+    key: 'e${i.id}',
+    runner: Runner.engine,
+    name: i.name,
+    url: i.url,
+    path: i.path,
+    kind: i.kind,
+    source: i.source,
+    state: i.state,
+    error: i.error,
+    total: i.total,
+    done: i.done,
+    speed: i.speed,
+    upload: i.upload,
+    eta: i.eta,
+    connections: i.connections,
+    peers: i.peers,
+    resumable: i.resumable,
+    addedAt: i.addedAt,
+    shares: i.shares,
+    connectionsLimit: i.connectionsLimit,
+    downLimit: i.downLimit,
+    upLimit: i.upLimit,
+    forced: i.forced,
+    engineId: i.id,
+  );
 
   static Job fromNative(Map<String, dynamic> m) {
     final runner = Platform.isIOS ? Runner.ios : Runner.video;
@@ -125,6 +134,7 @@ class Store extends ChangeNotifier {
   bool get torrents => edition != 'ios';
   bool get hasEngine => edition != 'ios';
 
+  late Settings settings;
   List<Job> jobs = const [];
   rust.Totals? totals;
   List<rust.Net> networks = const [];
@@ -136,23 +146,34 @@ class Store extends ChangeNotifier {
   String downloadsDir = '';
   String dataDir = '';
 
-  /// Overall download speed over the last minute, newest last (bytes per second).
+  /// Overall download and upload speed over the last minute, newest last (bytes per second).
   final ListQueue<double> history = ListQueue.of(List.filled(120, 0));
+  final ListQueue<double> upHistory = ListQueue.of(List.filled(120, 0));
+
+  /// The same for each download, for its own screen.
+  final Map<String, ListQueue<double>> jobHistory = {};
   Timer? _tick;
   StreamSubscription<Map<String, dynamic>>? _jobsSub;
   bool _kept = false;
+
+  /// Theme changes rebuild the whole app.
+  final ValueNotifier<int> themeVersion = ValueNotifier(0);
 
   Future<void> start() async {
     try {
       final p = await Native.paths();
       downloadsDir = p.downloads;
       dataDir = p.data;
+      settings = await Settings.load(p.data);
       if (hasEngine) {
         await rust.start(dataDir: p.data, downloadDir: p.downloads, maxActive: 3, connections: 4, torrents: torrents);
         await Native.engineStarted();
+        rust.setSpeedLimit(down: settings.overallDown, up: settings.overallUp);
+        _carryOn();
       }
     } catch (e) {
       startError = '$e';
+      settings = await Settings.load(dataDir.isEmpty ? '.' : dataDir);
     }
     if (edition != 'play') {
       try {
@@ -178,6 +199,14 @@ class Store extends ChangeNotifier {
     _tick = Timer.periodic(const Duration(milliseconds: 500), (_) => _refresh());
   }
 
+  /// The engine brings every unfinished download back paused. On a phone, those the user did
+  /// not pause carry on by themselves.
+  void _carryOn() {
+    for (final i in rust.items()) {
+      if (i.state == 'paused' && !settings.pausedByYou.contains('e${i.id}')) rust.resume(id: i.id);
+    }
+  }
+
   void _refresh() {
     final engineJobs = hasEngine ? rust.items().map(Job.fromEngine).toList() : <Job>[];
     final all = [...engineJobs, ..._native.values]..sort((a, b) => b.addedAt.compareTo(a.addedAt));
@@ -187,9 +216,19 @@ class Store extends ChangeNotifier {
       networks = rust.networks();
     }
     final nativeSpeed = _native.values.fold<int>(0, (s, j) => s + (j.running ? j.speed : 0));
-    history.removeFirst();
-    history.addLast(((totals?.down ?? 0) + nativeSpeed).toDouble());
-    final anyRunning = all.any((j) => j.running || j.state == 'queued');
+    history
+      ..removeFirst()
+      ..addLast(((totals?.down ?? 0) + nativeSpeed).toDouble());
+    upHistory
+      ..removeFirst()
+      ..addLast((totals?.up ?? 0).toDouble());
+    for (final j in all) {
+      final h = jobHistory.putIfAbsent(j.key, () => ListQueue.of(List.filled(120, 0)));
+      h
+        ..removeFirst()
+        ..addLast(j.running ? j.speed.toDouble() : 0);
+    }
+    final anyRunning = all.any((j) => j.running || j.waiting);
     if (anyRunning && !_kept) {
       _kept = true;
       Native.keepRunning();
@@ -200,8 +239,9 @@ class Store extends ChangeNotifier {
   }
 
   int get downSpeed => history.last.toInt();
+  int get upSpeed => upHistory.last.toInt();
   int get activeCount => jobs.where((j) => j.running).length;
-  int get queuedCount => jobs.where((j) => j.state == 'queued').length;
+  int get queuedCount => jobs.where((j) => j.waiting).length;
 
   int get leftBytes => jobs.where((j) => !j.finished && j.total != null).fold(0, (s, j) => s + (j.total! - j.done).clamp(0, 1 << 62));
 
@@ -219,22 +259,18 @@ class Store extends ChangeNotifier {
     return live.fold<int>(0, (s, j) => s + j.done) / all;
   }
 
-  List<Job> get visible => switch (filter) {
-        Filter.all => jobs,
-        Filter.active => jobs.where((j) => !j.finished).toList(),
-        Filter.done => jobs.where((j) => j.finished).toList(),
-        Filter.video => jobs.where((j) => j.kind == 'video').toList(),
-        Filter.music => jobs.where((j) => j.kind == 'music').toList(),
-        Filter.other => jobs.where((j) => j.kind != 'video' && j.kind != 'music').toList(),
-      };
+  List<Job> get visible => _of(filter);
 
-  int count(Filter f) {
-    final keep = filter;
-    filter = f;
-    final n = visible.length;
-    filter = keep;
-    return n;
-  }
+  List<Job> _of(Filter f) => switch (f) {
+    Filter.all => jobs,
+    Filter.active => jobs.where((j) => !j.finished).toList(),
+    Filter.done => jobs.where((j) => j.finished).toList(),
+    Filter.video => jobs.where((j) => j.kind == 'video').toList(),
+    Filter.music => jobs.where((j) => j.kind == 'music').toList(),
+    Filter.other => jobs.where((j) => j.kind != 'video' && j.kind != 'music').toList(),
+  };
+
+  int count(Filter f) => _of(f).length;
 
   void setFilter(Filter f) {
     filter = f;
@@ -251,6 +287,8 @@ class Store extends ChangeNotifier {
   // Actions, whoever runs the download.
 
   Future<void> pause(Job j) async {
+    settings.pausedByYou.add(j.key);
+    settings.save();
     if (j.runner == Runner.engine) {
       rust.pause(id: j.engineId!);
     } else {
@@ -260,6 +298,8 @@ class Store extends ChangeNotifier {
   }
 
   Future<void> resume(Job j) async {
+    settings.pausedByYou.remove(j.key);
+    settings.save();
     if (j.runner == Runner.engine) {
       rust.resume(id: j.engineId!);
     } else {
@@ -268,25 +308,52 @@ class Store extends ChangeNotifier {
     _refresh();
   }
 
+  void forceStart(Job j) {
+    settings.pausedByYou.remove(j.key);
+    settings.save();
+    if (j.engineId != null) rust.forceStart(id: j.engineId!);
+    if (j.nativeId != null) NativeJobs.resume(j.nativeId!);
+    _refresh();
+  }
+
+  void setLimits(Job j, {required int down, required int up}) {
+    if (j.engineId != null) rust.setDownloadLimits(id: j.engineId!, down: down, up: up);
+    _refresh();
+  }
+
+  void setConnections(Job j, int n) {
+    if (j.engineId != null) rust.setConnections(id: j.engineId!, connections: n);
+    _refresh();
+  }
+
   Future<void> remove(Job j, {bool deleteFile = false}) async {
+    settings.pausedByYou.remove(j.key);
+    settings.save();
     if (j.runner == Runner.engine) {
       rust.remove(id: j.engineId!, deleteFile: deleteFile);
     } else {
       await NativeJobs.remove(j.nativeId!, deleteFile);
       _native.remove(j.key);
     }
+    jobHistory.remove(j.key);
     _refresh();
   }
 
   void pauseAll() {
+    for (final j in jobs.where((j) => j.running || j.waiting)) {
+      settings.pausedByYou.add(j.key);
+    }
+    settings.save();
     if (hasEngine) rust.pauseAll();
-    for (final j in _native.values.where((j) => j.running || j.state == 'queued')) {
+    for (final j in _native.values.where((j) => j.running || j.waiting)) {
       NativeJobs.pause(j.nativeId!);
     }
     _refresh();
   }
 
   void resumeAll() {
+    settings.pausedByYou.clear();
+    settings.save();
     if (hasEngine) rust.resumeAll();
     for (final j in _native.values.where((j) => j.paused || j.failed)) {
       NativeJobs.resume(j.nativeId!);
@@ -294,10 +361,12 @@ class Store extends ChangeNotifier {
     _refresh();
   }
 
-  /// Adds a web or magnet link. Video links go through [addVideo].
+  /// Adds a web or magnet link, with the default limit and connections from Settings.
   Future<void> add(String url) async {
     if (hasEngine) {
-      await rust.add(url: url);
+      final id = await rust.add(url: url);
+      if (settings.defaultLimit > 0) rust.setDownloadLimits(id: id, down: settings.defaultLimit, up: 0);
+      if (settings.connections > 0 && !url.startsWith('magnet:')) rust.setConnections(id: id, connections: settings.connections);
     } else {
       await NativeJobs.add(url);
     }
@@ -305,7 +374,8 @@ class Store extends ChangeNotifier {
   }
 
   Future<void> addTorrentFile(String path) async {
-    await rust.addTorrentFile(path: path);
+    final id = await rust.addTorrentFile(path: path);
+    if (settings.defaultLimit > 0) rust.setDownloadLimits(id: id, down: settings.defaultLimit, up: 0);
     _refresh();
   }
 
@@ -322,6 +392,19 @@ class Store extends ChangeNotifier {
   Future<void> setMobileData(bool on) async {
     mobileDataOn = on;
     await Native.setMobileData(on);
+    notifyListeners();
+  }
+
+  void setOverallLimits({int? down, int? up}) {
+    settings.overallDown = down ?? settings.overallDown;
+    settings.overallUp = up ?? settings.overallUp;
+    settings.save();
+    if (hasEngine) rust.setSpeedLimit(down: settings.overallDown, up: settings.overallUp);
+    notifyListeners();
+  }
+
+  void changed() {
+    settings.save();
     notifyListeners();
   }
 

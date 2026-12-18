@@ -53,6 +53,7 @@ pub(crate) fn item(s: DownloadSnapshot) -> Item {
         forced: s.forced,
         connections_limit: s.connections_limit.map(u32::from),
         down_limit: s.down_limit_bps as i64,
+        up_limit: s.up_limit_bps as i64,
         shares: s
             .per_network
             .iter()

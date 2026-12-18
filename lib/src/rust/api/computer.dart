@@ -11,36 +11,19 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`
 
 /// Reads a pairing link from the computer's QR code.
-Future<Computer> computerFromLink({required String link}) =>
-    RustLib.instance.api.crateApiComputerComputerFromLink(link: link);
+Future<Computer> computerFromLink({required String link}) => RustLib.instance.api.crateApiComputerComputerFromLink(link: link);
 
-Future<RemoteStatus> computerStatus({required Computer computer}) =>
-    RustLib.instance.api.crateApiComputerComputerStatus(computer: computer);
+Future<RemoteStatus> computerStatus({required Computer computer}) => RustLib.instance.api.crateApiComputerComputerStatus(computer: computer);
 
 /// Sends a link to the computer, which starts downloading it. Returns its id there.
-Future<PlatformInt64> computerSend({
-  required Computer computer,
-  required String url,
-}) => RustLib.instance.api.crateApiComputerComputerSend(
-  computer: computer,
-  url: url,
-);
+Future<PlatformInt64> computerSend({required Computer computer, required String url}) =>
+    RustLib.instance.api.crateApiComputerComputerSend(computer: computer, url: url);
 
-Future<void> computerPause({
-  required Computer computer,
-  required PlatformInt64 id,
-}) => RustLib.instance.api.crateApiComputerComputerPause(
-  computer: computer,
-  id: id,
-);
+Future<void> computerPause({required Computer computer, required PlatformInt64 id}) =>
+    RustLib.instance.api.crateApiComputerComputerPause(computer: computer, id: id);
 
-Future<void> computerResume({
-  required Computer computer,
-  required PlatformInt64 id,
-}) => RustLib.instance.api.crateApiComputerComputerResume(
-  computer: computer,
-  id: id,
-);
+Future<void> computerResume({required Computer computer, required PlatformInt64 id}) =>
+    RustLib.instance.api.crateApiComputerComputerResume(computer: computer, id: id);
 
 /// A paired computer.
 class Computer {
@@ -56,12 +39,7 @@ class Computer {
 
   @override
   bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is Computer &&
-          runtimeType == other.runtimeType &&
-          host == other.host &&
-          key == other.key &&
-          name == other.name;
+      identical(this, other) || other is Computer && runtimeType == other.runtimeType && host == other.host && key == other.key && name == other.name;
 }
 
 class RemoteItem {
@@ -73,25 +51,10 @@ class RemoteItem {
   final PlatformInt64 speed;
   final PlatformInt64? eta;
 
-  const RemoteItem({
-    required this.id,
-    required this.name,
-    required this.state,
-    this.total,
-    required this.done,
-    required this.speed,
-    this.eta,
-  });
+  const RemoteItem({required this.id, required this.name, required this.state, this.total, required this.done, required this.speed, this.eta});
 
   @override
-  int get hashCode =>
-      id.hashCode ^
-      name.hashCode ^
-      state.hashCode ^
-      total.hashCode ^
-      done.hashCode ^
-      speed.hashCode ^
-      eta.hashCode;
+  int get hashCode => id.hashCode ^ name.hashCode ^ state.hashCode ^ total.hashCode ^ done.hashCode ^ speed.hashCode ^ eta.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -113,24 +76,13 @@ class RemoteStatus {
   final PlatformInt64 up;
   final List<RemoteItem> items;
 
-  const RemoteStatus({
-    required this.name,
-    required this.down,
-    required this.up,
-    required this.items,
-  });
+  const RemoteStatus({required this.name, required this.down, required this.up, required this.items});
 
   @override
-  int get hashCode =>
-      name.hashCode ^ down.hashCode ^ up.hashCode ^ items.hashCode;
+  int get hashCode => name.hashCode ^ down.hashCode ^ up.hashCode ^ items.hashCode;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is RemoteStatus &&
-          runtimeType == other.runtimeType &&
-          name == other.name &&
-          down == other.down &&
-          up == other.up &&
-          items == other.items;
+      other is RemoteStatus && runtimeType == other.runtimeType && name == other.name && down == other.down && up == other.up && items == other.items;
 }

@@ -36,6 +36,12 @@ pub(crate) fn is_virtual_adapter(name: &str) -> bool {
         "zerotier",
         "tailscale",
         "bluetooth",
+        // Phones: mobile data interfaces (Qualcomm, MediaTek, Unisoc) are never the home network.
+        "rmnet",
+        "ccmni",
+        "seth_",
+        "v4-",
+        "dummy",
     ]
     .iter()
     .any(|k| n.contains(k))

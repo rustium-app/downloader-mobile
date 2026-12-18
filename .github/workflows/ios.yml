@@ -1,0 +1,67 @@
+# Unsigned iPhone build. iOS apps can only be built on macOS, so this runs on GitHub's Mac
+# runners. It runs only when started by hand (Actions, iPhone build, Run workflow) or on a
+# version tag, never on every push: Mac minutes on a private repository count ten times.
+# The result is an unsigned .ipa to inspect or re-sign; installing it on a phone needs the
+# Apple Developer membership and a signing step (TestFlight), added once the account is ready.
+name: iPhone build (unsigned)
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["mobile-v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.44.2"
+          channel: stable
+          cache: true
+
+      - name: Rust for iPhone
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+
+      - name: Cache Rust build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: ios-rust-${{ hashFiles('rust/Cargo.lock') }}
+
+      - name: Packages
+        run: flutter pub get
+
+      - name: Check the Dart code
+        run: flutter analyze --no-fatal-infos
+
+      - name: Build (no signing)
+        run: flutter build ios --release --no-codesign
+
+      - name: Package an unsigned .ipa
+        run: |
+          mkdir -p out/Payload
+          cp -R build/ios/iphoneos/Runner.app out/Payload/
+          cd out && zip -qry rustium-downloader-ios-unsigned.ipa Payload
+          ls -la
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rustium-downloader-ios-unsigned
+          path: out/rustium-downloader-ios-unsigned.ipa
+          retention-days: 14

@@ -25,6 +25,8 @@ flutter:
   assets:
     - assets/icons/
     - assets/brand/
+    - assets/geo/
+    - assets/fonts/OFL.txt
   fonts:
     - family: Inter
       fonts:

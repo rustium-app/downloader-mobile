@@ -34,6 +34,7 @@ pub struct Item {
     /// Connections the user picked (2, 4, 6 or 8); None: the default.
     pub connections_limit: Option<u32>,
     pub down_limit: i64,
+    pub up_limit: i64,
     pub shares: Vec<Share>,
 }
 
@@ -125,6 +126,8 @@ pub struct Details {
 #[frb(init)]
 pub fn init_app() {
     flutter_rust_bridge::setup_default_user_utils();
+    // The JNI layer logs every call at verbose level; keep the phone's log readable.
+    log::set_max_level(log::LevelFilter::Warn);
 }
 
 /// Starts the engine once per process; later calls do nothing. `torrents` is false in builds
@@ -258,6 +261,20 @@ pub fn set_connections(id: i64, connections: u32) {
         e.set_connections(rustium_engine::DownloadId(id as u64), pick);
     }
     let _ = (id, connections);
+}
+
+/// One download's own limits, bytes per second (0: none). Upload applies to torrents, which
+/// keep at least 16 KB/s each way.
+#[frb(sync)]
+pub fn set_download_limits(id: i64, down: i64, up: i64) {
+    #[cfg(not(target_os = "ios"))]
+    if let Some(e) = crate::backend::try_engine() {
+        e.set_limits(
+            rustium_engine::DownloadId(id as u64),
+            rustium_engine::SpeedLimits { down_bps: down.max(0) as u64, up_bps: up.max(0) as u64 },
+        );
+    }
+    let _ = (id, down, up);
 }
 
 /// Overall download limit in bytes per second (0: none) and upload limit for torrents.

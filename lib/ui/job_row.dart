@@ -6,51 +6,50 @@ import '../src/rust/api/engine.dart' as rust;
 import 'theme.dart';
 import 'widgets.dart';
 
-/// One download in the list: kind tile, name, a line of light for progress, and the facts in
-/// one short line. Tap for details, the button to pause or resume.
+/// One download in the list: a picture of the file or its type, the name, a line of light for
+/// progress and the facts in one short line. Tap for its screen, hold for every action.
 class JobRow extends StatelessWidget {
-  const JobRow({super.key, required this.job, required this.networks, required this.onTap, required this.onToggle, required this.onOpen});
+  const JobRow({super.key, required this.job, required this.networks, required this.onTap, required this.onHold});
   final Job job;
   final List<rust.Net> networks;
-  final VoidCallback onTap, onToggle, onOpen;
+  final VoidCallback onTap, onHold;
 
   @override
   Widget build(BuildContext context) {
     final j = job;
-    final colors = _flowColors(j, networks);
     return InkWell(
       onTap: onTap,
+      onLongPress: onHold,
       borderRadius: BorderRadius.circular(12),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-        child: Row(children: [
-          KindTile(kind: j.kind, source: j.source, progress: j.share, live: j.running),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                if (j.source == 'torrent') const Padding(padding: EdgeInsets.only(right: 5), child: Glyph('magnet', size: 12)),
-                if (j.source == 'video') const Padding(padding: EdgeInsets.only(right: 5), child: Glyph('stream', size: 12)),
-                Expanded(
-                  child: Text(j.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, letterSpacing: -0.2)),
-                ),
-              ]),
-              if (!j.finished) ...[
-                const SizedBox(height: 3),
-                FlowBar(value: j.share, live: j.running, indeterminate: j.running && j.total == null, colors: colors),
-              ] else
-                const SizedBox(height: 4),
-              _Meta(job: j, networks: networks),
-            ]),
-          ),
-          const SizedBox(width: 8),
-          if (j.finished)
-            IconPill(icon: 'open', tip: 'Open  ${key('Mod+O')}', onTap: onOpen, size: 32)
-          else if (j.running || j.state == 'queued')
-            IconPill(icon: 'pause', tip: 'Pause  Space', onTap: onToggle, size: 32)
-          else
-            IconPill(icon: j.failed ? 'retry' : 'resume', tip: j.failed ? 'Try again  Space' : 'Resume  Space', onTap: onToggle, size: 32),
-        ]),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(
+          children: [
+            FileTile(name: j.name, kind: j.kind, path: j.path, done: j.finished, progress: j.share, live: j.running),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    j.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: txt(14, weight: FontWeight.w600),
+                  ),
+                  if (!j.finished) ...[
+                    const SizedBox(height: 4),
+                    FlowBar(value: j.share, live: j.running, indeterminate: j.running && j.total == null, colors: _flowColors(j, networks)),
+                  ] else
+                    const SizedBox(height: 4),
+                  _Meta(job: j, networks: networks),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            _Side(job: j),
+          ],
+        ),
       ),
     );
   }
@@ -58,11 +57,39 @@ class JobRow extends StatelessWidget {
   /// The line of light takes the colours of the networks carrying the download.
   static List<Color> _flowColors(Job j, List<rust.Net> nets) {
     final used = j.shares.where((s) => s.speed > 0).map((s) => nets.where((n) => n.id == s.network).firstOrNull?.kind ?? 'other').toSet();
-    if (j.source == 'torrent') return const [Rc.n4, Rc.n5];
-    if (j.source == 'video') return const [Rc.n5, Rc.pink];
+    if (j.source == 'torrent') return [Rc.n4, Rc.n5];
+    if (j.source == 'video') return [Rc.n5, Rc.pink];
     if (used.length > 1) return [for (final k in used) Rc.network(k)];
     if (used.length == 1) return [Rc.network(used.first), Rc.n3];
-    return const [Rc.n2, Rc.n3];
+    return [Rc.n2, Rc.n3];
+  }
+}
+
+/// The right side: the live percentage while downloading, a short state otherwise.
+class _Side extends StatelessWidget {
+  const _Side({required this.job});
+  final Job job;
+
+  @override
+  Widget build(BuildContext context) {
+    final j = job;
+    if (j.finished) return Text(f.size(j.total ?? j.done), style: fig(11.5, color: Rc.soft));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text(
+          f.percent(j.share),
+          style: fig(13, weight: FontWeight.w700, color: j.running ? Rc.text : Rc.soft),
+        ),
+        const SizedBox(height: 3),
+        Text(switch (j.state) {
+          'paused' => 'Paused',
+          'failed' => 'Stopped',
+          'queued' => 'Waiting',
+          _ => j.eta == null ? '' : f.eta(j.eta),
+        }, style: txt(11, color: j.paused ? Rc.amber : (j.failed ? Rc.red : Rc.muted))),
+      ],
+    );
   }
 }
 
@@ -76,38 +103,64 @@ class _Meta extends StatelessWidget {
     final j = job;
     final parts = <InlineSpan>[];
     void add(String text, {Color? color, bool figure = false}) {
-      if (parts.isNotEmpty) parts.add(const TextSpan(text: '  ·  ', style: TextStyle(color: Rc.faint)));
-      parts.add(TextSpan(text: text, style: figure ? fig(11, color: color ?? Rc.soft, weight: FontWeight.w400) : TextStyle(color: color ?? Rc.soft)));
+      if (parts.isNotEmpty)
+        parts.add(
+          TextSpan(
+            text: '  ·  ',
+            style: TextStyle(color: Rc.faint),
+          ),
+        );
+      parts.add(
+        TextSpan(
+          text: text,
+          style: figure ? fig(11, color: color ?? Rc.soft, weight: FontWeight.w400) : TextStyle(color: color ?? Rc.soft),
+        ),
+      );
     }
 
+    final what = switch (j.source) {
+      'torrent' => 'Torrent',
+      'video' => 'Video site',
+      _ => null,
+    };
     switch (j.state) {
       case 'done':
-        add(f.size(j.total ?? j.done), figure: true);
         add(f.ago(j.addedAt));
-        if (j.source == 'torrent') add('Torrent');
+        if (what != null) add(what);
       case 'failed':
         add(j.error ?? 'Stopped', color: Rc.red);
       case 'queued':
         add('Waiting for a free slot');
-        if (j.total != null) add(f.size(j.total), figure: true);
       case 'paused':
         add(j.total == null ? f.size(j.done) : '${f.size(j.done)} of ${f.size(j.total)}', figure: true);
-        add('Paused', color: Rc.amber);
+        if (what != null) add(what);
       case 'checking':
         add('Checking what is on disk');
       case 'connecting':
-        add('Connecting');
+        add(j.source == 'torrent' ? 'Looking for people sharing it' : 'Connecting');
       default:
-        add(j.total == null ? f.size(j.done) : '${f.size(j.done)} of ${f.size(j.total)}', figure: true);
+        if (j.source == 'torrent' && j.peers == 0 && j.speed == 0) {
+          add(j.total == null ? 'Getting the torrent details' : 'Looking for people sharing it');
+          break;
+        }
         add(f.speed(j.speed), color: Rc.text, figure: true);
-        if (j.eta != null) add('${f.eta(j.eta)} left');
+        add(j.total == null ? f.size(j.done) : '${f.size(j.done)} of ${f.size(j.total)}', figure: true);
         if (j.source == 'torrent') {
           add('${j.peers} peers');
         } else {
-          final live = j.shares.where((s) => s.speed > 0).map((s) => networks.where((n) => n.id == s.network).firstOrNull?.name).whereType<String>().toList();
+          final live = j.shares
+              .where((s) => s.speed > 0)
+              .map((s) => networks.where((n) => n.id == s.network).firstOrNull?.name)
+              .whereType<String>()
+              .toList();
           if (live.length > 1) add(live.join(' + '), color: Rc.n2);
         }
     }
-    return Text.rich(TextSpan(children: parts), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5));
+    return Text.rich(
+      TextSpan(children: parts),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(fontSize: 11.5),
+    );
   }
 }

@@ -59,9 +59,22 @@ String percent(double share) => '${(share * 100).clamp(0, 100).floor()}%';
 enum LinkKind { web, magnet, video, none }
 
 const _videoHosts = [
-  'youtube.com', 'youtu.be', 'm.youtube.com', 'music.youtube.com',
-  'instagram.com', 'facebook.com', 'fb.watch', 'tiktok.com', 'x.com', 'twitter.com',
-  'vimeo.com', 'dailymotion.com', 'reddit.com', 'v.redd.it', 'twitch.tv', 'soundcloud.com',
+  'youtube.com',
+  'youtu.be',
+  'm.youtube.com',
+  'music.youtube.com',
+  'instagram.com',
+  'facebook.com',
+  'fb.watch',
+  'tiktok.com',
+  'x.com',
+  'twitter.com',
+  'vimeo.com',
+  'dailymotion.com',
+  'reddit.com',
+  'v.redd.it',
+  'twitch.tv',
+  'soundcloud.com',
 ];
 
 LinkKind linkKind(String text) {

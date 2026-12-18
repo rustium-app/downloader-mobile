@@ -106,6 +106,25 @@ class MainActivity : FlutterActivity() {
                         result.success(null)
                     }
                 }
+                "thumbnail" -> Thumbs.of(this, call.argument<String>("path") ?: "") { result.success(it) }
+                "shareImage" -> {
+                    shareImage(call.argument<ByteArray>("png") ?: ByteArray(0), call.argument<String>("name") ?: "rustium.png")
+                    result.success(null)
+                }
+                "shareText" -> {
+                    val t = call.argument<String>("text") ?: ""
+                    runCatching { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), null)) }
+                    result.success(null)
+                }
+                "notificationSettings" -> {
+                    val i = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                    runCatching { startActivity(i) }
+                    result.success(null)
+                }
+                "setNotifyDone" -> {
+                    getSharedPreferences("app", MODE_PRIVATE).edit().putBoolean("notifyDone", call.argument<Boolean>("on") != false).apply()
+                    result.success(null)
+                }
                 "tvListening" -> {
                     tvListening(call.argument<Boolean>("on") == true)
                     result.success(null)
@@ -136,6 +155,30 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
                 "updateVideo" -> VideoJobs.update { r -> r.fold({ result.success(it) }, { result.error("video", it.message, null) }) }
+                else -> result.notImplemented()
+            }
+        }
+
+        EventChannel(messenger, "rustium/speed/events").setStreamHandler(object : EventChannel.StreamHandler {
+            override fun onListen(args: Any?, sink: EventChannel.EventSink) {
+                SpeedTest.setSink { m -> sink.success(m) }
+            }
+
+            override fun onCancel(args: Any?) {
+                SpeedTest.setSink(null)
+            }
+        })
+        MethodChannel(messenger, "rustium/speed").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "networks" -> result.success(SpeedTest.networks(this))
+                "start" -> {
+                    SpeedTest.start(applicationContext, call.argument<List<String>>("networks") ?: emptyList(), call.argument<Boolean>("upload") != false)
+                    result.success(null)
+                }
+                "stop" -> {
+                    SpeedTest.stop()
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         }
@@ -233,6 +276,14 @@ class MainActivity : FlutterActivity() {
         if (!f.isFile) return
         val i = Intent(Intent.ACTION_SEND).setType(mimeOf(f)).putExtra(Intent.EXTRA_STREAM, uriFor(f)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         runCatching { startActivity(Intent.createChooser(i, f.name)) }
+    }
+
+    /** The speed test card, shared as a picture. */
+    private fun shareImage(png: ByteArray, name: String) {
+        val f = File(cacheDir, "share").apply { mkdirs() }.resolve(name)
+        f.writeBytes(png)
+        val i = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uriFor(f)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        runCatching { startActivity(Intent.createChooser(i, null)) }
     }
 
     /** TVs announce themselves by multicast, which Android drops unless the app asks. */

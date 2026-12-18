@@ -114,7 +114,8 @@ object NetworkWatcher {
         for ((n, _, kind) in usable.distinctBy { it.third }) {
             val lp = links[n] ?: cm.getLinkProperties(n)
             val v4 = lp?.linkAddresses?.map { it.address }?.firstOrNull { it is Inet4Address }?.hostAddress
-            val v6 = lp?.linkAddresses?.any { val a = it.address; a is Inet6Address && !a.isLinkLocalAddress && !a.isSiteLocalAddress } == true &&
+            val v6 = lp != null &&
+                lp.linkAddresses.any { val a = it.address; a is Inet6Address && !a.isLinkLocalAddress && !a.isSiteLocalAddress } &&
                 lp.routes.any { it.isDefaultRoute && it.destination.address is Inet6Address }
             arr.put(JSONObject().apply {
                 put("id", kind)

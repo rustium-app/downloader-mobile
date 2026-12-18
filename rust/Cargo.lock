@@ -2504,6 +2504,7 @@ dependencies = [
  "anyhow",
  "flutter_rust_bridge",
  "jni 0.21.1",
+ "log",
  "serde",
  "serde_json",
  "rustium-cast",

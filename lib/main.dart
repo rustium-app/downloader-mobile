@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -9,12 +10,21 @@ import 'ui/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setSystemUIOverlayStyle(overlayStyle);
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  LicenseRegistry.addLicense(_licences);
   await RustLib.init();
   final store = Store(await Native.edition());
   await store.start();
+  Rc.apply(light: store.settings.theme == 'light');
+  SystemChrome.setSystemUIOverlayStyle(overlayStyle);
   runApp(RustiumApp(store: store));
+}
+
+Stream<LicenseEntry> _licences() async* {
+  final ofl = await rootBundle.loadString('assets/fonts/OFL.txt');
+  yield LicenseEntryWithLineBreaks(['Rustium Block font', 'Inter font'], ofl);
+  final geo = await rootBundle.loadString('assets/geo/SOURCES.txt');
+  yield LicenseEntryWithLineBreaks(['DB-IP IP to Country Lite', 'Country centre points'], geo);
 }
 
 class RustiumApp extends StatelessWidget {
@@ -22,14 +32,18 @@ class RustiumApp extends StatelessWidget {
   final Store store;
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+    valueListenable: store.themeVersion,
+    builder: (context, version, _) {
+      SystemChrome.setSystemUIOverlayStyle(overlayStyle);
+      return MaterialApp(
         title: 'Rustium Downloader',
         debugShowCheckedModeBanner: false,
         theme: rustiumTheme(),
-        darkTheme: rustiumTheme(),
-        themeMode: ThemeMode.dark,
         home: _Reveal(child: Home(store: store)),
       );
+    },
+  );
 }
 
 /// The first frame rises out of a soft fade, once, with no overshoot.
@@ -55,7 +69,11 @@ class _RevealState extends State<_Reveal> with SingleTickerProviderStateMixin {
     final a = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
     return FadeTransition(
       opacity: a,
-      child: AnimatedBuilder(animation: a, builder: (_, child) => Transform.translate(offset: Offset(0, 10 * (1 - a.value)), child: child), child: widget.child),
+      child: AnimatedBuilder(
+        animation: a,
+        builder: (_, child) => Transform.translate(offset: Offset(0, 10 * (1 - a.value)), child: child),
+        child: widget.child,
+      ),
     );
   }
 }

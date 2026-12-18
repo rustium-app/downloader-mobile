@@ -1,0 +1,9 @@
+ip-country.bin is built from two open data sets:
+
+1. IP to country: "IP to Country Lite" by DB-IP, December 2026 edition, https://db-ip.com
+   Licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+   Changed: IPv6 ranges are kept to their first 64 bits; packed into a binary table.
+
+2. Country centre points: Google's DSPL canonical countries table,
+   https://developers.google.com/public-data/docs/canonical/countries_csv (CC BY 4.0),
+   plus eight territories added by hand (AX, BL, BQ, CW, MF, SS, SX, UM).
