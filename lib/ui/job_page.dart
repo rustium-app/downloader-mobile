@@ -12,6 +12,7 @@ import '../platform/native.dart';
 import '../src/rust/api/engine.dart' as rust;
 import 'globe.dart';
 import 'job_menu.dart';
+import 'job_parts.dart';
 import 'speed_chart.dart';
 import 'theme.dart';
 import 'tv_page.dart';
@@ -92,8 +93,8 @@ class _JobPageState extends State<JobPage> {
                 _actions(j),
                 if (j.runner == Runner.engine && !j.finished) ...[const SizedBox(height: 18), _limits(j)],
                 if (j.source == 'torrent' && _d != null) ...[const SizedBox(height: 18), _peers(j, _d!)],
-                if (j.source == 'web' && (_d?.connections.isNotEmpty ?? false)) ...[const SizedBox(height: 18), _connections(_d!.connections)],
-                if ((_d?.files.length ?? 0) > 1) ...[const SizedBox(height: 18), _files(_d!.files)],
+                if (j.source == 'web' && (_d?.connections.isNotEmpty ?? false)) ...[const SizedBox(height: 18), ConnList(conns: _d!.connections, networks: widget.store.networks)],
+                if ((_d?.files.length ?? 0) > 1) ...[const SizedBox(height: 18), FileList(files: _d!.files)],
                 if (j.error != null) ...[
                   const SizedBox(height: 18),
                   Panel(
@@ -450,71 +451,5 @@ class _JobPageState extends State<JobPage> {
         Text(label, style: txt(10.5, color: Rc.muted)),
       ],
     ),
-  );
-
-  Widget _connections(List<rust.Conn> conns) {
-    final nets = widget.store.networks;
-    final peak = conns.fold<int>(1, (m, c) => c.bytes > m ? c.bytes : m);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _heading('flow', 'Connections'),
-        const SizedBox(height: 10),
-        for (final c in conns.take(16))
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 22,
-                  child: Text('${c.number}', style: fig(11, color: Rc.muted)),
-                ),
-                SizedBox(
-                  width: 70,
-                  child: Text(nets.where((n) => n.id == c.network).firstOrNull?.name ?? 'Phone', style: txt(11, color: Rc.soft), maxLines: 1),
-                ),
-                Expanded(
-                  child: FlowBar(
-                    value: c.bytes / peak,
-                    live: c.open && c.speed > 0,
-                    height: 2,
-                    colors: [Rc.network(nets.where((n) => n.id == c.network).firstOrNull?.kind ?? 'other'), Rc.n3],
-                  ),
-                ),
-                const SizedBox(width: 10),
-                SizedBox(
-                  width: 76,
-                  child: Text(
-                    c.open ? f.speed(c.speed) : f.size(c.bytes),
-                    textAlign: TextAlign.right,
-                    style: fig(11, color: c.open ? Rc.text : Rc.muted),
-                  ),
-                ),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _files(List<rust.TorrentFile> files) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      _heading('documents', 'Files  ${files.length}'),
-      const SizedBox(height: 10),
-      for (final file in files.take(60))
-        Padding(
-          padding: const EdgeInsets.only(bottom: 7),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(file.name.split('/').last, maxLines: 1, overflow: TextOverflow.ellipsis, style: txt(12.5)),
-              ),
-              const SizedBox(width: 8),
-              Text('${f.size(file.done)} of ${f.size(file.size)}', style: fig(11, color: Rc.soft)),
-            ],
-          ),
-        ),
-    ],
   );
 }

@@ -10,7 +10,8 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 /// Starts sharing (once) and asks the network for TVs. `device_name` is shown on the TV, for
 /// example "Pixel 9" becomes "Rustium on Pixel 9".
-Future<void> tvStart({required String deviceName}) => RustLib.instance.api.crateApiTvTvStart(deviceName: deviceName);
+Future<void> tvStart({required String deviceName}) =>
+    RustLib.instance.api.crateApiTvTvStart(deviceName: deviceName);
 
 /// TVs found so far.
 List<Screen> tvScreens() => RustLib.instance.api.crateApiTvTvScreens();
@@ -18,12 +19,15 @@ List<Screen> tvScreens() => RustLib.instance.api.crateApiTvTvScreens();
 void tvRefresh() => RustLib.instance.api.crateApiTvTvRefresh();
 
 /// Shares one file and returns its links.
-Future<SharedFile> tvShare({required String path, String? title}) => RustLib.instance.api.crateApiTvTvShare(path: path, title: title);
+Future<SharedFile> tvShare({required String path, String? title}) =>
+    RustLib.instance.api.crateApiTvTvShare(path: path, title: title);
 
 /// Plays a shared file on a TV.
-Future<void> tvPlay({required String screenId, required String fileId}) => RustLib.instance.api.crateApiTvTvPlay(screenId: screenId, fileId: fileId);
+Future<void> tvPlay({required String screenId, required String fileId}) =>
+    RustLib.instance.api.crateApiTvTvPlay(screenId: screenId, fileId: fileId);
 
-Future<void> tvStop({required String screenId}) => RustLib.instance.api.crateApiTvTvStop(screenId: screenId);
+Future<void> tvStop({required String screenId}) =>
+    RustLib.instance.api.crateApiTvTvStop(screenId: screenId);
 
 /// The home page of the share, for the QR code: every shared file is listed there.
 List<String> tvHome() => RustLib.instance.api.crateApiTvTvHome();
@@ -38,15 +42,26 @@ class Screen {
   final String? model;
   final String ip;
 
-  const Screen({required this.id, required this.name, this.model, required this.ip});
+  const Screen({
+    required this.id,
+    required this.name,
+    this.model,
+    required this.ip,
+  });
 
   @override
-  int get hashCode => id.hashCode ^ name.hashCode ^ model.hashCode ^ ip.hashCode;
+  int get hashCode =>
+      id.hashCode ^ name.hashCode ^ model.hashCode ^ ip.hashCode;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is Screen && runtimeType == other.runtimeType && id == other.id && name == other.name && model == other.model && ip == other.ip;
+      other is Screen &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          model == other.model &&
+          ip == other.ip;
 }
 
 /// A file shared for TVs and browsers.
@@ -60,13 +75,24 @@ class SharedFile {
   /// The file itself.
   final String media;
 
-  const SharedFile({required this.id, required this.title, required this.page, required this.media});
+  const SharedFile({
+    required this.id,
+    required this.title,
+    required this.page,
+    required this.media,
+  });
 
   @override
-  int get hashCode => id.hashCode ^ title.hashCode ^ page.hashCode ^ media.hashCode;
+  int get hashCode =>
+      id.hashCode ^ title.hashCode ^ page.hashCode ^ media.hashCode;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is SharedFile && runtimeType == other.runtimeType && id == other.id && title == other.title && page == other.page && media == other.media;
+      other is SharedFile &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          page == other.page &&
+          media == other.media;
 }

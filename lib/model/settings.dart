@@ -19,6 +19,16 @@ class Settings {
   /// Connections each new web download uses: 0 automatic, or 2, 4, 6, 8.
   int connections = 0;
 
+  /// Downloads that run at once (1 to 10) and connections each network opens per download
+  /// (1 to 16).
+  int maxActive = 3;
+  int connsPerNetwork = 4;
+
+  /// Speed limit: off, each (every download gets [limitValue]) or all (all downloads
+  /// together share [limitValue]).
+  String limitMode = 'off';
+  int limitValue = 5000000;
+
   /// Tell me when downloads finish.
   bool notifyDone = true;
 
@@ -41,6 +51,10 @@ class Settings {
       s.overallUp = (m['overallUp'] as num?)?.toInt() ?? 0;
       s.connections = (m['connections'] as num?)?.toInt() ?? 0;
       s.notifyDone = m['notifyDone'] as bool? ?? true;
+      s.maxActive = ((m['maxActive'] as num?)?.toInt() ?? 3).clamp(1, 10);
+      s.connsPerNetwork = ((m['connsPerNetwork'] as num?)?.toInt() ?? 4).clamp(1, 16);
+      s.limitMode = m['limitMode'] as String? ?? (s.overallDown > 0 ? 'all' : (s.defaultLimit > 0 ? 'each' : 'off'));
+      s.limitValue = (m['limitValue'] as num?)?.toInt() ?? (s.overallDown > 0 ? s.overallDown : (s.defaultLimit > 0 ? s.defaultLimit : 5000000));
       s.useClipboard = m['useClipboard'] as bool? ?? true;
       s.pausedByYou.addAll(((m['pausedByYou'] as List?) ?? const []).cast<String>());
       s.lastClipboard = m['lastClipboard'] as String? ?? '';
@@ -59,6 +73,10 @@ class Settings {
           'overallUp': overallUp,
           'connections': connections,
           'notifyDone': notifyDone,
+          'maxActive': maxActive,
+          'connsPerNetwork': connsPerNetwork,
+          'limitMode': limitMode,
+          'limitValue': limitValue,
           'useClipboard': useClipboard,
           'pausedByYou': pausedByYou.toList(),
           'lastClipboard': lastClipboard,

@@ -147,6 +147,10 @@ pub(crate) struct Shared {
     pub global_up: AtomicU64,
     /// The web downloads' share of the overall download limit.
     pub web_limit: Arc<Limiter>,
+    /// Downloads that run at once and connections per network, changeable while running
+    /// (they start from `config`).
+    pub max_active: std::sync::atomic::AtomicUsize,
+    pub conns_per_network: std::sync::atomic::AtomicUsize,
 }
 
 fn same_path(a: &Path, b: &Path) -> bool {
@@ -207,7 +211,7 @@ impl Shared {
             if e.state != DownloadState::Queued || e.run.is_some() {
                 continue;
             }
-            if !e.forced && running >= self.config.max_active {
+            if !e.forced && running >= self.max_active.load(std::sync::atomic::Ordering::Relaxed).max(1) {
                 continue;
             }
             e.gen += 1;

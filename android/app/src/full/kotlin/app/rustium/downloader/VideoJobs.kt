@@ -285,7 +285,7 @@ object VideoJobs {
         main.post { sink(m) }
     }
 
-    private fun file() = File(app.filesDir, "video-jobs.json")
+    private fun file() = Sample.dir(app, "video-jobs.json").also { it.parentFile?.mkdirs() }
 
     private fun save() {
         val arr = JSONArray()

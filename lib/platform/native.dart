@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io' show Platform;
 
 import 'package:flutter/services.dart';
-import 'package:flutter/foundation.dart' show Uint8List;
 
 /// The thin native layer: Kotlin on Android, Swift on the iPhone.
 class Native {
@@ -106,6 +105,9 @@ class Native {
   /// Opens the phone's notification settings for this app.
   static Future<void> notificationSettings() => _ch.invokeMethod('notificationSettings');
 
+  /// Opens a web page in the phone's browser (rustium.app).
+  static Future<void> openWeb(String url) => _ch.invokeMethod('openWeb', {'url': url});
+
   static Future<String> version() async => await _ch.invokeMethod<String>('version') ?? '0.1.0';
 }
 
@@ -155,8 +157,9 @@ class SpeedTest {
     return l.map((e) => Map<String, dynamic>.from(e as Map)).toList();
   }
 
-  static Future<void> start({required List<String> networks, bool upload = true}) =>
-      _ch.invokeMethod('start', {'networks': networks, 'upload': upload});
+  /// [together]: every chosen network at once, measured as one; otherwise each on its own.
+  static Future<void> start({required List<String> networks, bool upload = true, bool together = false}) =>
+      _ch.invokeMethod('start', {'networks': networks, 'upload': upload, 'together': together});
 
   static Future<void> stop() => _ch.invokeMethod('stop');
 }

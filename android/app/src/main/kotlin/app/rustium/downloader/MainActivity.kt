@@ -38,6 +38,10 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(engine)
         val messenger = engine.dartExecutor.binaryMessenger
         intent?.let { read(it)?.let(pending::add) }
+        // Sample mode for store and website screenshots: a separate, empty list and folder, so
+        // pictures never show the owner's own downloads. Only from `adb shell am start --ez
+        // rustium.sample true`; it lasts until the app is closed.
+        if (intent?.getBooleanExtra("rustium.sample", false) == true) Sample.on = true
 
         EventChannel(messenger, "rustium/links").setStreamHandler(object : EventChannel.StreamHandler {
             override fun onListen(args: Any?, sink: EventChannel.EventSink) {
@@ -64,7 +68,7 @@ class MainActivity : FlutterActivity() {
             when (call.method) {
                 "edition" -> result.success(BuildConfig.FLAVOR)
                 "version" -> result.success(BuildConfig.VERSION_NAME)
-                "paths" -> result.success(mapOf("data" to File(filesDir, "engine").absolutePath, "downloads" to downloadsDir().absolutePath))
+                "paths" -> result.success(mapOf("data" to Sample.dir(this, "engine").absolutePath, "downloads" to downloadsDir().absolutePath))
                 "deviceName" -> result.success(deviceName())
                 "deviceModel" -> result.success("${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}")
                 "takeLinks" -> {
@@ -110,6 +114,11 @@ class MainActivity : FlutterActivity() {
                 "thumbnail" -> Thumbs.of(this, call.argument<String>("path") ?: "") { result.success(it) }
                 "shareImage" -> {
                     shareImage(call.argument<ByteArray>("png") ?: ByteArray(0), call.argument<String>("name") ?: "rustium.png")
+                    result.success(null)
+                }
+                "openWeb" -> {
+                    val u = call.argument<String>("url") ?: ""
+                    if (u.startsWith("https://")) runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                     result.success(null)
                 }
                 "shareText" -> {
@@ -173,7 +182,7 @@ class MainActivity : FlutterActivity() {
             when (call.method) {
                 "networks" -> result.success(SpeedTest.networks(this))
                 "start" -> {
-                    SpeedTest.start(applicationContext, call.argument<List<String>>("networks") ?: emptyList(), call.argument<Boolean>("upload") != false)
+                    SpeedTest.start(applicationContext, call.argument<List<String>>("networks") ?: emptyList(), call.argument<Boolean>("upload") != false, call.argument<Boolean>("together") == true)
                     result.success(null)
                 }
                 "stop" -> {
@@ -235,6 +244,7 @@ class MainActivity : FlutterActivity() {
 
     /** Download/Rustium when the phone lets us write there, else the app's own folder. */
     private fun downloadsDir(): File {
+        if (Sample.on) return File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: filesDir, "RustiumSample").apply { mkdirs() }
         val public = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Rustium")
         val canWrite = Build.VERSION.SDK_INT >= 29 ||
             ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED

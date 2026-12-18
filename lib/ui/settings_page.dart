@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import '../format.dart' as f;
 import '../model/store.dart';
 import '../platform/native.dart';
+import 'about_page.dart';
 import 'computer_page.dart';
-import 'job_menu.dart' show limitSteps;
 import 'networks_page.dart';
+import 'settings_tuning.dart';
 import 'speedtest_page.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -20,7 +21,6 @@ class SettingsPage extends StatelessWidget {
     listenable: store,
     builder: (context, _) {
       final st = store.settings;
-      String limit(int v) => v == 0 ? 'No limit' : f.speed(v);
       return PageFrame(
         title: 'Settings',
         child: ListView(
@@ -38,16 +38,27 @@ class SettingsPage extends StatelessWidget {
                 if (store.hasEngine)
                   SettingRow(
                     icon: 'speed',
-                    title: 'Speed limits',
-                    value: 'Each new download: ${limit(st.defaultLimit)}  ·  All: ${limit(st.overallDown)}',
-                    onTap: () => go(context, _LimitsPage(store: store)),
+                    title: 'Speed limit',
+                    value: switch (st.limitMode) {
+                      'each' => '${f.speed(st.limitValue)} on each download',
+                      'all' => '${f.speed(st.limitValue)} for all downloads',
+                      _ => 'No limit',
+                    },
+                    onTap: () => go(context, LimitsPage(store: store)),
                   ),
                 if (store.hasEngine)
                   SettingRow(
                     icon: 'connections',
                     title: 'Connections',
-                    value: st.connections == 0 ? 'Automatic' : '${st.connections} per download',
-                    onTap: () => go(context, _ConnectionsPage(store: store)),
+                    value: '${st.connsPerNetwork} on each network',
+                    onTap: () => go(context, ConnectionsPage(store: store)),
+                  ),
+                if (store.hasEngine)
+                  SettingRow(
+                    icon: 'hourglass',
+                    title: 'Downloads at once',
+                    value: '${st.maxActive} at the same time',
+                    onTap: () => go(context, AtOncePage(store: store)),
                   ),
                 if (store.hasEngine)
                   SettingRow(
@@ -91,17 +102,18 @@ class SettingsPage extends StatelessWidget {
               heading: 'Tools',
               children: [
                 SettingRow(
-                  icon: 'dashboard',
+                  icon: 'peak',
                   title: 'Speed test',
-                  value: 'Wi-Fi, mobile data and all together',
+                  value: 'All networks together or one alone',
                   onTap: () => go(context, SpeedTestPage(store: store)),
                 ),
-                SettingRow(
-                  icon: 'screens',
-                  title: 'Your computer',
-                  value: 'Send links to Rustium on your computer',
-                  onTap: () => go(context, ComputerPage(store: store)),
-                ),
+                if (computerLinkReady)
+                  SettingRow(
+                    icon: 'screens',
+                    title: 'Your computer',
+                    value: 'Send links to Rustium on your computer',
+                    onTap: () => go(context, ComputerPage(store: store)),
+                  ),
               ],
             ),
             if (store.videoSites) SettingGroup(heading: 'Video sites', children: [_VideoUpdateRow()]),
@@ -110,8 +122,8 @@ class SettingsPage extends StatelessWidget {
                 SettingRow(
                   icon: 'help',
                   title: 'About',
-                  value: 'Version, licence, privacy',
-                  onTap: () => go(context, _AboutPage(store: store)),
+                  value: 'Version, rustium.app, what comes next',
+                  onTap: () => go(context, AboutPage(store: store)),
                 ),
               ],
             ),
@@ -182,99 +194,6 @@ class _FolderPage extends StatelessWidget {
           ),
         ),
       ],
-    ),
-  );
-}
-
-class _LimitsPage extends StatelessWidget {
-  const _LimitsPage({required this.store});
-  final Store store;
-
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: store,
-    builder: (context, _) {
-      final st = store.settings;
-      String label(int v) => v == 0 ? 'No limit' : f.speed(v);
-      Widget block(String icon, String title, String sub, int value, ValueChanged<int> pick) => Padding(
-        padding: const EdgeInsets.only(bottom: 22),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Glyph(icon, size: 16),
-                const SizedBox(width: 8),
-                Text(title, style: txt(14, weight: FontWeight.w600)),
-              ],
-            ),
-            const SizedBox(height: 3),
-            Text(sub, style: txt(12, color: Rc.soft)),
-            const SizedBox(height: 10),
-            Choices<int>(values: limitSteps, selected: value, label: label, onPick: pick),
-          ],
-        ),
-      );
-      return PageFrame(
-        title: 'Speed limits',
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            block('added', 'Each new download', 'Where every download starts. Change one on its own screen.', st.defaultLimit, (v) {
-              st.defaultLimit = v;
-              store.changed();
-            }),
-            block(
-              'download',
-              'All downloads together',
-              'Leaves room for video calls and the rest of the phone.',
-              st.overallDown,
-              (v) => store.setOverallLimits(down: v),
-            ),
-            block(
-              'upload',
-              'Upload for torrents',
-              'How much the phone shares back while torrents download.',
-              st.overallUp,
-              (v) => store.setOverallLimits(up: v),
-            ),
-          ],
-        ),
-      );
-    },
-  );
-}
-
-class _ConnectionsPage extends StatelessWidget {
-  const _ConnectionsPage({required this.store});
-  final Store store;
-
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: store,
-    builder: (context, _) => PageFrame(
-      title: 'Connections',
-      child: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(
-            'A web download is cut into pieces fetched over several connections at once, on every network you use. More connections can be faster; some servers allow only a few.',
-            style: txt(13, color: Rc.soft),
-          ),
-          const SizedBox(height: 16),
-          Choices<int>(
-            values: const [0, 2, 4, 6, 8],
-            selected: store.settings.connections,
-            label: (v) => v == 0 ? 'Automatic' : '$v',
-            onPick: (v) {
-              store.settings.connections = v;
-              store.changed();
-            },
-          ),
-          const SizedBox(height: 12),
-          Text('Automatic opens 4 on each network. This applies to new downloads.', style: txt(12, color: Rc.muted)),
-        ],
-      ),
     ),
   );
 }
@@ -399,47 +318,4 @@ class _ThemePage extends StatelessWidget {
       ),
     );
   }
-}
-
-class _AboutPage extends StatelessWidget {
-  const _AboutPage({required this.store});
-  final Store store;
-
-  @override
-  Widget build(BuildContext context) => PageFrame(
-    title: 'About',
-    child: FutureBuilder<String>(
-      future: Native.version(),
-      builder: (context, v) => ListView(
-        padding: const EdgeInsets.only(top: 6, bottom: 30),
-        children: [
-          SettingGroup(
-            children: [
-              SettingRow(icon: 'info', title: 'Version', value: v.data ?? ''),
-              SettingRow(
-                icon: 'chip',
-                title: 'Edition',
-                value: switch (store.edition) {
-                  'full' => 'Full: web, torrents and video sites',
-                  'play' => 'Google Play: web and torrents',
-                  _ => 'iPhone: web downloads, your computer, AirPlay',
-                },
-              ),
-              SettingRow(icon: 'code', title: 'Free and open source', value: 'Apache-2.0. Built in Rust.'),
-              SettingRow(icon: 'saved', title: 'Private', value: 'Nothing about you is collected or sent anywhere.'),
-              SettingRow(icon: 'globe', title: 'Peer countries', value: 'IP to Country Lite by DB-IP (db-ip.com), CC BY 4.0'),
-              SettingRow(
-                icon: 'documents',
-                title: 'Open source licences',
-                onTap: () => showLicensePage(context: context, applicationName: 'Rustium Downloader', applicationVersion: v.data),
-              ),
-            ],
-          ),
-          Center(
-            child: Text('rustium.app', style: fig(12, color: Rc.soft)),
-          ),
-        ],
-      ),
-    ),
-  );
 }

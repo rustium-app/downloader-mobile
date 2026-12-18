@@ -277,6 +277,26 @@ pub fn set_download_limits(id: i64, down: i64, up: i64) {
     let _ = (id, down, up);
 }
 
+/// How many downloads run at once (1 to 10 in the app). Takes effect straight away.
+#[frb(sync)]
+pub fn set_max_active(n: u32) {
+    #[cfg(not(target_os = "ios"))]
+    if let Some(e) = crate::backend::try_engine() {
+        e.set_max_active(n.clamp(1, 10) as usize);
+    }
+    let _ = n;
+}
+
+/// Connections each network opens per download (1 to 16, 16 in all at most).
+#[frb(sync)]
+pub fn set_default_connections(n: u32) {
+    #[cfg(not(target_os = "ios"))]
+    if let Some(e) = crate::backend::try_engine() {
+        e.set_default_connections(n.clamp(1, 16) as usize);
+    }
+    let _ = n;
+}
+
 /// Overall download limit in bytes per second (0: none) and upload limit for torrents.
 #[frb(sync)]
 pub fn set_speed_limit(down: i64, up: i64) {

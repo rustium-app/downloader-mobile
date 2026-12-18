@@ -122,6 +122,9 @@ final class RustiumNative: NSObject, FlutterStreamHandler, FlutterSceneLifeCycle
         vc.present(sheet, animated: true)
       }
       result(nil)
+    case "openWeb":
+      if let s = args["url"] as? String, s.hasPrefix("https://"), let url = URL(string: s) { UIApplication.shared.open(url) }
+      result(nil)
     case "notificationSettings":
       if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
       result(nil)

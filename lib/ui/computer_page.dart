@@ -14,6 +14,11 @@ import 'widgets.dart';
 
 /// Your computer: send a link from the phone to Rustium Downloader on a computer on the same
 /// Wi-Fi, and watch what it is downloading.
+
+/// Settings shows "Your computer" only once the desktop app answers the phone link
+/// (protocol v1 in rust/src/api/computer.rs). Off until that ships end to end.
+const computerLinkReady = false;
+
 class ComputerPage extends StatefulWidget {
   const ComputerPage({super.key, required this.store, this.pairLink});
   final Store store;

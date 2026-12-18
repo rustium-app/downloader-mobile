@@ -28,22 +28,29 @@ Future<void> start({
 bool hasEngine() => RustLib.instance.api.crateApiEngineHasEngine();
 
 /// Adds a web link or a magnet link. Returns the new download's id.
-Future<PlatformInt64> add({required String url}) => RustLib.instance.api.crateApiEngineAdd(url: url);
+Future<PlatformInt64> add({required String url}) =>
+    RustLib.instance.api.crateApiEngineAdd(url: url);
 
 /// Adds a .torrent file (its content is copied, so the file may go afterwards).
-Future<PlatformInt64> addTorrentFile({required String path}) => RustLib.instance.api.crateApiEngineAddTorrentFile(path: path);
+Future<PlatformInt64> addTorrentFile({required String path}) =>
+    RustLib.instance.api.crateApiEngineAddTorrentFile(path: path);
 
-void pause({required PlatformInt64 id}) => RustLib.instance.api.crateApiEnginePause(id: id);
+void pause({required PlatformInt64 id}) =>
+    RustLib.instance.api.crateApiEnginePause(id: id);
 
-void resume({required PlatformInt64 id}) => RustLib.instance.api.crateApiEngineResume(id: id);
+void resume({required PlatformInt64 id}) =>
+    RustLib.instance.api.crateApiEngineResume(id: id);
 
-void forceStart({required PlatformInt64 id}) => RustLib.instance.api.crateApiEngineForceStart(id: id);
+void forceStart({required PlatformInt64 id}) =>
+    RustLib.instance.api.crateApiEngineForceStart(id: id);
 
 /// Torrents: ask trackers and known peers again.
-void reconnect({required PlatformInt64 id}) => RustLib.instance.api.crateApiEngineReconnect(id: id);
+void reconnect({required PlatformInt64 id}) =>
+    RustLib.instance.api.crateApiEngineReconnect(id: id);
 
 /// Removes a download. Unfinished parts always go; a finished file only with `delete_file`.
-void remove({required PlatformInt64 id, required bool deleteFile}) => RustLib.instance.api.crateApiEngineRemove(id: id, deleteFile: deleteFile);
+void remove({required PlatformInt64 id, required bool deleteFile}) =>
+    RustLib.instance.api.crateApiEngineRemove(id: id, deleteFile: deleteFile);
 
 void pauseAll() => RustLib.instance.api.crateApiEnginePauseAll();
 
@@ -51,15 +58,34 @@ void resumeAll() => RustLib.instance.api.crateApiEngineResumeAll();
 
 /// Connections for one web download: 2, 4, 6 or 8; 0 for the default.
 void setConnections({required PlatformInt64 id, required int connections}) =>
-    RustLib.instance.api.crateApiEngineSetConnections(id: id, connections: connections);
+    RustLib.instance.api.crateApiEngineSetConnections(
+      id: id,
+      connections: connections,
+    );
 
 /// One download's own limits, bytes per second (0: none). Upload applies to torrents, which
 /// keep at least 16 KB/s each way.
-void setDownloadLimits({required PlatformInt64 id, required PlatformInt64 down, required PlatformInt64 up}) =>
-    RustLib.instance.api.crateApiEngineSetDownloadLimits(id: id, down: down, up: up);
+void setDownloadLimits({
+  required PlatformInt64 id,
+  required PlatformInt64 down,
+  required PlatformInt64 up,
+}) => RustLib.instance.api.crateApiEngineSetDownloadLimits(
+  id: id,
+  down: down,
+  up: up,
+);
+
+/// How many downloads run at once (1 to 10 in the app). Takes effect straight away.
+void setMaxActive({required int n}) =>
+    RustLib.instance.api.crateApiEngineSetMaxActive(n: n);
+
+/// Connections each network opens per download (1 to 16, 16 in all at most).
+void setDefaultConnections({required int n}) =>
+    RustLib.instance.api.crateApiEngineSetDefaultConnections(n: n);
 
 /// Overall download limit in bytes per second (0: none) and upload limit for torrents.
-void setSpeedLimit({required PlatformInt64 down, required PlatformInt64 up}) => RustLib.instance.api.crateApiEngineSetSpeedLimit(down: down, up: up);
+void setSpeedLimit({required PlatformInt64 down, required PlatformInt64 up}) =>
+    RustLib.instance.api.crateApiEngineSetSpeedLimit(down: down, up: up);
 
 Int64List speedLimit() => RustLib.instance.api.crateApiEngineSpeedLimit();
 
@@ -68,11 +94,15 @@ List<Item> items() => RustLib.instance.api.crateApiEngineItems();
 
 List<Net> networks() => RustLib.instance.api.crateApiEngineNetworks();
 
-void setNetworkEnabled({required String id, required bool enabled}) => RustLib.instance.api.crateApiEngineSetNetworkEnabled(id: id, enabled: enabled);
+void setNetworkEnabled({required String id, required bool enabled}) => RustLib
+    .instance
+    .api
+    .crateApiEngineSetNetworkEnabled(id: id, enabled: enabled);
 
 Totals totals() => RustLib.instance.api.crateApiEngineTotals();
 
-Details? details({required PlatformInt64 id}) => RustLib.instance.api.crateApiEngineDetails(id: id);
+Details? details({required PlatformInt64 id}) =>
+    RustLib.instance.api.crateApiEngineDetails(id: id);
 
 /// One slice of the file in the chunk map.
 class Cell {
@@ -88,7 +118,11 @@ class Cell {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is Cell && runtimeType == other.runtimeType && done == other.done && active == other.active && stalled == other.stalled;
+      other is Cell &&
+          runtimeType == other.runtimeType &&
+          done == other.done &&
+          active == other.active &&
+          stalled == other.stalled;
 }
 
 class Conn {
@@ -98,10 +132,21 @@ class Conn {
   final PlatformInt64 speed;
   final bool open;
 
-  const Conn({required this.number, required this.network, required this.bytes, required this.speed, required this.open});
+  const Conn({
+    required this.number,
+    required this.network,
+    required this.bytes,
+    required this.speed,
+    required this.open,
+  });
 
   @override
-  int get hashCode => number.hashCode ^ network.hashCode ^ bytes.hashCode ^ speed.hashCode ^ open.hashCode;
+  int get hashCode =>
+      number.hashCode ^
+      network.hashCode ^
+      bytes.hashCode ^
+      speed.hashCode ^
+      open.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -313,10 +358,21 @@ class Net {
   final bool enabled;
   final PlatformInt64 speed;
 
-  const Net({required this.id, required this.name, required this.kind, required this.enabled, required this.speed});
+  const Net({
+    required this.id,
+    required this.name,
+    required this.kind,
+    required this.enabled,
+    required this.speed,
+  });
 
   @override
-  int get hashCode => id.hashCode ^ name.hashCode ^ kind.hashCode ^ enabled.hashCode ^ speed.hashCode;
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      kind.hashCode ^
+      enabled.hashCode ^
+      speed.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -336,15 +392,26 @@ class Peer {
   final PlatformInt64 down;
   final PlatformInt64 up;
 
-  const Peer({required this.addr, this.client, required this.down, required this.up});
+  const Peer({
+    required this.addr,
+    this.client,
+    required this.down,
+    required this.up,
+  });
 
   @override
-  int get hashCode => addr.hashCode ^ client.hashCode ^ down.hashCode ^ up.hashCode;
+  int get hashCode =>
+      addr.hashCode ^ client.hashCode ^ down.hashCode ^ up.hashCode;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is Peer && runtimeType == other.runtimeType && addr == other.addr && client == other.client && down == other.down && up == other.up;
+      other is Peer &&
+          runtimeType == other.runtimeType &&
+          addr == other.addr &&
+          client == other.client &&
+          down == other.down &&
+          up == other.up;
 }
 
 /// Bytes one network carried for one download.
@@ -353,7 +420,11 @@ class Share {
   final PlatformInt64 bytes;
   final PlatformInt64 speed;
 
-  const Share({required this.network, required this.bytes, required this.speed});
+  const Share({
+    required this.network,
+    required this.bytes,
+    required this.speed,
+  });
 
   @override
   int get hashCode => network.hashCode ^ bytes.hashCode ^ speed.hashCode;
@@ -361,7 +432,11 @@ class Share {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is Share && runtimeType == other.runtimeType && network == other.network && bytes == other.bytes && speed == other.speed;
+      other is Share &&
+          runtimeType == other.runtimeType &&
+          network == other.network &&
+          bytes == other.bytes &&
+          speed == other.speed;
 }
 
 class TorrentFile {
@@ -369,7 +444,11 @@ class TorrentFile {
   final PlatformInt64 size;
   final PlatformInt64 done;
 
-  const TorrentFile({required this.name, required this.size, required this.done});
+  const TorrentFile({
+    required this.name,
+    required this.size,
+    required this.done,
+  });
 
   @override
   int get hashCode => name.hashCode ^ size.hashCode ^ done.hashCode;
@@ -377,7 +456,11 @@ class TorrentFile {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is TorrentFile && runtimeType == other.runtimeType && name == other.name && size == other.size && done == other.done;
+      other is TorrentFile &&
+          runtimeType == other.runtimeType &&
+          name == other.name &&
+          size == other.size &&
+          done == other.done;
 }
 
 class Totals {

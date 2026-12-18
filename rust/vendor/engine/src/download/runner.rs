@@ -43,7 +43,11 @@ fn per_network(shared: &Shared, tuning: &Tuning, networks: usize) -> usize {
     let networks = networks.max(1);
     match tuning.connections() {
         Some(n) => usize::from(n).div_ceil(networks).max(1),
-        None => shared.config.connections_per_network.min((MAX_TOTAL_CONNECTIONS / networks).max(1)),
+        None => shared
+            .conns_per_network
+            .load(std::sync::atomic::Ordering::Relaxed)
+            .clamp(1, MAX_TOTAL_CONNECTIONS)
+            .min((MAX_TOTAL_CONNECTIONS / networks).max(1)),
     }
 }
 

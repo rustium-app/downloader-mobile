@@ -166,7 +166,7 @@ class Store extends ChangeNotifier {
       dataDir = p.data;
       settings = await Settings.load(p.data);
       if (hasEngine) {
-        await rust.start(dataDir: p.data, downloadDir: p.downloads, maxActive: 3, connections: 4, torrents: torrents);
+        await rust.start(dataDir: p.data, downloadDir: p.downloads, maxActive: settings.maxActive, connections: settings.connsPerNetwork, torrents: torrents);
         await Native.engineStarted();
         rust.setSpeedLimit(down: settings.overallDown, up: settings.overallUp);
         _carryOn();
@@ -366,7 +366,6 @@ class Store extends ChangeNotifier {
     if (hasEngine) {
       final id = await rust.add(url: url);
       if (settings.defaultLimit > 0) rust.setDownloadLimits(id: id, down: settings.defaultLimit, up: 0);
-      if (settings.connections > 0 && !url.startsWith('magnet:')) rust.setConnections(id: id, connections: settings.connections);
     } else {
       await NativeJobs.add(url);
     }
@@ -400,6 +399,36 @@ class Store extends ChangeNotifier {
     settings.overallUp = up ?? settings.overallUp;
     settings.save();
     if (hasEngine) rust.setSpeedLimit(down: settings.overallDown, up: settings.overallUp);
+    notifyListeners();
+  }
+
+  /// How the speed limit works: off, the same limit on each download, or one limit for all.
+  void setLimit({required String mode, required int value}) {
+    settings.limitMode = mode;
+    settings.limitValue = value;
+    settings.defaultLimit = mode == 'each' ? value : 0;
+    settings.overallDown = mode == 'all' ? value : 0;
+    settings.save();
+    if (hasEngine) {
+      rust.setSpeedLimit(down: settings.overallDown, up: settings.overallUp);
+      for (final j in jobs.where((j) => j.engineId != null && !j.finished)) {
+        rust.setDownloadLimits(id: j.engineId!, down: settings.defaultLimit, up: j.upLimit);
+      }
+    }
+    _refresh();
+  }
+
+  void setMaxActive(int n) {
+    settings.maxActive = n.clamp(1, 10);
+    settings.save();
+    if (hasEngine) rust.setMaxActive(n: settings.maxActive);
+    notifyListeners();
+  }
+
+  void setConnsPerNetwork(int n) {
+    settings.connsPerNetwork = n.clamp(1, 16);
+    settings.save();
+    if (hasEngine) rust.setDefaultConnections(n: settings.connsPerNetwork);
     notifyListeners();
   }
 

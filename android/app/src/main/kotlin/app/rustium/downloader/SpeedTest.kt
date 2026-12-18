@@ -68,7 +68,7 @@ object SpeedTest {
 
     fun stop() = stop.set(true)
 
-    fun start(ctx: Context, ids: List<String>, upload: Boolean) {
+    fun start(ctx: Context, ids: List<String>, upload: Boolean, together: Boolean = false) {
         if (running) return
         running = true
         stop.set(false)
@@ -97,15 +97,20 @@ object SpeedTest {
                     emit(mapOf("phase" to "error", "message" to "No network to test"))
                     return@thread
                 }
-                for ((id, n) in chosen) {
-                    if (stop.get()) break
-                    ping(id, n)
-                    if (stop.get()) break
-                    download(id, listOf(n), if (id == "cell") CELL_CAP else Long.MAX_VALUE)
-                    if (upload && !stop.get()) upload(id, n)
-                }
-                if (chosen.size > 1 && !stop.get()) {
-                    download("all", chosen.map { it.second }, if (chosen.any { it.first == "cell" }) CELL_CAP * 2 else Long.MAX_VALUE)
+                if (together && chosen.size > 1) {
+                    // Every chosen network at once, measured as one, the way Rustium downloads.
+                    val first = chosen.first().second
+                    ping("all", first)
+                    if (!stop.get()) download("all", chosen.map { it.second }, if (chosen.any { it.first == "cell" }) CELL_CAP * 2 else Long.MAX_VALUE)
+                    if (upload && !stop.get()) upload("all", first)
+                } else {
+                    for ((id, n) in chosen) {
+                        if (stop.get()) break
+                        ping(id, n)
+                        if (stop.get()) break
+                        download(id, listOf(n), if (id == "cell") CELL_CAP else Long.MAX_VALUE)
+                        if (upload && !stop.get()) upload(id, n)
+                    }
                 }
             } catch (e: Exception) {
                 emit(mapOf("phase" to "error", "message" to (e.message ?: "The test stopped")))

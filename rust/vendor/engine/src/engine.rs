@@ -90,6 +90,7 @@ impl Engine {
                 table
             }
         };
+        let (max_active, conns) = (config.max_active, config.connections_per_network);
         let shared = Arc::new(Shared {
             config,
             list: Mutex::new(store::restore(&stored)),
@@ -103,6 +104,8 @@ impl Engine {
             global_down: AtomicU64::new(stored.down_limit),
             global_up: AtomicU64::new(stored.up_limit),
             web_limit: Arc::new(Limiter::new(stored.down_limit)),
+            max_active: std::sync::atomic::AtomicUsize::new(max_active),
+            conns_per_network: std::sync::atomic::AtomicUsize::new(conns),
         });
         rt.spawn(saver(shared.clone()));
         if rescan {
@@ -225,7 +228,20 @@ impl Engine {
 
     /// Connections a web download uses on each network when the user chose none.
     pub fn default_connections(&self) -> u8 {
-        self.shared().config.connections_per_network as u8
+        self.shared().conns_per_network.load(Ordering::Relaxed) as u8
+    }
+
+    /// Changes how many downloads run at once (1 or more); queued ones start at once if there
+    /// is room now.
+    pub fn set_max_active(&self, n: usize) {
+        self.shared().max_active.store(n.max(1), Ordering::Relaxed);
+        self.shared().pump();
+    }
+
+    /// Changes the connections each network opens for downloads with no count of their own
+    /// (1 to 16; 16 in all at most). Running downloads use it when they next reconnect.
+    pub fn set_default_connections(&self, n: usize) {
+        self.shared().conns_per_network.store(n.clamp(1, crate::config::MAX_TOTAL_CONNECTIONS), Ordering::Relaxed);
     }
 
     /// Speed limits for all downloads together.

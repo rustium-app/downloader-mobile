@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'model/store.dart';
 import 'platform/native.dart';
 import 'src/rust/frb_generated.dart';
-import 'ui/home.dart';
+import 'ui/shell.dart';
 import 'ui/theme.dart';
 
 Future<void> main() async {
@@ -40,7 +40,7 @@ class RustiumApp extends StatelessWidget {
         title: 'Rustium Downloader',
         debugShowCheckedModeBanner: false,
         theme: rustiumTheme(),
-        home: _Reveal(child: Home(store: store)),
+        home: _Reveal(child: Shell(store: store)),
       );
     },
   );

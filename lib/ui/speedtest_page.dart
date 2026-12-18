@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../format.dart' as f;
 import '../model/store.dart';
@@ -21,19 +23,29 @@ class NetResult {
   final List<double> samples = [];
 }
 
-/// The speed test: how fast Wi-Fi, mobile data and Ethernet each are, then all of them at once
-/// the way Rustium downloads. The result can be shared as a picture.
-class SpeedTestPage extends StatefulWidget {
+/// The speed test as its own page (opened from Settings).
+class SpeedTestPage extends StatelessWidget {
   const SpeedTestPage({super.key, required this.store});
   final Store store;
 
   @override
-  State<SpeedTestPage> createState() => _SpeedTestPageState();
+  Widget build(BuildContext context) => PageFrame(title: 'Speed test', subtitle: 'How fast your networks really are', child: SpeedTestBody(store: store));
 }
 
-class _SpeedTestPageState extends State<SpeedTestPage> {
+/// The speed test: the user picks all networks together, the way Rustium downloads, or one
+/// network alone; the result can be shared as a picture.
+class SpeedTestBody extends StatefulWidget {
+  const SpeedTestBody({super.key, required this.store});
+  final Store store;
+
+  @override
+  State<SpeedTestBody> createState() => _SpeedTestBodyState();
+}
+
+class _SpeedTestBodyState extends State<SpeedTestBody> {
   List<Map<String, dynamic>> _nets = const [];
-  final Set<String> _picked = {};
+  bool _together = true;
+  String? _alone;
   final Map<String, NetResult> _results = {};
   StreamSubscription<Map<String, dynamic>>? _sub;
   bool _running = false;
@@ -54,11 +66,9 @@ class _SpeedTestPageState extends State<SpeedTestPage> {
     if (!mounted) return;
     setState(() {
       _nets = nets;
-      // Mobile data costs money: it is picked only when the user asks.
-      _picked
-        ..clear()
-        ..addAll(nets.where((n) => n['kind'] != 'cell').map((n) => n['id'] as String));
-      if (_picked.isEmpty && nets.isNotEmpty) _picked.add(nets.first['id'] as String);
+      _alone = nets.where((n) => n['kind'] != 'cell').firstOrNull?['id'] as String? ?? (nets.isEmpty ? null : nets.first['id'] as String);
+      // One network only (an iPhone, or a phone on Wi-Fi alone): nothing to put together.
+      if (nets.length < 2) _together = false;
     });
   }
 
@@ -71,6 +81,7 @@ class _SpeedTestPageState extends State<SpeedTestPage> {
         _running = false;
         _phase = '';
         _live = 0;
+        HapticFeedback.mediumImpact();
         return;
       }
       if (phase == 'error') {
@@ -97,18 +108,14 @@ class _SpeedTestPageState extends State<SpeedTestPage> {
   String _kindOf(String id) => id == 'all' ? 'all' : (_nets.where((n) => n['id'] == id).firstOrNull?['kind'] as String? ?? 'other');
 
   Future<void> _start() async {
+    final ids = _together ? [for (final n in _nets) n['id'] as String] : [?_alone];
+    if (ids.isEmpty) return;
     setState(() {
       _results.clear();
       _error = null;
       _running = true;
     });
-    await SpeedTest.start(
-      networks: [
-        for (final n in _nets)
-          if (_picked.contains(n['id'])) n['id'] as String,
-      ],
-      upload: true,
-    );
+    await SpeedTest.start(networks: ids, upload: true, together: _together);
   }
 
   @override
@@ -118,6 +125,8 @@ class _SpeedTestPageState extends State<SpeedTestPage> {
     super.dispose();
   }
 
+  bool get _usesCell => _together ? _nets.any((n) => n['kind'] == 'cell') : _kindOf(_alone ?? '') == 'cell';
+
   @override
   Widget build(BuildContext context) {
     final best = _results.values.fold<NetResult?>(null, (b, r) => (b == null || r.down > b.down) ? r : b);
@@ -126,77 +135,97 @@ class _SpeedTestPageState extends State<SpeedTestPage> {
       'ping' => 'Ping  ·  ${_nameOf(_now)}',
       'down' => 'Download  ·  ${_nameOf(_now)}',
       'up' => 'Upload  ·  ${_nameOf(_now)}',
-      _ => best == null ? 'Tap Start to measure' : 'Fastest: ${best.name}',
+      _ => best == null ? (_nets.length > 1 ? 'Choose how to test, then start' : 'Tap Start to measure') : 'Result: ${best.name}',
     };
-    return PageFrame(
-      title: 'Speed test',
-      subtitle: 'How fast each network really is',
-      actions: [
-        if (!_running && _results.isNotEmpty)
-          IconPill(icon: 'upload', tip: 'Share the result', onTap: () => openShareCard(context, _results.values.toList())),
-      ],
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
-        children: [
-          Panel(
-            padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
-            child: Column(
-              children: [
-                Center(
-                  child: SpeedGauge(
-                    mbps: shown,
-                    label: shown >= 100 ? shown.toStringAsFixed(0) : shown.toStringAsFixed(1),
-                    unit: 'Mbps',
-                    caption: shown > 0 ? '${f.speed(shown * 1e6 / 8)} for downloads' : null,
-                    live: _running,
-                  ),
-                ),
-                Text(phaseText, style: txt(13, color: Rc.soft)),
-                const SizedBox(height: 14),
-                Wrap(spacing: 6, runSpacing: 6, alignment: WrapAlignment.center, children: [for (final n in _nets) _netChip(n)]),
-                if (_picked.contains(_nets.where((n) => n['kind'] == 'cell').firstOrNull?['id'])) ...[
-                  const SizedBox(height: 8),
-                  Text('Testing mobile data uses up to 150 MB of your plan.', style: txt(11.5, color: Rc.amber)),
-                ],
-                const SizedBox(height: 14),
-                _running
-                    ? IconPill(icon: 'close', label: 'Stop', tip: 'Stop the test  Esc', size: 44, onTap: () => SpeedTest.stop())
-                    : NeonButton(
-                        label: _results.isEmpty ? 'Start' : 'Test again',
-                        icon: 'speed',
-                        tip: 'Start the test  Enter',
-                        onTap: _picked.isEmpty ? null : _start,
-                      ),
-              ],
+    return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 30), children: [
+      Panel(
+        padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
+        child: Column(children: [
+          Center(
+            child: SpeedGauge(
+              mbps: shown,
+              label: shown >= 100 ? shown.toStringAsFixed(0) : shown.toStringAsFixed(1),
+              unit: 'Mbps',
+              caption: shown > 0 ? '${f.speed(shown * 1e6 / 8)} for downloads' : null,
+              live: _running,
             ),
           ),
-          if (_error != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Text(_error!, style: txt(12.5, color: Rc.red)),
-            ),
+          Text(phaseText, style: txt(13, color: Rc.soft)),
           const SizedBox(height: 14),
-          for (final r in _results.values) _resultCard(r, best),
-          const SizedBox(height: 10),
-          Text(
-            'Measured against Cloudflare\'s speed test servers. Results depend on the phone, its storage and the time of day.',
-            style: txt(11, color: Rc.faint),
-          ),
-        ],
+          if (!Platform.isIOS && _nets.length > 1) _modeSwitch(),
+          if (!_together && _nets.length > 1) ...[
+            const SizedBox(height: 10),
+            Wrap(spacing: 6, runSpacing: 6, alignment: WrapAlignment.center, children: [for (final n in _nets) _netChip(n)]),
+          ],
+          if (_usesCell) ...[
+            const SizedBox(height: 8),
+            Text('Testing mobile data uses up to ${_together ? 250 : 150} MB of your plan.', style: txt(11.5, color: Rc.amber)),
+          ],
+          const SizedBox(height: 14),
+          _running
+              ? IconPill(icon: 'close', label: 'Stop', tip: 'Stop the test  Esc', size: 44, onTap: () => SpeedTest.stop())
+              : NeonButton(label: _results.isEmpty ? 'Start' : 'Test again', icon: 'flow', tip: 'Start the test  Enter', onTap: _nets.isEmpty ? null : _start),
+        ]),
       ),
-    );
+      if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, style: txt(12.5, color: Rc.red))),
+      const SizedBox(height: 14),
+      for (final r in _results.values) _resultCard(r),
+      if (!_running && _results.isNotEmpty) ...[
+        const SizedBox(height: 4),
+        NeonButton(label: 'Share the result', icon: 'upload', expand: true, tip: 'Share as a picture', onTap: () => openShareCard(context, _results.values.toList())),
+      ],
+      const SizedBox(height: 12),
+      Text('Measured against Cloudflare\'s speed test servers. Results depend on the phone, its storage and the time of day.', style: txt(11, color: Rc.faint)),
+    ]);
+  }
+
+  /// All networks together (the way Rustium downloads) or one network alone.
+  Widget _modeSwitch() {
+    Widget half(bool together, String icon, String label, String sub) {
+      final on = _together == together;
+      return Expanded(
+        child: GestureDetector(
+          onTap: _running
+              ? null
+              : () {
+                  HapticFeedback.selectionClick();
+                  setState(() => _together = together);
+                },
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+            decoration: BoxDecoration(
+              color: on ? Rc.n2.withValues(alpha: 0.08) : Rc.raised,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: on ? Rc.n2.withValues(alpha: 0.55) : Rc.line),
+            ),
+            child: Row(children: [
+              Glyph(icon, size: 18, dim: !on),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(label, style: txt(13, weight: FontWeight.w600, color: on ? Rc.text : Rc.soft)),
+                  Text(sub, style: txt(10.5, color: Rc.muted)),
+                ]),
+              ),
+            ]),
+          ),
+        ),
+      );
+    }
+
+    return Row(children: [
+      half(true, 'connections', 'All together', 'Every network at once'),
+      const SizedBox(width: 8),
+      half(false, 'wifi', 'One network', 'Pick which one'),
+    ]);
   }
 
   Widget _netChip(Map<String, dynamic> n) {
     final id = n['id'] as String;
-    final on = _picked.contains(id);
-    final icon = switch (n['kind']) {
-      'cell' => 'phone',
-      'ethernet' => 'ethernet',
-      _ => 'wifi',
-    };
+    final on = _alone == id;
     return GestureDetector(
-      onTap: _running ? null : () => setState(() => on ? _picked.remove(id) : _picked.add(id)),
+      onTap: _running ? null : () => setState(() => _alone = id),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -205,70 +234,40 @@ class _SpeedTestPageState extends State<SpeedTestPage> {
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: on ? Rc.network(n['kind'] as String).withValues(alpha: 0.6) : Rc.line),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Glyph(icon, size: 16, dim: !on),
-            const SizedBox(width: 7),
-            Text(
-              n['name'] as String,
-              style: txt(13, weight: FontWeight.w500, color: on ? Rc.text : Rc.soft),
-            ),
-          ],
-        ),
+        child: Text(n['name'] as String, style: txt(13, weight: FontWeight.w500, color: on ? Rc.text : Rc.soft)),
       ),
     );
   }
 
-  Widget _resultCard(NetResult r, NetResult? best) {
+  Widget _resultCard(NetResult r) {
     final isAll = r.id == 'all';
-    final single = _results.values.where((x) => x.id != 'all').fold<int>(0, (m, x) => x.down > m ? x.down : m);
-    final boost = isAll && single > 0 && r.down > 0 ? r.down / single : null;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Panel(
         glow: isAll ? Rc.n2 : null,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Text(r.name, style: txt(14.5, weight: FontWeight.w600)),
-                const Spacer(),
-                if (boost != null && boost > 1.05) Text('${boost.toStringAsFixed(1)}x faster', style: fig(12.5, color: Rc.n1)),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                _value('Download', r.down == 0 ? '...' : (r.down * 8 / 1e6).toStringAsFixed(1), 'Mbps'),
-                if (!isAll) _value('Upload', r.up == 0 ? '...' : (r.up * 8 / 1e6).toStringAsFixed(1), 'Mbps'),
-                if (!isAll) _value('Ping', r.ping == 0 ? '...' : '${r.ping}', 'ms'),
-              ],
-            ),
-            if (r.samples.length > 3) ...[const SizedBox(height: 8), SpeedChart(down: r.samples, height: 40, live: false)],
-          ],
-        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(r.name, style: txt(14.5, weight: FontWeight.w600)),
+          const SizedBox(height: 10),
+          Row(children: [
+            _value('Download', r.down == 0 ? '...' : (r.down * 8 / 1e6).toStringAsFixed(1), 'Mbps'),
+            _value('Upload', r.up == 0 ? '...' : (r.up * 8 / 1e6).toStringAsFixed(1), 'Mbps'),
+            _value('Ping', r.ping == 0 ? '...' : '${r.ping}', 'ms'),
+          ]),
+          if (r.samples.length > 3) ...[const SizedBox(height: 8), SpeedChart(down: r.samples, height: 40, live: false)],
+        ]),
       ),
     );
   }
 
   Widget _value(String label, String v, String unit) => Expanded(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: txt(11, color: Rc.muted)),
-        const SizedBox(height: 2),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Text(v, style: fig(20, weight: FontWeight.w700)),
-            const SizedBox(width: 3),
-            Text(unit, style: fig(10, color: Rc.soft)),
-          ],
-        ),
-      ],
-    ),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(label, style: txt(11, color: Rc.muted)),
+      const SizedBox(height: 2),
+      Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+        Text(v, style: fig(20, weight: FontWeight.w700)),
+        const SizedBox(width: 3),
+        Text(unit, style: fig(10, color: Rc.soft)),
+      ]),
+    ]),
   );
 }
