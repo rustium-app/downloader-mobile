@@ -155,9 +155,9 @@ class _ComputerPageState extends State<ComputerPage> {
       ),
       const SizedBox(height: 16),
       for (final (i, step) in const [
-        ('Open Rustium on your computer', 'Rustium Downloader for Mac or Windows, on the same Wi-Fi as this phone.'),
-        ('Choose Phone, then Show code', 'A code appears on the computer\'s screen.'),
-        ('Scan it with this phone\'s camera', 'The camera opens Rustium here and the two are paired. Nothing goes through the internet.'),
+        ('On your computer, open Rustium Downloader and choose Phone.', 'Mac or Windows, on the same Wi-Fi as this phone.'),
+        ('A code appears.', 'It stays on the computer\'s screen until you scan it.'),
+        ('Point your phone\'s camera at it and tap the link that appears.', 'Rustium opens here and the two are paired. Nothing goes through the internet.'),
       ].indexed)
         Padding(
           padding: const EdgeInsets.only(bottom: 12),

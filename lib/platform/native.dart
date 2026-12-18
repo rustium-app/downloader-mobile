@@ -21,6 +21,9 @@ class Native {
     return (data: m['data'] as String, downloads: m['downloads'] as String);
   }
 
+  /// Maker and model, for the speed card ("Google Pixel 9", "iPhone17,1"). Not the phone's name.
+  static Future<String> deviceModel() async => await _ch.invokeMethod<String>('deviceModel') ?? '';
+
   static Future<String> deviceName() async => await _ch.invokeMethod<String>('deviceName') ?? 'Phone';
 
   /// Links the app was opened with (share sheet, magnet link, .torrent file, pairing code).

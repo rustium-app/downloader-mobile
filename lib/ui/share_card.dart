@@ -51,7 +51,10 @@ class _ShareState extends State<_Share> {
         FittedBox(
           child: RepaintBoundary(
             key: _key,
-            child: SpeedCard(results: widget.results),
+            child: FutureBuilder<String>(
+              future: Native.deviceModel(),
+              builder: (_, d) => SpeedCard(results: widget.results, device: d.data ?? ''),
+            ),
           ),
         ),
         const SizedBox(height: 16),
@@ -63,8 +66,11 @@ class _ShareState extends State<_Share> {
 
 /// The card itself, always drawn on black whatever the app's theme.
 class SpeedCard extends StatelessWidget {
-  const SpeedCard({super.key, required this.results});
+  const SpeedCard({super.key, required this.results, this.device = ''});
   final List<NetResult> results;
+
+  /// The phone's model, for example "Google Pixel 9". Never its name, address or location.
+  final String device;
 
   @override
   Widget build(BuildContext context) {
@@ -111,7 +117,15 @@ class SpeedCard extends StatelessWidget {
                   ],
                 ),
                 if (boost != null && boost > 1.05)
-                  Text('${boost.toStringAsFixed(1)}x the fastest single network', style: fig(12.5, color: const Color(0xFF3DF5A7))),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text('+${((boost - 1) * 100).round()}%', style: fig(22, weight: FontWeight.w700, color: const Color(0xFF3DF5A7))),
+                      const SizedBox(width: 8),
+                      Text('over the fastest network alone', style: const TextStyle(color: soft, fontSize: 12)),
+                    ],
+                  ),
                 const Spacer(),
                 for (final r in singles)
                   Padding(
@@ -131,12 +145,29 @@ class SpeedCard extends StatelessWidget {
                       ],
                     ),
                   ),
+                if (all != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 7),
+                    child: Row(
+                      children: [
+                        const Glyph('connections', size: 15),
+                        const SizedBox(width: 8),
+                        const Expanded(
+                          child: Text('All together', style: TextStyle(color: white, fontSize: 12.5, fontWeight: FontWeight.w600)),
+                        ),
+                        Text('${(all.down * 8 / 1e6).toStringAsFixed(1)} down', style: fig(11.5, color: const Color(0xFF22F0E6))),
+                      ],
+                    ),
+                  ),
                 const SizedBox(height: 8),
                 Container(height: 1, color: const Color(0x1AFFFFFF)),
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    Text('${now.day} ${months[now.month - 1]} ${now.year}', style: fig(11, color: faint)),
+                    Text(
+                      [if (device.isNotEmpty) device, '${now.day} ${months[now.month - 1]} ${now.year}'].join('  ·  '),
+                      style: fig(11, color: faint),
+                    ),
                     const Spacer(),
                     Text('rustium.app', style: fig(11.5, color: soft)),
                   ],

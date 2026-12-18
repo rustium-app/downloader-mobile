@@ -66,6 +66,7 @@ class MainActivity : FlutterActivity() {
                 "version" -> result.success(BuildConfig.VERSION_NAME)
                 "paths" -> result.success(mapOf("data" to File(filesDir, "engine").absolutePath, "downloads" to downloadsDir().absolutePath))
                 "deviceName" -> result.success(deviceName())
+                "deviceModel" -> result.success("${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}")
                 "takeLinks" -> {
                     result.success(pending.toList())
                     pending.clear()
