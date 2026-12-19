@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by arb_to_android.py from lib/l10n. Do not edit. -->
+<resources>
+    <string name="decimal_point">,</string>
+    <string name="unit_b">B</string>
+    <string name="unit_k_b">KB</string>
+    <string name="unit_m_b">MB</string>
+    <string name="unit_g_b">GB</string>
+    <string name="unit_t_b">TB</string>
+    <string name="per_second">%1$s/s</string>
+    <string name="duration_seconds">%1$d s</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_hours">%1$d h</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="notification_downloading_name">Descargando %1$s</string>
+    <plurals name="notification_downloading_files">
+        <item quantity="one">Descargando %1$d archivo</item>
+        <item quantity="other">Descargando %1$d archivos</item>
+    </plurals>
+    <plurals name="notification_waiting">
+        <item quantity="one">%1$d en cola</item>
+        <item quantity="other">%1$d en cola</item>
+    </plurals>
+    <plurals name="notification_paused">
+        <item quantity="one">%1$d en pausa</item>
+        <item quantity="other">%1$d en pausa</item>
+    </plurals>
+    <string name="notification_finished">Descargas completadas</string>
+    <string name="notification_tap_to_open">Toca para abrirlas</string>
+    <string name="notification_time_left">%1$s para terminar</string>
+    <string name="notification_pause_all">Pausar todo</string>
+    <string name="notification_resume_all">Reanudar todo</string>
+    <string name="notification_channel_progress">Descargas</string>
+    <string name="notification_channel_progress_about">Progreso de las descargas</string>
+    <string name="notification_channel_done">Completadas</string>
+    <string name="notification_channel_done_about">Cuando terminan las descargas</string>
+</resources>

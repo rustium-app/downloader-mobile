@@ -4,6 +4,7 @@
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
 import 'api/computer.dart';
+import 'api/dash.dart';
 import 'api/engine.dart';
 import 'api/tv.dart';
 import 'dart:async';
@@ -36,6 +37,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Details dco_decode_box_autoadd_details(dynamic raw);
 
   @protected
+  double dco_decode_box_autoadd_f_64(dynamic raw);
+
+  @protected
   PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
 
   @protected
@@ -49,6 +53,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Conn dco_decode_conn(dynamic raw);
+
+  @protected
+  Dash dco_decode_dash(dynamic raw);
+
+  @protected
+  DashAdded dco_decode_dash_added(dynamic raw);
+
+  @protected
+  DashBar dco_decode_dash_bar(dynamic raw);
+
+  @protected
+  DashShare dco_decode_dash_share(dynamic raw);
+
+  @protected
+  DashTotals dco_decode_dash_totals(dynamic raw);
 
   @protected
   Details dco_decode_details(dynamic raw);
@@ -75,13 +94,28 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Conn> dco_decode_list_conn(dynamic raw);
 
   @protected
+  List<DashAdded> dco_decode_list_dash_added(dynamic raw);
+
+  @protected
+  List<DashBar> dco_decode_list_dash_bar(dynamic raw);
+
+  @protected
+  List<DashShare> dco_decode_list_dash_share(dynamic raw);
+
+  @protected
   List<Item> dco_decode_list_item(dynamic raw);
+
+  @protected
+  List<Int64List> dco_decode_list_list_prim_i_64_strict(dynamic raw);
 
   @protected
   List<Net> dco_decode_list_net(dynamic raw);
 
   @protected
   List<Peer> dco_decode_list_peer(dynamic raw);
+
+  @protected
+  Float32List dco_decode_list_prim_f_32_strict(dynamic raw);
 
   @protected
   Int64List dco_decode_list_prim_i_64_strict(dynamic raw);
@@ -109,6 +143,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Details? dco_decode_opt_box_autoadd_details(dynamic raw);
+
+  @protected
+  double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
 
   @protected
   PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
@@ -165,6 +202,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Details sse_decode_box_autoadd_details(SseDeserializer deserializer);
 
   @protected
+  double sse_decode_box_autoadd_f_64(SseDeserializer deserializer);
+
+  @protected
   PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
@@ -178,6 +218,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Conn sse_decode_conn(SseDeserializer deserializer);
+
+  @protected
+  Dash sse_decode_dash(SseDeserializer deserializer);
+
+  @protected
+  DashAdded sse_decode_dash_added(SseDeserializer deserializer);
+
+  @protected
+  DashBar sse_decode_dash_bar(SseDeserializer deserializer);
+
+  @protected
+  DashShare sse_decode_dash_share(SseDeserializer deserializer);
+
+  @protected
+  DashTotals sse_decode_dash_totals(SseDeserializer deserializer);
 
   @protected
   Details sse_decode_details(SseDeserializer deserializer);
@@ -204,13 +259,30 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Conn> sse_decode_list_conn(SseDeserializer deserializer);
 
   @protected
+  List<DashAdded> sse_decode_list_dash_added(SseDeserializer deserializer);
+
+  @protected
+  List<DashBar> sse_decode_list_dash_bar(SseDeserializer deserializer);
+
+  @protected
+  List<DashShare> sse_decode_list_dash_share(SseDeserializer deserializer);
+
+  @protected
   List<Item> sse_decode_list_item(SseDeserializer deserializer);
+
+  @protected
+  List<Int64List> sse_decode_list_list_prim_i_64_strict(
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<Net> sse_decode_list_net(SseDeserializer deserializer);
 
   @protected
   List<Peer> sse_decode_list_peer(SseDeserializer deserializer);
+
+  @protected
+  Float32List sse_decode_list_prim_f_32_strict(SseDeserializer deserializer);
 
   @protected
   Int64List sse_decode_list_prim_i_64_strict(SseDeserializer deserializer);
@@ -238,6 +310,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Details? sse_decode_opt_box_autoadd_details(SseDeserializer deserializer);
+
+  @protected
+  double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer);
 
   @protected
   PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
@@ -300,6 +375,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_details(Details self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_i_64(
     PlatformInt64 self,
     SseSerializer serializer,
@@ -316,6 +394,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_conn(Conn self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_dash(Dash self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_dash_added(DashAdded self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_dash_bar(DashBar self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_dash_share(DashShare self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_dash_totals(DashTotals self, SseSerializer serializer);
 
   @protected
   void sse_encode_details(Details self, SseSerializer serializer);
@@ -342,13 +435,40 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_conn(List<Conn> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_dash_added(
+    List<DashAdded> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_dash_bar(List<DashBar> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_dash_share(
+    List<DashShare> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_item(List<Item> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_list_prim_i_64_strict(
+    List<Int64List> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_net(List<Net> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_peer(List<Peer> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_prim_f_32_strict(
+    Float32List self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_prim_i_64_strict(
@@ -391,6 +511,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     Details? self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_i_64(

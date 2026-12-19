@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by arb_to_android.py from lib/l10n. Do not edit. -->
+<resources>
+    <string name="decimal_point">.</string>
+    <string name="unit_b">B</string>
+    <string name="unit_k_b">KB</string>
+    <string name="unit_m_b">MB</string>
+    <string name="unit_g_b">GB</string>
+    <string name="unit_t_b">TB</string>
+    <string name="per_second">%1$s/s</string>
+    <string name="duration_seconds">%1$d सेकंड</string>
+    <string name="duration_minutes">%1$d मिनट</string>
+    <string name="duration_hours">%1$d घं॰</string>
+    <string name="duration_hours_minutes">%1$d घं॰ %2$d मि॰</string>
+    <string name="notification_downloading_name">डाउनलोड हो रहा है: %1$s</string>
+    <plurals name="notification_downloading_files">
+        <item quantity="one">%1$d फ़ाइल डाउनलोड हो रही है</item>
+        <item quantity="other">%1$d फ़ाइलें डाउनलोड हो रही हैं</item>
+    </plurals>
+    <plurals name="notification_waiting">
+        <item quantity="one">%1$d इंतज़ार में</item>
+        <item quantity="other">%1$d इंतज़ार में</item>
+    </plurals>
+    <plurals name="notification_paused">
+        <item quantity="one">%1$d रुका हुआ</item>
+        <item quantity="other">%1$d रुके हुए</item>
+    </plurals>
+    <string name="notification_finished">डाउनलोड पूरे हुए</string>
+    <string name="notification_tap_to_open">खोलने के लिए टैप करें</string>
+    <string name="notification_time_left">%1$s बाकी</string>
+    <string name="notification_pause_all">सभी रोकें</string>
+    <string name="notification_resume_all">सभी फिर से शुरू करें</string>
+    <string name="notification_channel_progress">डाउनलोड</string>
+    <string name="notification_channel_progress_about">फ़ाइलों के डाउनलोड की प्रोग्रेस</string>
+    <string name="notification_channel_done">पूरे हुए</string>
+    <string name="notification_channel_done_about">डाउनलोड पूरे होने पर</string>
+</resources>

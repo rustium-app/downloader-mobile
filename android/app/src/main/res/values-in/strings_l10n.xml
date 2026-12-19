@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by arb_to_android.py from lib/l10n. Do not edit. -->
+<resources>
+    <string name="decimal_point">,</string>
+    <string name="unit_b">B</string>
+    <string name="unit_k_b">KB</string>
+    <string name="unit_m_b">MB</string>
+    <string name="unit_g_b">GB</string>
+    <string name="unit_t_b">TB</string>
+    <string name="per_second">%1$s/s</string>
+    <string name="duration_seconds">%1$d dtk</string>
+    <string name="duration_minutes">%1$d mnt</string>
+    <string name="duration_hours">%1$d jam</string>
+    <string name="duration_hours_minutes">%1$d jam %2$d mnt</string>
+    <string name="notification_downloading_name">Mengunduh %1$s</string>
+    <plurals name="notification_downloading_files">
+        <item quantity="other">Mengunduh %1$d file</item>
+    </plurals>
+    <plurals name="notification_waiting">
+        <item quantity="other">%1$d menunggu</item>
+    </plurals>
+    <plurals name="notification_paused">
+        <item quantity="other">%1$d dijeda</item>
+    </plurals>
+    <string name="notification_finished">Unduhan selesai</string>
+    <string name="notification_tap_to_open">Ketuk untuk membuka</string>
+    <string name="notification_time_left">%1$s lagi</string>
+    <string name="notification_pause_all">Jeda semua</string>
+    <string name="notification_resume_all">Lanjutkan semua</string>
+    <string name="notification_channel_progress">Unduhan</string>
+    <string name="notification_channel_progress_about">Progres saat file diunduh</string>
+    <string name="notification_channel_done">Selesai</string>
+    <string name="notification_channel_done_about">Saat unduhan selesai</string>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by arb_to_android.py from lib/l10n. Do not edit. -->
+<resources>
+    <string name="decimal_point">.</string>
+    <string name="unit_b">B</string>
+    <string name="unit_k_b">KB</string>
+    <string name="unit_m_b">MB</string>
+    <string name="unit_g_b">GB</string>
+    <string name="unit_t_b">TB</string>
+    <string name="per_second">%1$s/s</string>
+    <string name="duration_seconds">%1$d সেকেন্ড</string>
+    <string name="duration_minutes">%1$d মিনিট</string>
+    <string name="duration_hours">%1$d ঘণ্টা</string>
+    <string name="duration_hours_minutes">%1$d ঘণ্টা %2$d মিনিট</string>
+    <string name="notification_downloading_name">%1$s ডাউনলোড হচ্ছে</string>
+    <plurals name="notification_downloading_files">
+        <item quantity="one">%1$dটি ফাইল ডাউনলোড হচ্ছে</item>
+        <item quantity="other">%1$dটি ফাইল ডাউনলোড হচ্ছে</item>
+    </plurals>
+    <plurals name="notification_waiting">
+        <item quantity="one">%1$dটি অপেক্ষায়</item>
+        <item quantity="other">%1$dটি অপেক্ষায়</item>
+    </plurals>
+    <plurals name="notification_paused">
+        <item quantity="one">%1$dটি পজ করা আছে</item>
+        <item quantity="other">%1$dটি পজ করা আছে</item>
+    </plurals>
+    <string name="notification_finished">ডাউনলোড সম্পূর্ণ হয়েছে</string>
+    <string name="notification_tap_to_open">খুলতে ট্যাপ করুন</string>
+    <string name="notification_time_left">%1$s বাকি</string>
+    <string name="notification_pause_all">সব পজ করুন</string>
+    <string name="notification_resume_all">সব আবার শুরু করুন</string>
+    <string name="notification_channel_progress">ডাউনলোড</string>
+    <string name="notification_channel_progress_about">ফাইল ডাউনলোডের অগ্রগতি</string>
+    <string name="notification_channel_done">সম্পূর্ণ</string>
+    <string name="notification_channel_done_about">ডাউনলোড সম্পূর্ণ হলে</string>
+</resources>

@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 import '../../format.dart' as f;
 import '../../l10n/l10n.dart';
@@ -108,7 +108,7 @@ class AddedCard extends StatelessWidget {
       (l.dashKindProgram, Rc.kind('program'), (a) => a.program),
       (l.dashKindImage, Rc.kind('image'), (a) => a.image),
       (l.dashKindTorrent, Rc.n5, (a) => a.torrent),
-      (l.dashKindOther, Rc.muted, (a) => a.other),
+      (l.dashKindOther, Rc.muted, (a) => a.rest),
     ].where((s) => dash.added.any((a) => s.$3(a) > 0)).toList();
     return Panel(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -183,7 +183,7 @@ class HeatCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _title(l.dashWhenYouDownload, l.dashBrighterHours),
         const SizedBox(height: 12),
-        AspectRatio(aspectRatio: 2.4, child: CustomPaint(painter: _Heat(dash.heat, days, Rc.muted))),
+        AspectRatio(aspectRatio: 2.4, child: CustomPaint(painter: _Heat([for (final r in dash.heat) [for (final v in r) v.toInt()]], days, Rc.muted))),
       ]),
     );
   }

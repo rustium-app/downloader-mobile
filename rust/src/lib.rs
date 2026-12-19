@@ -13,6 +13,8 @@ mod backend;
 mod convert;
 #[cfg(not(target_os = "ios"))]
 mod stats;
+#[cfg(not(target_os = "ios"))]
+mod dash_imp;
 
 #[cfg(target_os = "android")]
 mod android;

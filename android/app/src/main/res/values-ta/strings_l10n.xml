@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by arb_to_android.py from lib/l10n. Do not edit. -->
+<resources>
+    <string name="decimal_point">.</string>
+    <string name="unit_b">B</string>
+    <string name="unit_k_b">KB</string>
+    <string name="unit_m_b">MB</string>
+    <string name="unit_g_b">GB</string>
+    <string name="unit_t_b">TB</string>
+    <string name="per_second">%1$s/s</string>
+    <string name="duration_seconds">%1$d வி.</string>
+    <string name="duration_minutes">%1$d நிமி.</string>
+    <string name="duration_hours">%1$d ம.நே.</string>
+    <string name="duration_hours_minutes">%1$d ம.நே. %2$d நிமி.</string>
+    <string name="notification_downloading_name">%1$s பதிவிறக்கப்படுகிறது</string>
+    <plurals name="notification_downloading_files">
+        <item quantity="one">%1$d கோப்பு பதிவிறக்கப்படுகிறது</item>
+        <item quantity="other">%1$d கோப்புகள் பதிவிறக்கப்படுகின்றன</item>
+    </plurals>
+    <plurals name="notification_waiting">
+        <item quantity="one">%1$d காத்திருக்கிறது</item>
+        <item quantity="other">%1$d காத்திருக்கின்றன</item>
+    </plurals>
+    <plurals name="notification_paused">
+        <item quantity="one">%1$d இடைநிறுத்தப்பட்டது</item>
+        <item quantity="other">%1$d இடைநிறுத்தப்பட்டன</item>
+    </plurals>
+    <string name="notification_finished">பதிவிறக்கங்கள் முடிந்தன</string>
+    <string name="notification_tap_to_open">திறக்கத் தட்டுங்கள்</string>
+    <string name="notification_time_left">%1$s மீதமுள்ளது</string>
+    <string name="notification_pause_all">அனைத்தையும் இடைநிறுத்து</string>
+    <string name="notification_resume_all">அனைத்தையும் தொடர்</string>
+    <string name="notification_channel_progress">பதிவிறக்கங்கள்</string>
+    <string name="notification_channel_progress_about">கோப்புகளைப் பதிவிறக்கும்போது முன்னேற்றம்</string>
+    <string name="notification_channel_done">முடிந்தவை</string>
+    <string name="notification_channel_done_about">பதிவிறக்கங்கள் முடியும்போது</string>
+</resources>

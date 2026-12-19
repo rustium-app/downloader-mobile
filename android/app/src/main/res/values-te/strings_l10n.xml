@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by arb_to_android.py from lib/l10n. Do not edit. -->
+<resources>
+    <string name="decimal_point">.</string>
+    <string name="unit_b">B</string>
+    <string name="unit_k_b">KB</string>
+    <string name="unit_m_b">MB</string>
+    <string name="unit_g_b">GB</string>
+    <string name="unit_t_b">TB</string>
+    <string name="per_second">%1$s/s</string>
+    <string name="duration_seconds">%1$d సెక.</string>
+    <string name="duration_minutes">%1$d నిమి.</string>
+    <string name="duration_hours">%1$d గం.</string>
+    <string name="duration_hours_minutes">%1$d గం. %2$d నిమి.</string>
+    <string name="notification_downloading_name">%1$s డౌన్‌లోడ్ అవుతోంది</string>
+    <plurals name="notification_downloading_files">
+        <item quantity="one">%1$d ఫైల్ డౌన్‌లోడ్ అవుతోంది</item>
+        <item quantity="other">%1$d ఫైల్‌లు డౌన్‌లోడ్ అవుతున్నాయి</item>
+    </plurals>
+    <plurals name="notification_waiting">
+        <item quantity="one">%1$d వేచి ఉంది</item>
+        <item quantity="other">%1$d వేచి ఉన్నాయి</item>
+    </plurals>
+    <plurals name="notification_paused">
+        <item quantity="one">%1$d పాజ్ అయింది</item>
+        <item quantity="other">%1$d పాజ్ అయ్యాయి</item>
+    </plurals>
+    <string name="notification_finished">డౌన్‌లోడ్‌లు పూర్తయ్యాయి</string>
+    <string name="notification_tap_to_open">తెరవడానికి నొక్కండి</string>
+    <string name="notification_time_left">%1$s మిగిలి ఉంది</string>
+    <string name="notification_pause_all">అన్నీ పాజ్ చేయి</string>
+    <string name="notification_resume_all">అన్నీ కొనసాగించు</string>
+    <string name="notification_channel_progress">డౌన్‌లోడ్‌లు</string>
+    <string name="notification_channel_progress_about">ఫైల్‌లు డౌన్‌లోడ్ అవుతున్నప్పుడు ప్రోగ్రెస్</string>
+    <string name="notification_channel_done">పూర్తయినవి</string>
+    <string name="notification_channel_done_about">డౌన్‌లోడ్‌లు పూర్తయినప్పుడు</string>
+</resources>

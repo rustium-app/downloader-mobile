@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by arb_to_android.py from lib/l10n. Do not edit. -->
+<resources>
+    <string name="decimal_point">,</string>
+    <string name="unit_b">B</string>
+    <string name="unit_k_b">KB</string>
+    <string name="unit_m_b">MB</string>
+    <string name="unit_g_b">GB</string>
+    <string name="unit_t_b">TB</string>
+    <string name="per_second">%1$s/s</string>
+    <string name="duration_seconds">%1$d sn.</string>
+    <string name="duration_minutes">%1$d dk.</string>
+    <string name="duration_hours">%1$d sa.</string>
+    <string name="duration_hours_minutes">%1$d sa. %2$d dk.</string>
+    <string name="notification_downloading_name">%1$s indiriliyor</string>
+    <plurals name="notification_downloading_files">
+        <item quantity="one">%1$d dosya indiriliyor</item>
+        <item quantity="other">%1$d dosya indiriliyor</item>
+    </plurals>
+    <plurals name="notification_waiting">
+        <item quantity="one">%1$d indirme sırada</item>
+        <item quantity="other">%1$d indirme sırada</item>
+    </plurals>
+    <plurals name="notification_paused">
+        <item quantity="one">%1$d indirme duraklatıldı</item>
+        <item quantity="other">%1$d indirme duraklatıldı</item>
+    </plurals>
+    <string name="notification_finished">İndirmeler tamamlandı</string>
+    <string name="notification_tap_to_open">Açmak için dokunun</string>
+    <string name="notification_time_left">%1$s kaldı</string>
+    <string name="notification_pause_all">Tümünü duraklat</string>
+    <string name="notification_resume_all">Tümünü devam ettir</string>
+    <string name="notification_channel_progress">İndirmeler</string>
+    <string name="notification_channel_progress_about">İndirme sırasında ilerleme</string>
+    <string name="notification_channel_done">Tamamlananlar</string>
+    <string name="notification_channel_done_about">İndirmeler tamamlandığında</string>
+</resources>

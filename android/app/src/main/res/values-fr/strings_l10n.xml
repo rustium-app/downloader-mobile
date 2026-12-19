@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by arb_to_android.py from lib/l10n. Do not edit. -->
+<resources>
+    <string name="decimal_point">,</string>
+    <string name="unit_b">o</string>
+    <string name="unit_k_b">Ko</string>
+    <string name="unit_m_b">Mo</string>
+    <string name="unit_g_b">Go</string>
+    <string name="unit_t_b">To</string>
+    <string name="per_second">%1$s/s</string>
+    <string name="duration_seconds">%1$d s</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_hours">%1$d h</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="notification_downloading_name">Téléchargement de %1$s</string>
+    <plurals name="notification_downloading_files">
+        <item quantity="one">Téléchargement de %1$d fichier</item>
+        <item quantity="other">Téléchargement de %1$d fichiers</item>
+    </plurals>
+    <plurals name="notification_waiting">
+        <item quantity="one">%1$d en attente</item>
+        <item quantity="other">%1$d en attente</item>
+    </plurals>
+    <plurals name="notification_paused">
+        <item quantity="one">%1$d suspendu</item>
+        <item quantity="other">%1$d suspendus</item>
+    </plurals>
+    <string name="notification_finished">Téléchargements terminés</string>
+    <string name="notification_tap_to_open">Appuyez pour les ouvrir</string>
+    <string name="notification_time_left">Il reste %1$s</string>
+    <string name="notification_pause_all">Tout suspendre</string>
+    <string name="notification_resume_all">Tout reprendre</string>
+    <string name="notification_channel_progress">Téléchargements</string>
+    <string name="notification_channel_progress_about">Progression des téléchargements en cours</string>
+    <string name="notification_channel_done">Terminés</string>
+    <string name="notification_channel_done_about">Quand les téléchargements sont terminés</string>
+</resources>

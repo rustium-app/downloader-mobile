@@ -91,7 +91,7 @@ List<Widget> dashTiles(BuildContext context, Dash d, int listed) {
       note: busiest == null ? l.dashIn24Hours : f.size(busiest.totals.down),
       color: Rc.n5,
     ),
-    DashTile(icon: 'added', label: l.dashAddedToday, value: '${d.addedToday}', note: l.dashInTheList(listed), color: Rc.n1, trend: [for (final a in d.added) (a.video + a.music + a.document + a.archive + a.program + a.image + a.other + a.torrent).toDouble()]),
+    DashTile(icon: 'added', label: l.dashAddedToday, value: '${d.addedToday}', note: l.dashInTheList(listed), color: Rc.n1, trend: [for (final a in d.added) (a.video + a.music + a.document + a.archive + a.program + a.image + a.rest + a.torrent).toDouble()]),
   ];
 }
 
