@@ -174,7 +174,16 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     child: Row(children: [
       Expanded(
         child: _tab == 0
-            ? Align(alignment: Alignment.centerLeft, child: SvgPicture.asset('assets/brand/downloader-wordmark.svg', height: 21, semanticsLabel: 'Rustium Downloader'))
+            // The real lockup from the logo files (mark and wordmark), scaled evenly by height.
+            ? Align(
+                alignment: Alignment.centerLeft,
+                child: SvgPicture.asset(
+                  s.settings.theme == 'light' ? 'assets/brand/rustium-downloader-logo.svg' : 'assets/brand/rustium-downloader-logo-on-dark.svg',
+                  height: 26,
+                  fit: BoxFit.contain,
+                  semanticsLabel: 'Rustium Downloader',
+                ),
+              )
             : Text(_tab == 1 ? 'Downloads' : 'Speed test', style: txt(24, weight: FontWeight.w700)),
       ),
       TopIcon(icon: 'control', tip: 'Settings  ${key('Mod+,')}', onTap: () => go(context, SettingsPage(store: s))),
