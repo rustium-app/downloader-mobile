@@ -47,7 +47,7 @@ class ConnList extends StatelessWidget {
                 ),
                 SizedBox(
                   width: 70,
-                  child: Text(nets.where((n) => n.id == c.network).firstOrNull?.name ?? context.l.jobPartsPhone, style: txt(11, color: Rc.soft), maxLines: 1),
+                  child: Text(netLabel(nets.where((n) => n.id == c.network).firstOrNull?.name ?? context.l.jobPartsPhone), style: txt(11, color: Rc.soft), maxLines: 1),
                 ),
                 Expanded(
                   child: FlowBar(

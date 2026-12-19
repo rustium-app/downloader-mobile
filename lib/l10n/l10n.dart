@@ -12,6 +12,15 @@ AppLocalizations get t => _current ?? lookupAppLocalizations(const Locale('en'))
 
 void useWords(AppLocalizations words) => _current = words;
 
+/// A network's name in the app's language. The phone side names them in English ("Wi-Fi",
+/// "Mobile data", "Ethernet"); any other name (a computer's adapter) stays as it is.
+String netLabel(String? name) => switch (name) {
+  'Wi-Fi' => t.commonWifi,
+  'Mobile data' => t.commonMobileData,
+  'Ethernet' => t.commonEthernet,
+  _ => name ?? '',
+};
+
 extension Words on BuildContext {
   AppLocalizations get l => AppLocalizations.of(this);
 }

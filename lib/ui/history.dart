@@ -59,7 +59,7 @@ class TraceLegend extends StatelessWidget {
       child: Wrap(spacing: 14, runSpacing: 6, children: [
         item(Rc.text, context.l.historyFastest, trace.peak),
         if (used.length > 1)
-          for (final e in used) item(Rc.network(trace.kinds[e.key] ?? 'other'), trace.names[e.key] ?? e.key, e.value.fold(0, (m, v) => v > m ? v : m)),
+          for (final e in used) item(Rc.network(trace.kinds[e.key] ?? 'other'), netLabel(trace.names[e.key] ?? e.key), e.value.fold(0, (m, v) => v > m ? v : m)),
         Text(context.l.historyRan(elapsed(trace.seconds)), style: txt(11, color: Rc.muted)),
       ]),
     );

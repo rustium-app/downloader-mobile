@@ -215,7 +215,7 @@ class _JobPageState extends State<JobPage> {
     final d = _d;
     final nets = j.shares
         .where((s) => s.bytes > 0)
-        .map((s) => widget.store.networks.where((n) => n.id == s.network).firstOrNull?.name ?? s.network)
+        .map((s) => netLabel(widget.store.networks.where((n) => n.id == s.network).firstOrNull?.name ?? s.network))
         .toList();
     final l = context.l;
     final cells = <(String, String, String)>[

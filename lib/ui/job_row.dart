@@ -152,8 +152,8 @@ class _Meta extends StatelessWidget {
         } else {
           final live = j.shares
               .where((s) => s.speed > 0)
-              .map((s) => networks.where((n) => n.id == s.network).firstOrNull?.name)
-              .whereType<String>()
+              .map((s) => netLabel(networks.where((n) => n.id == s.network).firstOrNull?.name))
+              .where((n) => n.isNotEmpty)
               .toList();
           if (live.length > 1) add(live.join(' + '), color: Rc.n2);
         }
