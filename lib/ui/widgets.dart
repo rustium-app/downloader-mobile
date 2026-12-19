@@ -399,9 +399,9 @@ class PageFrame extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       toolbarHeight: subtitle == null ? 56 : 64,
-      leadingWidth: 60,
+      leadingWidth: 56,
       leading: Padding(
-        padding: const EdgeInsets.only(left: 12),
+        padding: const EdgeInsets.only(left: 6),
         child: Center(child: _BackButton()),
       ),
       title: Column(
@@ -411,25 +411,38 @@ class PageFrame extends StatelessWidget {
           if (subtitle != null) Text(subtitle!, style: txt(12, color: Rc.soft)),
         ],
       ),
-      actions: [...actions, const SizedBox(width: 12)],
+      actions: [...actions, const SizedBox(width: 6)],
     ),
     body: child,
   );
 }
 
-/// The back button of every feature page: a plain arrow in a soft round.
+/// The back button of every feature page: a plain arrow on the bar, nothing behind it.
 class _BackButton extends StatelessWidget {
   @override
+  Widget build(BuildContext context) => TopIcon(
+    tip: 'Back  Esc',
+    onTap: () => Navigator.maybePop(context),
+    child: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Rc.text),
+  );
+}
+
+/// An icon on a top bar: plain, straight on the bar, no round behind it. The tap area stays
+/// 48 by 48 and a soft ripple shows only while pressed.
+class TopIcon extends StatelessWidget {
+  const TopIcon({super.key, this.icon, this.child, required this.tip, required this.onTap});
+  final String? icon;
+  final Widget? child;
+  final String tip;
+  final VoidCallback onTap;
+
+  @override
   Widget build(BuildContext context) => Tooltip(
-    message: 'Back  Esc',
-    child: Material(
-      color: Rc.raised,
-      shape: CircleBorder(side: BorderSide(color: Rc.line)),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: () => Navigator.maybePop(context),
-        child: SizedBox(width: 40, height: 40, child: Icon(Icons.arrow_back_ios_new_rounded, size: 17, color: Rc.text)),
-      ),
+    message: tip,
+    child: InkResponse(
+      onTap: onTap,
+      radius: 24,
+      child: SizedBox(width: 48, height: 48, child: Center(child: child ?? Glyph(icon!, size: 24))),
     ),
   );
 }

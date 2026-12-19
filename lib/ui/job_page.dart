@@ -11,6 +11,7 @@ import '../model/store.dart';
 import '../platform/native.dart';
 import '../src/rust/api/engine.dart' as rust;
 import 'globe.dart';
+import 'history.dart';
 import 'job_menu.dart';
 import 'job_parts.dart';
 import 'speed_chart.dart';
@@ -82,7 +83,7 @@ class _JobPageState extends State<JobPage> {
           child: PageFrame(
             title: j.name,
             subtitle: _state(j),
-            actions: [IconPill(icon: 'kinds', tip: 'More  ${key('Mod+M')}', onTap: () => openJobMenu(context, widget.store, j))],
+            actions: [TopIcon(icon: 'kinds', tip: 'More  ${key('Mod+M')}', onTap: () => openJobMenu(context, widget.store, j))],
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
               children: [
@@ -136,6 +137,8 @@ class _JobPageState extends State<JobPage> {
   Widget _hero(Job j) {
     final (num, unit) = f.speedParts(j.speed);
     final history = widget.store.jobHistory[j.key]?.toList() ?? const <double>[];
+    final trace = widget.store.speedLog.traces[j.key];
+    final whole = trace != null && trace.total.length >= 2 && (_bigChart || !j.running);
     return Panel(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
       child: Column(
@@ -180,13 +183,18 @@ class _JobPageState extends State<JobPage> {
                       const SizedBox(width: 4),
                       Text(unit, style: fig(11, color: Rc.soft)),
                       const Spacer(),
-                      Text(_bigChart ? 'Last minute' : 'Tap for the graph', style: txt(11, color: Rc.faint)),
+                      Text(_bigChart ? (whole ? 'Whole download' : 'Last minute') : 'Tap for the graph', style: txt(11, color: Rc.faint)),
                     ],
                   ),
                   AnimatedSize(
                     duration: const Duration(milliseconds: 320),
                     curve: Curves.easeOutCubic,
-                    child: SpeedChart(down: history, height: _bigChart ? 190 : 46, labels: _bigChart, live: j.running),
+                    child: whole
+                        ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            TraceChart(trace: trace, height: _bigChart ? 190 : 46, labels: _bigChart),
+                            if (_bigChart) TraceLegend(trace: trace),
+                          ])
+                        : SpeedChart(down: history, height: _bigChart ? 190 : 46, labels: _bigChart, live: j.running),
                   ),
                 ],
               ),

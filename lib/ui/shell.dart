@@ -170,14 +170,14 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   }
 
   Widget _top() => Padding(
-    padding: const EdgeInsets.fromLTRB(18, 12, 12, 8),
+    padding: const EdgeInsets.fromLTRB(18, 8, 6, 4),
     child: Row(children: [
       Expanded(
         child: _tab == 0
             ? Align(alignment: Alignment.centerLeft, child: SvgPicture.asset('assets/brand/downloader-wordmark.svg', height: 21, semanticsLabel: 'Rustium Downloader'))
             : Text(_tab == 1 ? 'Downloads' : 'Speed test', style: txt(24, weight: FontWeight.w700)),
       ),
-      IconPill(icon: 'control', tip: 'Settings  ${key('Mod+,')}', onTap: () => go(context, SettingsPage(store: s)), size: 42),
+      TopIcon(icon: 'control', tip: 'Settings  ${key('Mod+,')}', onTap: () => go(context, SettingsPage(store: s))),
     ]),
   );
 }

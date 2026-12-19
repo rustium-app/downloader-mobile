@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../format.dart' as f;
 import '../model/store.dart';
 import 'flow_card.dart';
+import 'history.dart';
 import 'job_menu.dart';
 import 'job_page.dart';
 import 'job_row.dart';
@@ -56,6 +57,8 @@ class DashboardPage extends StatelessWidget {
             ),
         const SizedBox(height: 14),
         _Today(store: store),
+        const SizedBox(height: 12),
+        HistoryCard(store: store),
       ]);
     },
   );

@@ -8,12 +8,18 @@ import 'theme.dart';
 /// A speed history drawn as a bundle of thin glowing filaments (the flowing light of the
 /// website). Optionally a second, warmer bundle for upload, and scale labels when large.
 class SpeedChart extends StatefulWidget {
-  const SpeedChart({super.key, required this.down, this.up, this.height = 64, this.labels = false, this.live = true});
+  const SpeedChart({super.key, required this.down, this.up, this.height = 64, this.labels = false, this.live = true, this.lines = const [], this.times});
   final List<double> down;
   final List<double>? up;
   final double height;
   final bool labels;
   final bool live;
+
+  /// Thin single lines over the bundle, one per network (its colour and speeds).
+  final List<(Color, List<double>)> lines;
+
+  /// Labels under the left, middle and right edge; the default reads the last minute.
+  final (String, String, String)? times;
 
   @override
   State<SpeedChart> createState() => _SpeedChartState();
@@ -35,14 +41,19 @@ class _SpeedChartState extends State<SpeedChart> with SingleTickerProviderStateM
       child: AnimatedBuilder(
         animation: _drift,
         builder: (_, _) =>
-            CustomPaint(size: Size.infinite, painter: FilamentPainter(widget.down, widget.up, _drift.value, widget.live, widget.labels, Rc.faint)),
+            CustomPaint(
+              size: Size.infinite,
+              painter: FilamentPainter(widget.down, widget.up, _drift.value, widget.live, widget.labels, Rc.faint, lines: widget.lines, times: widget.times),
+            ),
       ),
     ),
   );
 }
 
 class FilamentPainter extends CustomPainter {
-  FilamentPainter(this.down, this.up, this.drift, this.live, this.labels, this.labelColor);
+  FilamentPainter(this.down, this.up, this.drift, this.live, this.labels, this.labelColor, {this.lines = const [], this.times});
+  final List<(Color, List<double>)> lines;
+  final (String, String, String)? times;
   final List<double> down;
   final List<double>? up;
   final double drift;
@@ -51,7 +62,7 @@ class FilamentPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (down.isEmpty) return;
+    if (down.length < 2) return;
     final peak = math.max(down.fold<double>(1, math.max), (up ?? const [0.0]).fold<double>(1, math.max)) * 1.15;
     final left = labels ? 44.0 : 0.0;
     final area = Rect.fromLTRB(left, 6, size.width, size.height - (labels ? 16 : 4));
@@ -69,7 +80,8 @@ class FilamentPainter extends CustomPainter {
         )..layout();
         tp.paint(canvas, Offset(0, y - tp.height / 2));
       }
-      for (final (label, x) in [('1 min ago', area.left), ('30 s', area.left + area.width / 2), ('Now', area.right)]) {
+      final (t0, t1, t2) = times ?? ('1 min ago', '30 s', 'Now');
+      for (final (label, x) in [(t0, area.left), (t1, area.left + area.width / 2), (t2, area.right)]) {
         final tp = TextPainter(
           text: TextSpan(
             text: label,
@@ -83,7 +95,21 @@ class FilamentPainter extends CustomPainter {
     canvas.saveLayer(Offset.zero & size, Paint());
     _bundle(canvas, area, down, peak, Rc.ramp, 9);
     if (up != null && up!.any((v) => v > 0)) _bundle(canvas, area, up!, peak, [Rc.amber, Rc.pink], 5);
-    // Fade the oldest history out to the left.
+    for (final (color, values) in lines) {
+      if (values.length != down.length || !values.any((v) => v > 0)) continue;
+      final path = Path();
+      for (var i = 0; i < values.length; i++) {
+        final x = area.left + area.width * i / (values.length - 1);
+        final y = area.bottom - _smooth(values, i) / peak * area.height * 0.92;
+        i == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
+      }
+      canvas.drawPath(path, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.4..color = color.withValues(alpha: 0.95));
+    }
+    // A whole download keeps its start; a live minute fades its oldest seconds out.
+    if (times != null) {
+      canvas.restore();
+      return;
+    }
     canvas.drawRect(
       Offset.zero & size,
       Paint()

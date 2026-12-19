@@ -1,12 +1,15 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:io' show Platform;
+import 'dart:math' show Random;
 
 import 'package:flutter/foundation.dart';
 
 import '../platform/native.dart';
+import '../src/rust/api/computer.dart' as pc;
 import '../src/rust/api/engine.dart' as rust;
 import 'settings.dart';
+import 'speed_log.dart';
 
 /// Who runs a download: the Rust engine, yt-dlp (video sites) or iOS itself.
 enum Runner { engine, video, ios }
@@ -156,6 +159,10 @@ class Store extends ChangeNotifier {
   StreamSubscription<Map<String, dynamic>>? _jobsSub;
   bool _kept = false;
 
+  /// Every download's speed over its whole life, on the phone only.
+  SpeedLog speedLog = SpeedLog('.');
+  bool _second = false;
+
   /// Theme changes rebuild the whole app.
   final ValueNotifier<int> themeVersion = ValueNotifier(0);
 
@@ -165,6 +172,9 @@ class Store extends ChangeNotifier {
       downloadsDir = p.downloads;
       dataDir = p.data;
       settings = await Settings.load(p.data);
+      speedLog = SpeedLog(p.data);
+      await speedLog.load();
+      await _identify();
       if (hasEngine) {
         await rust.start(dataDir: p.data, downloadDir: p.downloads, maxActive: settings.maxActive, connections: settings.connsPerNetwork, torrents: torrents);
         await Native.engineStarted();
@@ -228,6 +238,17 @@ class Store extends ChangeNotifier {
         ..removeFirst()
         ..addLast(j.running ? j.speed.toDouble() : 0);
     }
+    // Once a second, every running download adds a point to its saved history.
+    _second = !_second;
+    if (_second) {
+      for (final j in all.where((j) => j.running && j.speed > 0)) {
+        speedLog.record(j.key, j.speed, {
+          for (final sh in j.shares)
+            if (sh.speed > 0) sh.network: (sh.speed, _netOf(sh.network)?.kind ?? 'other', _netOf(sh.network)?.name ?? sh.network),
+        });
+      }
+      speedLog.save();
+    }
     final anyRunning = all.any((j) => j.running || j.waiting);
     if (anyRunning && !_kept) {
       _kept = true;
@@ -235,6 +256,27 @@ class Store extends ChangeNotifier {
     } else if (!anyRunning) {
       _kept = false;
     }
+    notifyListeners();
+  }
+
+  rust.Net? _netOf(String id) => networks.where((n) => n.id == id).firstOrNull;
+
+  /// Tells the phone link who this phone is: its maker and model, and an id made once.
+  Future<void> _identify() async {
+    if (settings.phoneId.isEmpty) {
+      final r = Random.secure();
+      const abc = 'abcdefghijklmnopqrstuvwxyz0123456789';
+      settings.phoneId = String.fromCharCodes([for (var i = 0; i < 32; i++) abc.codeUnitAt(r.nextInt(abc.length))]);
+      settings.save();
+    }
+    try {
+      pc.computerSetPhone(name: await Native.deviceModel(), id: settings.phoneId);
+    } catch (_) {}
+  }
+
+  /// Forgets every saved speed graph.
+  Future<void> clearSpeedHistory() async {
+    await speedLog.clear();
     notifyListeners();
   }
 
@@ -336,6 +378,7 @@ class Store extends ChangeNotifier {
       _native.remove(j.key);
     }
     jobHistory.remove(j.key);
+    speedLog.remove(j.key);
     _refresh();
   }
 

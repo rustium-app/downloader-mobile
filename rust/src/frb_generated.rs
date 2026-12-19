@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -798938216;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1072435257;
 
 // Section: executor
 
@@ -258,6 +258,39 @@ fn wire__crate__api__computer__computer_send_impl(
                     })(),
                 )
             }
+        },
+    )
+}
+fn wire__crate__api__computer__computer_set_phone_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "computer_set_phone",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_name = <String>::sse_decode(&mut deserializer);
+            let api_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>({
+                    crate::api::computer::computer_set_phone(api_name, api_id);
+                })?;
+                std::result::Result::Ok(output_ok)
+            })())
         },
     )
 }
@@ -1800,13 +1833,13 @@ fn pde_ffi_dispatcher_primary_impl(
         4 => wire__crate__api__computer__computer_pause_impl(port, ptr, rust_vec_len, data_len),
         5 => wire__crate__api__computer__computer_resume_impl(port, ptr, rust_vec_len, data_len),
         6 => wire__crate__api__computer__computer_send_impl(port, ptr, rust_vec_len, data_len),
-        7 => wire__crate__api__computer__computer_status_impl(port, ptr, rust_vec_len, data_len),
-        11 => wire__crate__api__engine__init_app_impl(port, ptr, rust_vec_len, data_len),
-        27 => wire__crate__api__engine__start_impl(port, ptr, rust_vec_len, data_len),
-        31 => wire__crate__api__tv__tv_play_impl(port, ptr, rust_vec_len, data_len),
-        34 => wire__crate__api__tv__tv_share_impl(port, ptr, rust_vec_len, data_len),
-        35 => wire__crate__api__tv__tv_start_impl(port, ptr, rust_vec_len, data_len),
-        36 => wire__crate__api__tv__tv_stop_impl(port, ptr, rust_vec_len, data_len),
+        8 => wire__crate__api__computer__computer_status_impl(port, ptr, rust_vec_len, data_len),
+        12 => wire__crate__api__engine__init_app_impl(port, ptr, rust_vec_len, data_len),
+        28 => wire__crate__api__engine__start_impl(port, ptr, rust_vec_len, data_len),
+        32 => wire__crate__api__tv__tv_play_impl(port, ptr, rust_vec_len, data_len),
+        35 => wire__crate__api__tv__tv_share_impl(port, ptr, rust_vec_len, data_len),
+        36 => wire__crate__api__tv__tv_start_impl(port, ptr, rust_vec_len, data_len),
+        37 => wire__crate__api__tv__tv_stop_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -1819,29 +1852,30 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        8 => wire__crate__api__engine__details_impl(ptr, rust_vec_len, data_len),
-        9 => wire__crate__api__engine__force_start_impl(ptr, rust_vec_len, data_len),
-        10 => wire__crate__api__engine__has_engine_impl(ptr, rust_vec_len, data_len),
-        12 => wire__crate__api__engine__items_impl(ptr, rust_vec_len, data_len),
-        13 => wire__crate__api__engine__networks_impl(ptr, rust_vec_len, data_len),
-        14 => wire__crate__api__engine__pause_impl(ptr, rust_vec_len, data_len),
-        15 => wire__crate__api__engine__pause_all_impl(ptr, rust_vec_len, data_len),
-        16 => wire__crate__api__engine__reconnect_impl(ptr, rust_vec_len, data_len),
-        17 => wire__crate__api__engine__remove_impl(ptr, rust_vec_len, data_len),
-        18 => wire__crate__api__engine__resume_impl(ptr, rust_vec_len, data_len),
-        19 => wire__crate__api__engine__resume_all_impl(ptr, rust_vec_len, data_len),
-        20 => wire__crate__api__engine__set_connections_impl(ptr, rust_vec_len, data_len),
-        21 => wire__crate__api__engine__set_default_connections_impl(ptr, rust_vec_len, data_len),
-        22 => wire__crate__api__engine__set_download_limits_impl(ptr, rust_vec_len, data_len),
-        23 => wire__crate__api__engine__set_max_active_impl(ptr, rust_vec_len, data_len),
-        24 => wire__crate__api__engine__set_network_enabled_impl(ptr, rust_vec_len, data_len),
-        25 => wire__crate__api__engine__set_speed_limit_impl(ptr, rust_vec_len, data_len),
-        26 => wire__crate__api__engine__speed_limit_impl(ptr, rust_vec_len, data_len),
-        28 => wire__crate__api__engine__totals_impl(ptr, rust_vec_len, data_len),
-        29 => wire__crate__api__tv__tv_end_impl(ptr, rust_vec_len, data_len),
-        30 => wire__crate__api__tv__tv_home_impl(ptr, rust_vec_len, data_len),
-        32 => wire__crate__api__tv__tv_refresh_impl(ptr, rust_vec_len, data_len),
-        33 => wire__crate__api__tv__tv_screens_impl(ptr, rust_vec_len, data_len),
+        7 => wire__crate__api__computer__computer_set_phone_impl(ptr, rust_vec_len, data_len),
+        9 => wire__crate__api__engine__details_impl(ptr, rust_vec_len, data_len),
+        10 => wire__crate__api__engine__force_start_impl(ptr, rust_vec_len, data_len),
+        11 => wire__crate__api__engine__has_engine_impl(ptr, rust_vec_len, data_len),
+        13 => wire__crate__api__engine__items_impl(ptr, rust_vec_len, data_len),
+        14 => wire__crate__api__engine__networks_impl(ptr, rust_vec_len, data_len),
+        15 => wire__crate__api__engine__pause_impl(ptr, rust_vec_len, data_len),
+        16 => wire__crate__api__engine__pause_all_impl(ptr, rust_vec_len, data_len),
+        17 => wire__crate__api__engine__reconnect_impl(ptr, rust_vec_len, data_len),
+        18 => wire__crate__api__engine__remove_impl(ptr, rust_vec_len, data_len),
+        19 => wire__crate__api__engine__resume_impl(ptr, rust_vec_len, data_len),
+        20 => wire__crate__api__engine__resume_all_impl(ptr, rust_vec_len, data_len),
+        21 => wire__crate__api__engine__set_connections_impl(ptr, rust_vec_len, data_len),
+        22 => wire__crate__api__engine__set_default_connections_impl(ptr, rust_vec_len, data_len),
+        23 => wire__crate__api__engine__set_download_limits_impl(ptr, rust_vec_len, data_len),
+        24 => wire__crate__api__engine__set_max_active_impl(ptr, rust_vec_len, data_len),
+        25 => wire__crate__api__engine__set_network_enabled_impl(ptr, rust_vec_len, data_len),
+        26 => wire__crate__api__engine__set_speed_limit_impl(ptr, rust_vec_len, data_len),
+        27 => wire__crate__api__engine__speed_limit_impl(ptr, rust_vec_len, data_len),
+        29 => wire__crate__api__engine__totals_impl(ptr, rust_vec_len, data_len),
+        30 => wire__crate__api__tv__tv_end_impl(ptr, rust_vec_len, data_len),
+        31 => wire__crate__api__tv__tv_home_impl(ptr, rust_vec_len, data_len),
+        33 => wire__crate__api__tv__tv_refresh_impl(ptr, rust_vec_len, data_len),
+        34 => wire__crate__api__tv__tv_screens_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }

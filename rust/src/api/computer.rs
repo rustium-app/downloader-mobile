@@ -81,6 +81,31 @@ struct AddWire {
     id: i64,
 }
 
+/// Who this phone is, sent with every request so the computer can list paired phones by name
+/// (with Remove). Set once at start: the maker and model, and a random id made once per install.
+static PHONE: std::sync::Mutex<(String, String)> = std::sync::Mutex::new((String::new(), String::new()));
+
+#[flutter_rust_bridge::frb(sync)]
+pub fn computer_set_phone(name: String, id: String) {
+    let clean = |s: &str, max: usize| s.chars().filter(|c| c.is_ascii_graphic() || *c == ' ').take(max).collect::<String>();
+    let id = clean(&id, 64).chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').collect::<String>();
+    if let Ok(mut p) = PHONE.lock() {
+        *p = (clean(name.trim(), 60), id);
+    }
+}
+
+fn phone_headers() -> String {
+    let (name, id) = PHONE.lock().map(|p| p.clone()).unwrap_or_default();
+    let mut out = String::new();
+    if !name.is_empty() {
+        out.push_str(&format!("X-Rustium-Phone: {name}\r\n"));
+    }
+    if id.len() >= 16 {
+        out.push_str(&format!("X-Rustium-Phone-Id: {id}\r\n"));
+    }
+    out
+}
+
 /// Reads a pairing link from the computer's QR code.
 pub fn computer_from_link(link: String) -> anyhow::Result<Computer> {
     let link = link.trim();
@@ -189,9 +214,10 @@ fn request(computer: &Computer, method: &str, path: &str, body: Option<String>) 
     stream.set_write_timeout(Some(TIMEOUT))?;
     let body = body.unwrap_or_default();
     let head = format!(
-        "{method} {path} HTTP/1.1\r\nHost: {host}\r\nX-Rustium-Key: {key}\r\nUser-Agent: RustiumDownloader-Phone/0.1\r\nAccept: application/json\r\nContent-Type: application/json\r\nContent-Length: {len}\r\nConnection: close\r\n\r\n",
+        "{method} {path} HTTP/1.1\r\nHost: {host}\r\nX-Rustium-Key: {key}\r\n{phone}User-Agent: RustiumDownloader-Phone/0.1\r\nAccept: application/json\r\nContent-Type: application/json\r\nContent-Length: {len}\r\nConnection: close\r\n\r\n",
         host = computer.host,
         key = computer.key,
+        phone = phone_headers(),
         len = body.len()
     );
     stream.write_all(head.as_bytes())?;
@@ -215,6 +241,14 @@ fn parse_reply(reply: &[u8]) -> anyhow::Result<Vec<u8>> {
         .ok_or_else(|| anyhow::anyhow!("The computer sent a broken reply"))?;
     match status {
         200..=299 => {}
+        400 => {
+            // The computer explains a bad link in plain words: show those.
+            let said = serde_json::from_slice::<serde_json::Value>(body)
+                .ok()
+                .and_then(|v| v.get("error").and_then(|e| e.as_str()).map(|e| e.chars().take(200).collect::<String>()))
+                .filter(|e| !e.trim().is_empty());
+            anyhow::bail!("{}", said.unwrap_or_else(|| "The computer could not use that link".into()))
+        }
         401 | 403 => anyhow::bail!("The computer no longer knows this phone. Pair again."),
         404 => anyhow::bail!("Update Rustium Downloader on the computer to use this"),
         s => anyhow::bail!("The computer said {s}"),
@@ -262,5 +296,7 @@ mod tests {
         let chunked = b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n2\r\n{\"\r\n3\r\nid\"\r\n0\r\n\r\n";
         assert_eq!(parse_reply(chunked).unwrap(), b"{\"id\"");
         assert!(parse_reply(b"HTTP/1.1 401 Unauthorized\r\n\r\n").is_err());
+        let bad = parse_reply(b"HTTP/1.1 400 Bad Request\r\n\r\n{\"error\": \"That is not a web or magnet link\"}").unwrap_err();
+        assert_eq!(bad.to_string(), "That is not a web or magnet link");
     }
 }

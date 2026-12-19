@@ -6,9 +6,12 @@
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `parse_reply`, `request`, `unescape`, `valid_host`
+// These functions are ignored because they are not marked as `pub`: `parse_reply`, `phone_headers`, `request`, `unescape`, `valid_host`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `AddWire`, `ItemWire`, `StatusWire`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`
+
+void computerSetPhone({required String name, required String id}) =>
+    RustLib.instance.api.crateApiComputerComputerSetPhone(name: name, id: id);
 
 /// Reads a pairing link from the computer's QR code.
 Future<Computer> computerFromLink({required String link}) =>

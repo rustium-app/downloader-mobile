@@ -59,9 +59,13 @@ class _ComputerPageState extends State<ComputerPage> {
   Future<void> _pairWith(String link) async {
     try {
       final c = await pc.computerFromLink(link: link);
+      // The first call claims the code: from then on the computer knows this phone.
+      final first = await pc.computerStatus(computer: c);
       await _file.writeAsString(jsonEncode({'host': c.host, 'key': c.key, 'name': c.name}));
+      if (!mounted) return;
       setState(() {
         _pc = c;
+        _status = first;
         _error = null;
       });
       _watch();
@@ -134,7 +138,7 @@ class _ComputerPageState extends State<ComputerPage> {
     child: PageFrame(
       title: 'Your computer',
       subtitle: 'Send links to Rustium on your computer',
-      actions: [if (_pc != null) IconPill(icon: 'close', tip: 'Forget this computer', onTap: _forget)],
+      actions: [if (_pc != null) TopIcon(icon: 'close', tip: 'Forget this computer', onTap: _forget)],
       child: _pc == null ? _pairView() : _linkedView(),
     ),
   );

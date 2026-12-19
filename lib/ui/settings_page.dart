@@ -85,6 +85,15 @@ class SettingsPage extends StatelessWidget {
                   onTap: () => go(context, _ThemePage(store: store)),
                 ),
                 SettingRow(
+                  icon: 'curves',
+                  title: 'Speed history',
+                  value: 'Each download\'s graph, kept on this phone only',
+                  trailing: TextButton(
+                    onPressed: store.speedLog.traces.isEmpty ? null : () => _clearHistory(context),
+                    child: Text('Clear', style: txt(13.5, color: store.speedLog.traces.isEmpty ? Rc.faint : Rc.n2)),
+                  ),
+                ),
+                SettingRow(
                   icon: 'paste',
                   title: 'Copied links',
                   value: 'Open Add with a link you copied',
@@ -132,6 +141,23 @@ class SettingsPage extends StatelessWidget {
       );
     },
   );
+
+  Future<void> _clearHistory(BuildContext context) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: Rc.raised,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: Rc.lineStrong)),
+        title: Text('Clear speed history?', style: txt(16, weight: FontWeight.w600)),
+        content: Text('Every download\'s graph is deleted from this phone. Your downloads stay.', style: txt(13, color: Rc.soft)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text('Cancel', style: txt(14, color: Rc.soft))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text('Clear', style: txt(14, color: Rc.red))),
+        ],
+      ),
+    );
+    if (yes == true) await store.clearSpeedHistory();
+  }
 
   static String _folderLabel(String path) => path.isEmpty ? 'This phone' : path.replaceFirst('/storage/emulated/0/', '');
 }
