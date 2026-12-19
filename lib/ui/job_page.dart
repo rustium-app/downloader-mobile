@@ -216,7 +216,8 @@ class _JobPageState extends State<JobPage> {
       ('saved', 'Size', f.size(j.total)),
       if (j.source == 'torrent') ('curves', 'Upload', f.speed(j.upload)),
       if (j.source == 'web') ('connections', 'Connections', j.running ? '${j.connections} open' : '${j.connectionsLimit ?? 'Auto'}'),
-      if (j.source != 'video') ('wifi', 'Networks', nets.isEmpty ? 'None yet' : nets.join(' + ')),
+      // Torrents do not report which network each byte came over: show it only when known.
+      if (j.source == 'web' || nets.isNotEmpty) ('wifi', 'Networks', nets.isEmpty ? 'None yet' : nets.join(' + ')),
       if (d?.host != null) ('globe', 'Server', d!.host!),
       if (j.source == 'web') ('recheck', 'Pause and resume', j.resumable ? 'Supported' : 'Starts again'),
       if (j.downLimit > 0 || j.upLimit > 0)

@@ -56,7 +56,7 @@ class TraceLegend extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Wrap(spacing: 14, runSpacing: 6, children: [
-        item(Rc.n2, 'Fastest', trace.peak),
+        item(Rc.text, 'Fastest', trace.peak),
         if (used.length > 1)
           for (final e in used) item(Rc.network(trace.kinds[e.key] ?? 'other'), trace.names[e.key] ?? e.key, e.value.fold(0, (m, v) => v > m ? v : m)),
         Text('Ran ${elapsed(trace.seconds)}', style: txt(11, color: Rc.muted)),
