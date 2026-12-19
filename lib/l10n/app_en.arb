@@ -374,13 +374,13 @@
   "@dashToPeers": {
     "description": "Note under uploaded today."
   },
-  "dashShareRatio": "Share ratio",
+  "dashShareRatio": "Given back",
   "@dashShareRatio": {
-    "description": "Dashboard tile title: torrent bytes sent per byte received."
+    "description": "Dashboard tile title: torrent bytes given back to other people for each one downloaded (the same words as the computer app)."
   },
-  "dashSentPerReceived": "Sent per received",
+  "dashSentPerReceived": "Per 1 downloaded",
   "@dashSentPerReceived": {
-    "description": "Note under share ratio."
+    "description": "Note under 'Given back': the figure is per 1 byte downloaded."
   },
   "dashBusiestHour": "Busiest hour",
   "@dashBusiestHour": {
