@@ -71,7 +71,7 @@
   "dashUploadedToday": "Bugün yüklenen",
   "dashToPeers": "Torrent eşlerine",
   "dashShareRatio": "Geri verilen",
-  "dashSentPerReceived": "İndirilen her 1 için",
+  "dashSentPerReceived": "1 indirme başına",
   "dashBusiestHour": "En yoğun saat",
   "dashIn24Hours": "Son 24 saatte",
   "dashAddedToday": "Bugün eklenen",
