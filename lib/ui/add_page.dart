@@ -260,7 +260,7 @@ class _AddPageState extends State<AddPage> {
         ),
         if (_video != null && !magnet) ...[const SizedBox(height: 14), _videoPanel()],
         const SizedBox(height: 22),
-        NeonButton(label: _busy ? l.addWorking : l.commonDownload, icon: 'download', tip: '${l.commonDownload}  Enter', expand: true, onTap: _canGo ? _go : null),
+        NeonButton(label: _busy ? l.addWorking : l.addDownloadButton, icon: 'download', tip: '${l.addDownloadButton}  Enter', expand: true, onTap: _canGo ? _go : null),
       ],
     );
   }

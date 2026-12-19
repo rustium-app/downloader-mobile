@@ -216,6 +216,20 @@
   "@commonDownload": {
     "description": "Download (a direction or a speed)."
   },
+  "addDownloadButton": "Download",
+  "@addDownloadButton": {
+    "description": "Button on the Add screen that starts the download (a verb: download it now)."
+  },
+  "percentValue": "{n}%",
+  "@percentValue": {
+    "description": "A percentage, e.g. 42%. Write it the way your language does (%42, 42 %).",
+    "placeholders": {
+      "n": {
+        "type": "int",
+        "example": "42"
+      }
+    }
+  },
   "commonUpload": "Upload",
   "@commonUpload": {
     "description": "Upload (a direction or a speed)."
@@ -1437,7 +1451,7 @@
   "@settingsFolderPublicNote": {
     "description": "Download folder page: note when files go to the shared Downloads folder. \"Files\" is the phone's file manager app and \"Downloads, Rustium\" the folders inside it; keep \"Rustium\" as it is."
   },
-  "settingsFolderPrivateNote": "This phone keeps them in the app's own folder. Use Share on a finished download to move one elsewhere.",
+  "settingsFolderPrivateNote": "This phone keeps them in the app's own folder. Use Send on a finished download to move one elsewhere.",
   "@settingsFolderPrivateNote": {
     "description": "Download folder page: note when files stay in the app's own folder. \"Share\" is the button on a download; use the same word."
   },

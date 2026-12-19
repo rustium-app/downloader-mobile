@@ -62,7 +62,7 @@ String ago(int unixSecs) {
   return days == 1 ? t.agoYesterday : t.agoDays(days);
 }
 
-String percent(double share) => '${(share * 100).clamp(0, 100).floor()}%';
+String percent(double share) => t.percentValue((share * 100).clamp(0, 100).floor().toInt());
 
 /// What a link is, from its text alone.
 enum LinkKind { web, magnet, video, none }
