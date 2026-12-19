@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../format.dart' as f;
+import '../l10n/l10n.dart';
 import '../model/store.dart';
 import '../platform/native.dart';
 import 'add_page.dart';
@@ -96,7 +97,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     if (text.startsWith('file:') || text.toLowerCase().endsWith('.torrent')) {
       try {
         await s.addTorrentFile(text.replaceFirst('file://', ''));
-        if (mounted) toast(context, 'Torrent added');
+        if (mounted) toast(context, context.l.shellTorrentAdded);
       } catch (e) {
         if (mounted) toast(context, '$e');
       }
@@ -184,9 +185,9 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                   semanticsLabel: 'Rustium Downloader',
                 ),
               )
-            : Text(_tab == 1 ? 'Downloads' : 'Speed test', style: txt(24, weight: FontWeight.w700)),
+            : Text(_tab == 1 ? context.l.shellTabDownloads : context.l.shellTabSpeedTest, style: txt(24, weight: FontWeight.w700)),
       ),
-      TopIcon(icon: 'control', tip: 'Settings  ${key('Mod+,')}', onTap: () => go(context, SettingsPage(store: s))),
+      TopIcon(icon: 'control', tip: '${context.l.commonSettings}  ${key('Mod+,')}', onTap: () => go(context, SettingsPage(store: s))),
     ]),
   );
 }
@@ -197,42 +198,47 @@ class _TabBar extends StatelessWidget {
   final int index;
   final ValueChanged<int> onSelect;
 
-  static const _items = [('dashboard', 'Dashboard', '1'), ('download', 'Downloads', '2'), ('speed', 'Speed test', '3')];
-
   @override
-  Widget build(BuildContext context) => Container(
-    decoration: BoxDecoration(color: Rc.page, border: Border(top: BorderSide(color: Rc.line))),
-    padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
-    child: SizedBox(
-      height: 64,
-      child: Row(children: [
-        for (var i = 0; i < _items.length; i++)
-          Expanded(
-            child: Tooltip(
-              message: '${_items[i].$2}  ${key('Mod+${_items[i].$3}')}',
-              child: InkWell(
-                onTap: () => onSelect(i),
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 240),
-                    curve: Curves.easeOutCubic,
-                    width: index == i ? 26 : 0,
-                    height: 2,
-                    margin: const EdgeInsets.only(bottom: 7),
-                    decoration: BoxDecoration(
-                      gradient: Rc.rampGradient(),
-                      borderRadius: BorderRadius.circular(2),
-                      boxShadow: [BoxShadow(color: Rc.n3.withValues(alpha: 0.5), blurRadius: 8)],
+  Widget build(BuildContext context) {
+    final items = [
+      ('dashboard', context.l.shellTabDashboard, '1'),
+      ('download', context.l.shellTabDownloads, '2'),
+      ('speed', context.l.shellTabSpeedTest, '3'),
+    ];
+    return Container(
+      decoration: BoxDecoration(color: Rc.page, border: Border(top: BorderSide(color: Rc.line))),
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
+      child: SizedBox(
+        height: 64,
+        child: Row(children: [
+          for (var i = 0; i < items.length; i++)
+            Expanded(
+              child: Tooltip(
+                message: '${items[i].$2}  ${key('Mod+${items[i].$3}')}',
+                child: InkWell(
+                  onTap: () => onSelect(i),
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 240),
+                      curve: Curves.easeOutCubic,
+                      width: index == i ? 26 : 0,
+                      height: 2,
+                      margin: const EdgeInsets.only(bottom: 7),
+                      decoration: BoxDecoration(
+                        gradient: Rc.rampGradient(),
+                        borderRadius: BorderRadius.circular(2),
+                        boxShadow: [BoxShadow(color: Rc.n3.withValues(alpha: 0.5), blurRadius: 8)],
+                      ),
                     ),
-                  ),
-                  AnimatedOpacity(duration: const Duration(milliseconds: 200), opacity: index == i ? 1 : 0.5, child: Glyph(_items[i].$1, size: 22)),
-                  const SizedBox(height: 4),
-                  Text(_items[i].$2, style: txt(11, weight: index == i ? FontWeight.w600 : FontWeight.w500, color: index == i ? Rc.text : Rc.muted)),
-                ]),
+                    AnimatedOpacity(duration: const Duration(milliseconds: 200), opacity: index == i ? 1 : 0.5, child: Glyph(items[i].$1, size: 22)),
+                    const SizedBox(height: 4),
+                    Text(items[i].$2, style: txt(11, weight: index == i ? FontWeight.w600 : FontWeight.w500, color: index == i ? Rc.text : Rc.muted)),
+                  ]),
+                ),
               ),
             ),
-          ),
-      ]),
-    ),
-  );
+        ]),
+      ),
+    );
+  }
 }

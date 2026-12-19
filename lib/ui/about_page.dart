@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../model/store.dart';
 import '../platform/native.dart';
 import 'theme.dart';
@@ -14,32 +15,32 @@ class AboutPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PageFrame(
-    title: 'About',
+    title: context.l.settingsAbout,
     child: FutureBuilder<String>(
       future: Native.version(),
       builder: (context, v) => ListView(padding: const EdgeInsets.only(top: 6, bottom: 30), children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
-          child: NeonButton(label: 'Visit rustium.app', icon: 'open', expand: true, tip: 'Opens rustium.app in your browser', onTap: () => Native.openWeb('https://rustium.app')),
+          child: NeonButton(label: context.l.aboutVisit, icon: 'open', expand: true, tip: context.l.aboutVisitTip, onTap: () => Native.openWeb('https://rustium.app')),
         ),
         const Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 6), child: _NextCard()),
         SettingGroup(children: [
-          SettingRow(icon: 'info', title: 'Version', value: v.data ?? ''),
+          SettingRow(icon: 'info', title: context.l.aboutVersion, value: v.data ?? ''),
           SettingRow(
             icon: 'chip',
-            title: 'Edition',
+            title: context.l.aboutEdition,
             value: switch (store.edition) {
-              'full' => 'Full: web, torrents and video sites',
-              'play' => 'Google Play: web and torrents',
-              _ => 'iPhone: web downloads, your computer, AirPlay',
+              'full' => context.l.aboutEditionFull,
+              'play' => context.l.aboutEditionPlay,
+              _ => context.l.aboutEditionIphone,
             },
           ),
-          SettingRow(icon: 'code', title: 'Free and open source', value: 'Apache-2.0. Built in Rust.'),
-          SettingRow(icon: 'saved', title: 'Private', value: 'Nothing about you is collected or sent anywhere.'),
-          SettingRow(icon: 'globe', title: 'Peer countries', value: 'IP to Country Lite by DB-IP (db-ip.com), CC BY 4.0'),
+          SettingRow(icon: 'code', title: context.l.aboutOpenSource, value: context.l.aboutOpenSourceValue),
+          SettingRow(icon: 'saved', title: context.l.aboutPrivate, value: context.l.aboutPrivateValue),
+          SettingRow(icon: 'globe', title: context.l.aboutPeerCountries, value: context.l.aboutPeerCountriesValue),
           SettingRow(
             icon: 'documents',
-            title: 'Open source licences',
+            title: context.l.aboutLicences,
             onTap: () => showLicensePage(context: context, applicationName: 'Rustium Downloader', applicationVersion: v.data),
           ),
         ]),
@@ -64,11 +65,11 @@ class _NextCard extends StatelessWidget {
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Coming next', style: txt(12, color: Rc.n2, weight: FontWeight.w600)),
+          Text(context.l.aboutComingNext, style: txt(12, color: Rc.n2, weight: FontWeight.w600)),
           const SizedBox(height: 3),
           Text('Rustium Browser', style: txt(18, weight: FontWeight.w700)),
           const SizedBox(height: 4),
-          Text('The next app in the family. Follow along at rustium.app.', style: txt(12.5, color: Rc.soft)),
+          Text(context.l.aboutNextBody, style: txt(12.5, color: Rc.soft)),
         ]),
       ),
     ]),

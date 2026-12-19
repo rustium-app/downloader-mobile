@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../format.dart' as f;
+import '../l10n/l10n.dart';
 import '../src/rust/api/engine.dart' as rust;
 import 'theme.dart';
 import 'widgets.dart';
@@ -33,7 +34,7 @@ class ConnList extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const PartHeading(icon: 'flow', text: 'Connections'),
+        PartHeading(icon: 'flow', text: context.l.jobPageConnections),
         const SizedBox(height: 10),
         for (final c in conns.take(16))
           Padding(
@@ -46,7 +47,7 @@ class ConnList extends StatelessWidget {
                 ),
                 SizedBox(
                   width: 70,
-                  child: Text(nets.where((n) => n.id == c.network).firstOrNull?.name ?? 'Phone', style: txt(11, color: Rc.soft), maxLines: 1),
+                  child: Text(nets.where((n) => n.id == c.network).firstOrNull?.name ?? context.l.jobPartsPhone, style: txt(11, color: Rc.soft), maxLines: 1),
                 ),
                 Expanded(
                   child: FlowBar(
@@ -82,7 +83,7 @@ class FileList extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      PartHeading(icon: 'documents', text: 'Files  ${files.length}'),
+      PartHeading(icon: 'documents', text: context.l.jobPartsFiles(files.length)),
       const SizedBox(height: 10),
       for (final file in files.take(60))
         Padding(
@@ -93,7 +94,7 @@ class FileList extends StatelessWidget {
                 child: Text(file.name.split('/').last, maxLines: 1, overflow: TextOverflow.ellipsis, style: txt(12.5)),
               ),
               const SizedBox(width: 8),
-              Text('${f.size(file.done)} of ${f.size(file.size)}', style: fig(11, color: Rc.soft)),
+              Text(context.l.jobPageDoneOfTotal(f.size(file.done), f.size(file.size)), style: fig(11, color: Rc.soft)),
             ],
           ),
         ),

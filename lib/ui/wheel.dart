@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/l10n.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -172,7 +173,7 @@ Future<double?> typeNumber(BuildContext context, {required String title, require
         void done() {
           final v = double.tryParse(c.text.trim().replaceAll(',', '.'));
           if (v == null || v < min || v > max || (!decimals && v != v.roundToDouble())) {
-            set(() => error = 'A number from ${_plain(min)} to ${_plain(max)}');
+            set(() => error = ctx.l.wheelNumberRange(_plain(min), _plain(max)));
             return;
           }
           Navigator.pop(ctx, v);
@@ -192,8 +193,8 @@ Future<double?> typeNumber(BuildContext context, {required String title, require
             decoration: InputDecoration(suffixText: unit, suffixStyle: fig(14, color: Rc.soft), errorText: error),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Cancel', style: txt(14, color: Rc.soft))),
-            TextButton(onPressed: done, child: Text('Set', style: txt(14, color: Rc.n2))),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ctx.l.commonCancel, style: txt(14, color: Rc.soft))),
+            TextButton(onPressed: done, child: Text(ctx.l.commonSet, style: txt(14, color: Rc.n2))),
           ],
         );
       },
@@ -207,11 +208,14 @@ String _plain(double v) => v == v.roundToDouble() ? v.toInt().toString() : v.toS
 
 /// A whole number on a wheel (connections, downloads at once); tap it to type one.
 class IntWheel extends StatelessWidget {
-  const IntWheel({super.key, required this.min, required this.max, required this.value, required this.onChanged, this.title = 'Type a number', this.unit = '', this.auto});
+  const IntWheel({super.key, required this.min, required this.max, required this.value, required this.onChanged, this.title, this.unit = '', this.auto});
 
   final int min, max, value;
   final ValueChanged<int> onChanged;
-  final String title, unit;
+  final String unit;
+
+  /// The typing dialog's title; "Type a number" when not given.
+  final String? title;
 
   /// When set, 0 is offered first under this name (for example "Auto").
   final String? auto;
@@ -223,7 +227,7 @@ class IntWheel extends StatelessWidget {
     label: (v) => v == 0 && auto != null ? auto! : '$v',
     onChanged: onChanged,
     onTapChosen: () async {
-      final v = await typeNumber(context, title: title, unit: unit, min: min.toDouble(), max: max.toDouble(), start: value == 0 ? '' : '$value');
+      final v = await typeNumber(context, title: title ?? context.l.wheelTypeNumber, unit: unit, min: min.toDouble(), max: max.toDouble(), start: value == 0 ? '' : '$value');
       if (v != null) onChanged(v.round());
     },
   );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../format.dart' as f;
+import '../l10n/l10n.dart';
 import '../model/store.dart';
 import '../src/rust/api/engine.dart' as rust;
 import 'theme.dart';
@@ -83,9 +84,9 @@ class _Side extends StatelessWidget {
         ),
         const SizedBox(height: 3),
         Text(switch (j.state) {
-          'paused' => 'Paused',
-          'failed' => 'Stopped',
-          'queued' => 'Waiting',
+          'paused' => context.l.jobRowPaused,
+          'failed' => context.l.jobPageStopped,
+          'queued' => context.l.jobRowWaiting,
           _ => j.eta == null ? '' : f.eta(j.eta),
         }, style: txt(11, color: j.paused ? Rc.amber : (j.failed ? Rc.red : Rc.muted))),
       ],
@@ -118,9 +119,10 @@ class _Meta extends StatelessWidget {
       );
     }
 
+    final l = context.l;
     final what = switch (j.source) {
-      'torrent' => 'Torrent',
-      'video' => 'Video site',
+      'torrent' => l.jobRowTorrent,
+      'video' => l.jobRowVideoSite,
       _ => null,
     };
     switch (j.state) {
@@ -128,25 +130,25 @@ class _Meta extends StatelessWidget {
         add(f.ago(j.addedAt));
         if (what != null) add(what);
       case 'failed':
-        add(j.error ?? 'Stopped', color: Rc.red);
+        add(j.error ?? l.jobPageStopped, color: Rc.red);
       case 'queued':
-        add('Waiting for a free slot');
+        add(l.jobPageWaitingSlot);
       case 'paused':
-        add(j.total == null ? f.size(j.done) : '${f.size(j.done)} of ${f.size(j.total)}', figure: true);
+        add(j.total == null ? f.size(j.done) : l.jobPageDoneOfTotal(f.size(j.done), f.size(j.total)), figure: true);
         if (what != null) add(what);
       case 'checking':
-        add('Checking what is on disk');
+        add(l.jobPageChecking);
       case 'connecting':
-        add(j.source == 'torrent' ? 'Looking for people sharing it' : 'Connecting');
+        add(j.source == 'torrent' ? l.jobPageLookingForPeers : l.jobPageConnecting);
       default:
         if (j.source == 'torrent' && j.peers == 0 && j.speed == 0) {
-          add(j.total == null ? 'Getting the torrent details' : 'Looking for people sharing it');
+          add(j.total == null ? l.jobRowGettingDetails : l.jobPageLookingForPeers);
           break;
         }
         add(f.speed(j.speed), color: Rc.text, figure: true);
-        add(j.total == null ? f.size(j.done) : '${f.size(j.done)} of ${f.size(j.total)}', figure: true);
+        add(j.total == null ? f.size(j.done) : l.jobPageDoneOfTotal(f.size(j.done), f.size(j.total)), figure: true);
         if (j.source == 'torrent') {
-          add('${j.peers} peers');
+          add(l.jobRowPeers(j.peers));
         } else {
           final live = j.shares
               .where((s) => s.speed > 0)

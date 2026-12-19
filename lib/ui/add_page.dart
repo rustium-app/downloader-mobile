@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../format.dart' as f;
+import '../l10n/l10n.dart';
 import '../model/store.dart';
 import '../platform/native.dart';
 import 'theme.dart';
@@ -66,7 +67,7 @@ class _AddPageState extends State<AddPage> {
       final info = await NativeJobs.videoInfo(url);
       if (mounted && _text.text.trim() == url) setState(() => _video = info);
     } catch (e) {
-      if (mounted) setState(() => _error = 'Could not read this video: ${_short(e)}');
+      if (mounted) setState(() => _error = context.l.addCouldNotReadVideo(_short(e)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -93,7 +94,7 @@ class _AddPageState extends State<AddPage> {
     });
     try {
       if (_kind == f.LinkKind.video && s.videoSites) {
-        await s.addVideo(url: url, format: _format, title: (_video?['title'] as String?) ?? 'Video', audioOnly: _format == 'audio');
+        await s.addVideo(url: url, format: _format, title: (_video?['title'] as String?) ?? context.l.addVideoTitle, audioOnly: _format == 'audio');
       } else {
         await s.add(url);
       }
@@ -128,7 +129,7 @@ class _AddPageState extends State<AddPage> {
       if (s.torrents) SingleActivator(LogicalKeyboardKey.keyO, control: !Platform.isIOS, meta: Platform.isIOS): _pickFile,
     },
     child: PageFrame(
-      title: 'Add a download',
+      title: context.l.addTitle,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
         children: [
@@ -187,29 +188,28 @@ class _AddPageState extends State<AddPage> {
 
     return Row(
       children: [
-        way(AddWay.link, 'link', 'Link', s.videoSites ? 'Files and videos' : 'Any file'),
+        way(AddWay.link, 'link', context.l.addWayLink, s.videoSites ? context.l.addWayLinkFilesVideos : context.l.addWayLinkAnyFile),
         const SizedBox(width: 8),
-        way(AddWay.magnet, 'magnet', 'Magnet', 'magnet:?...'),
+        way(AddWay.magnet, 'magnet', context.l.addWayMagnet, 'magnet:?...'),
         const SizedBox(width: 8),
-        way(AddWay.file, 'folder', 'Torrent file', '.torrent'),
+        way(AddWay.file, 'folder', context.l.addWayTorrentFile, '.torrent'),
       ],
     );
   }
 
   Widget _linkView() {
+    final l = context.l;
     final magnet = _way == AddWay.magnet;
     final (icon, text, color) = magnet
-        ? (_kind == f.LinkKind.magnet
-              ? ('peers', 'A torrent. It downloads from people sharing it.', Rc.soft)
-              : ('info', 'Paste a link that starts with magnet:', Rc.muted))
+        ? (_kind == f.LinkKind.magnet ? ('peers', l.addHintTorrent, Rc.soft) : ('info', l.addHintMagnet, Rc.muted))
         : switch (_kind) {
-            f.LinkKind.web => ('connections', 'A file on the web. It downloads over several connections at once.', Rc.soft),
+            f.LinkKind.web => ('connections', l.addHintWebFile, Rc.soft),
             f.LinkKind.video =>
               s.videoSites
-                  ? ('stream', _busy && _video == null ? 'Reading the video' : 'A video page. Pick a quality below.', Rc.soft)
-                  : ('warning', 'This is a page, not a file. It will save the page itself.', Rc.amber),
-            f.LinkKind.magnet => ('peers', 'That is a magnet link: it moved to Magnet.', Rc.soft),
-            f.LinkKind.none => ('info', 'Links start with https://', Rc.muted),
+                  ? ('stream', _busy && _video == null ? l.addReadingVideo : l.addHintVideoPage, Rc.soft)
+                  : ('warning', l.addHintPageNotFile, Rc.amber),
+            f.LinkKind.magnet => ('peers', l.addHintMovedToMagnet, Rc.soft),
+            f.LinkKind.none => ('info', l.addHintLinks, Rc.muted),
           };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -240,9 +240,9 @@ class _AddPageState extends State<AddPage> {
                 ),
               ),
               if (_text.text.isNotEmpty)
-                IconButton(tooltip: 'Clear', icon: const Glyph('close', size: 16), onPressed: () => _text.clear())
+                IconButton(tooltip: l.commonClear, icon: const Glyph('close', size: 16), onPressed: () => _text.clear())
               else
-                IconPill(icon: 'paste', tip: 'Paste link  ${key('Mod+V')}', label: 'Paste', size: 36, onTap: _paste),
+                IconPill(icon: 'paste', tip: '${l.addPasteLink}  ${key('Mod+V')}', label: l.commonPaste, size: 36, onTap: _paste),
             ],
           ),
         ),
@@ -260,7 +260,7 @@ class _AddPageState extends State<AddPage> {
         ),
         if (_video != null && !magnet) ...[const SizedBox(height: 14), _videoPanel()],
         const SizedBox(height: 22),
-        NeonButton(label: _busy ? 'Working' : 'Download', icon: 'download', tip: 'Download  Enter', expand: true, onTap: _canGo ? _go : null),
+        NeonButton(label: _busy ? l.addWorking : l.commonDownload, icon: 'download', tip: '${l.commonDownload}  Enter', expand: true, onTap: _canGo ? _go : null),
       ],
     );
   }
@@ -276,25 +276,26 @@ class _AddPageState extends State<AddPage> {
             children: [
               const Glyph('open', size: 30),
               const SizedBox(height: 12),
-              Text('Choose a .torrent file', style: txt(15, weight: FontWeight.w600)),
+              Text(context.l.addChooseTorrent, style: txt(15, weight: FontWeight.w600)),
               const SizedBox(height: 4),
-              Text('From Downloads, Files or any app that keeps files', style: txt(12, color: Rc.soft)),
+              Text(context.l.addChooseTorrentSub, style: txt(12, color: Rc.soft)),
             ],
           ),
         ),
       ),
       const SizedBox(height: 12),
-      Text('You can also open a .torrent file from another app: Rustium is offered there.', style: txt(12, color: Rc.muted)),
+      Text(context.l.addOpenFromOtherApp, style: txt(12, color: Rc.muted)),
     ],
   );
 
   Widget _videoPanel() {
     final v = _video!;
     final formats = (v['formats'] as List? ?? const []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+    final l = context.l;
     final choices = <(String, String, String)>[
-      ('best', 'Best', 'Highest quality'),
+      ('best', l.addFormatBest, l.addFormatBestSub),
       for (final fm in formats) (fm['id'] as String, fm['label'] as String, (fm['size'] as num?) != null ? f.size(fm['size'] as num) : ''),
-      ('audio', 'Audio only', 'Sound, no picture'),
+      ('audio', l.addFormatAudio, l.addFormatAudioSub),
     ];
     return Panel(
       padding: const EdgeInsets.all(14),
@@ -302,7 +303,7 @@ class _AddPageState extends State<AddPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            (v['title'] as String?) ?? 'Video',
+            (v['title'] as String?) ?? l.addVideoTitle,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: txt(14, weight: FontWeight.w600),

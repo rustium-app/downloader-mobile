@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -48,7 +49,7 @@ class _SpeedGaugeState extends State<SpeedGauge> with SingleTickerProviderStateM
             child: RepaintBoundary(
               child: AnimatedBuilder(
                 animation: _flow,
-                builder: (_, _) => CustomPaint(painter: _GaugePainter(p, _flow.value, widget.live)),
+                builder: (_, _) => CustomPaint(painter: _GaugePainter(p, _flow.value, widget.live, context.l.gaugeOneGigabit)),
               ),
             ),
           ),
@@ -74,9 +75,12 @@ class _SpeedGaugeState extends State<SpeedGauge> with SingleTickerProviderStateM
 }
 
 class _GaugePainter extends CustomPainter {
-  _GaugePainter(this.p, this.flow, this.live);
+  _GaugePainter(this.p, this.flow, this.live, this.gig);
   final double p, flow;
   final bool live;
+
+  /// The label of the last mark (1000 Mbps), in the app's language.
+  final String gig;
 
   static const _start = math.pi * 5 / 6; // 150 degrees
   static const _sweep = math.pi * 4 / 3; // 240 degrees
@@ -113,7 +117,7 @@ class _GaugePainter extends CustomPainter {
       );
       final tp = TextPainter(
         text: TextSpan(
-          text: m >= 1000 ? '1G' : '$m',
+          text: m >= 1000 ? gig : '$m',
           style: fig(9.5, color: Rc.muted),
         ),
         textDirection: TextDirection.ltr,
@@ -206,5 +210,5 @@ class _GaugePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_GaugePainter o) => o.p != p || o.flow != flow || o.live != live;
+  bool shouldRepaint(_GaugePainter o) => o.p != p || o.flow != flow || o.live != live || o.gig != gig;
 }

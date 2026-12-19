@@ -3,6 +3,8 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/services.dart';
 
+import '../l10n/l10n.dart';
+
 /// The thin native layer: Kotlin on Android, Swift on the iPhone.
 class Native {
   static const _ch = MethodChannel('rustium/native');
@@ -23,7 +25,7 @@ class Native {
   /// Maker and model, for the speed card ("Google Pixel 9", "iPhone17,1"). Not the phone's name.
   static Future<String> deviceModel() async => await _ch.invokeMethod<String>('deviceModel') ?? '';
 
-  static Future<String> deviceName() async => await _ch.invokeMethod<String>('deviceName') ?? 'Phone';
+  static Future<String> deviceName() async => await _ch.invokeMethod<String>('deviceName') ?? t.nativePhoneName;
 
   /// Links the app was opened with (share sheet, magnet link, .torrent file, pairing code).
   static Future<List<String>> takeLinks() async {
@@ -101,6 +103,10 @@ class Native {
   static Future<void> setNotifyDone(bool on) async {
     if (Platform.isAndroid) await _ch.invokeMethod('setNotifyDone', {'on': on});
   }
+
+  /// Hands the phone side the notification texts in the app's language.
+  /// The app's language, so the download notification speaks it too ('' follows the phone).
+  static Future<void> setLanguage(String lang) => _ch.invokeMethod('setLanguage', {'lang': lang});
 
   /// Opens the phone's notification settings for this app.
   static Future<void> notificationSettings() => _ch.invokeMethod('notificationSettings');

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/l10n.dart';
 import '../model/store.dart';
 import 'speed_picker.dart';
 import 'theme.dart';
@@ -58,26 +59,26 @@ class LimitsPage extends StatelessWidget {
       }
 
       return PageFrame(
-        title: 'Speed limit',
-        subtitle: 'Keep room for calls and the rest of the phone',
+        title: context.l.settingsSpeedLimit,
+        subtitle: context.l.tuningLimitSubtitle,
         child: ListView(padding: const EdgeInsets.all(16), children: [
-          mode('off', 'zero', 'No limit', 'Downloads go as fast as your networks allow'),
-          mode('each', 'file', 'Each download', 'Every download gets the same limit. Change one on its own screen.'),
-          mode('all', 'kinds', 'All downloads together', 'One limit that every download shares'),
+          mode('off', 'zero', context.l.commonNoLimit, context.l.tuningNoLimitNote),
+          mode('each', 'file', context.l.tuningEachTitle, context.l.tuningEachNote),
+          mode('all', 'kinds', context.l.tuningAllTitle, context.l.tuningAllNote),
           if (st.limitMode != 'off') ...[
             const SizedBox(height: 8),
             WheelCard(
               icon: 'speed',
-              title: st.limitMode == 'each' ? 'Limit for each download' : 'Limit for all downloads',
-              note: 'KB/s or MB/s, the same units as the speeds you see',
+              title: st.limitMode == 'each' ? context.l.tuningLimitEach : context.l.tuningLimitAll,
+              note: context.l.tuningLimitUnits(context.l.perSecond(context.l.unitKB), context.l.perSecond(context.l.unitMB)),
               child: SpeedPicker(value: value, allowOff: false, onChanged: (v) => store.setLimit(mode: st.limitMode, value: v)),
             ),
           ],
           const SizedBox(height: 12),
           WheelCard(
             icon: 'upload',
-            title: 'Upload limit for torrents',
-            note: 'While a torrent downloads, the phone also sends pieces of it to other people. This caps how fast it sends.',
+            title: context.l.tuningUploadTitle,
+            note: context.l.tuningUploadNote,
             child: SpeedPicker(value: st.overallUp, fallback: 500000, onChanged: (v) => store.setOverallLimits(up: v)),
           ),
         ]),
@@ -93,11 +94,11 @@ class ConnectionsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PageFrame(
-    title: 'Connections',
-    subtitle: 'Pieces fetched at once',
+    title: context.l.settingsConnections,
+    subtitle: context.l.tuningConnsSubtitle,
     child: ListView(padding: const EdgeInsets.all(16), children: [
       Text(
-        'A web download is cut into pieces fetched over several connections at once, on every network you use. More can be faster; some servers allow only a few.',
+        context.l.tuningConnsBody,
         style: txt(13, color: Rc.soft),
       ),
       const SizedBox(height: 14),
@@ -105,13 +106,13 @@ class ConnectionsPage extends StatelessWidget {
         listenable: store,
         builder: (context, _) => WheelCard(
           icon: 'connections',
-          title: 'On each network',
-          note: '16 in all at most. Running downloads use it when they next reconnect.',
-          child: IntWheel(min: 1, max: 16, value: store.settings.connsPerNetwork, title: 'Connections on each network', onChanged: store.setConnsPerNetwork),
+          title: context.l.tuningConnsCardTitle,
+          note: context.l.tuningConnsNote(16),
+          child: IntWheel(min: 1, max: 16, value: store.settings.connsPerNetwork, title: context.l.tuningConnsTypeTitle, onChanged: store.setConnsPerNetwork),
         ),
       ),
       const SizedBox(height: 10),
-      Text('4 is the starting value.', style: txt(12, color: Rc.muted)),
+      Text(context.l.tuningConnsStart(4), style: txt(12, color: Rc.muted)),
     ]),
   );
 }
@@ -123,18 +124,18 @@ class AtOncePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PageFrame(
-    title: 'Downloads at once',
-    subtitle: 'The rest wait their turn',
+    title: context.l.settingsDownloadsAtOnce,
+    subtitle: context.l.tuningAtOnceSubtitle,
     child: ListView(padding: const EdgeInsets.all(16), children: [
-      Text('Downloads past this number wait in line and start as others finish. Hold a download and choose Force start to skip the line.', style: txt(13, color: Rc.soft)),
+      Text(context.l.tuningAtOnceBody, style: txt(13, color: Rc.soft)),
       const SizedBox(height: 14),
       ListenableBuilder(
         listenable: store,
         builder: (context, _) => WheelCard(
           icon: 'hourglass',
-          title: 'Run at the same time',
-          note: 'Changes straight away. Tap the number to type one.',
-          child: IntWheel(min: 1, max: 10, value: store.settings.maxActive, title: 'Downloads at once', onChanged: store.setMaxActive),
+          title: context.l.tuningAtOnceCardTitle,
+          note: context.l.tuningAtOnceNote,
+          child: IntWheel(min: 1, max: 10, value: store.settings.maxActive, title: context.l.settingsDownloadsAtOnce, onChanged: store.setMaxActive),
         ),
       ),
     ]),

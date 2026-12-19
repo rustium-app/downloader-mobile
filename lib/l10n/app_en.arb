@@ -1,0 +1,2212 @@
+{
+  "@@locale": "en",
+  "languageName": "English",
+  "@languageName": {
+    "description": "This language's own name, shown in Settings > Language."
+  },
+  "decimalPoint": ".",
+  "@decimalPoint": {
+    "description": "The decimal separator for numbers like 1.5 (a comma in many languages)."
+  },
+  "unitB": "B",
+  "@unitB": {
+    "description": "Bytes, after a number: 512 B."
+  },
+  "unitKB": "KB",
+  "@unitKB": {
+    "description": "Kilobytes, after a number."
+  },
+  "unitMB": "MB",
+  "@unitMB": {
+    "description": "Megabytes, after a number."
+  },
+  "unitGB": "GB",
+  "@unitGB": {
+    "description": "Gigabytes, after a number."
+  },
+  "unitTB": "TB",
+  "@unitTB": {
+    "description": "Terabytes, after a number."
+  },
+  "perSecond": "{unit}/s",
+  "@perSecond": {
+    "description": "A speed unit made from a size unit, e.g. MB/s.",
+    "placeholders": {
+      "unit": {
+        "type": "String",
+        "example": "MB"
+      }
+    }
+  },
+  "unitMbps": "Mbps",
+  "@unitMbps": {
+    "description": "Megabits per second, used only in the speed test."
+  },
+  "unitMs": "ms",
+  "@unitMs": {
+    "description": "Milliseconds, for ping."
+  },
+  "unknownSize": "Unknown size",
+  "@unknownSize": {
+    "description": "Shown instead of a size when the server does not say how big a file is."
+  },
+  "durationSeconds": "{s} s",
+  "@durationSeconds": {
+    "description": "A short time in seconds.",
+    "placeholders": {
+      "s": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutes": "{m} min",
+  "@durationMinutes": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    },
+    "description": "A time in minutes, short."
+  },
+  "durationMinutesSeconds": "{m} min {s} s",
+  "@durationMinutesSeconds": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      },
+      "s": {
+        "type": "int"
+      }
+    },
+    "description": "Minutes and seconds, short."
+  },
+  "durationHours": "{h} h",
+  "@durationHours": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      }
+    },
+    "description": "A time in hours, short."
+  },
+  "durationHoursMinutes": "{h} h {m} min",
+  "@durationHoursMinutes": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    },
+    "description": "Hours and minutes, short."
+  },
+  "agoJustNow": "Just now",
+  "@agoJustNow": {
+    "description": "When something was added: less than a minute ago."
+  },
+  "agoMinutes": "{m} min ago",
+  "@agoMinutes": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    },
+    "description": "When something was added, minutes ago."
+  },
+  "agoHours": "{h} h ago",
+  "@agoHours": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      }
+    },
+    "description": "When something was added, hours ago."
+  },
+  "agoYesterday": "Yesterday",
+  "@agoYesterday": {
+    "description": "When something was added: yesterday."
+  },
+  "agoDays": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@agoDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    },
+    "description": "When something was added, days ago."
+  },
+  "commonCancel": "Cancel",
+  "@commonCancel": {
+    "description": "Button that closes a dialog without changing anything."
+  },
+  "commonBack": "Back",
+  "@commonBack": {
+    "description": "Tooltip of the back arrow."
+  },
+  "commonSet": "Set",
+  "@commonSet": {
+    "description": "Button that sets a typed number."
+  },
+  "commonClear": "Clear",
+  "@commonClear": {
+    "description": "Button that empties a field or clears history."
+  },
+  "commonDone": "Done",
+  "@commonDone": {
+    "description": "Button: finished."
+  },
+  "commonSettings": "Settings",
+  "@commonSettings": {
+    "description": "The Settings screen."
+  },
+  "commonNoLimit": "No limit",
+  "@commonNoLimit": {
+    "description": "No speed limit."
+  },
+  "commonAuto": "Auto",
+  "@commonAuto": {
+    "description": "Automatic choice (for connections)."
+  },
+  "commonOpen": "Open",
+  "@commonOpen": {
+    "description": "Opens a finished file."
+  },
+  "commonSend": "Send",
+  "@commonSend": {
+    "description": "Passes a file to another app or person (not social media)."
+  },
+  "commonShare": "Share",
+  "@commonShare": {
+    "description": "Posts a result picture to social media or a chat."
+  },
+  "commonRemove": "Remove",
+  "@commonRemove": {
+    "description": "Removes a download from the list."
+  },
+  "commonPause": "Pause",
+  "@commonPause": {
+    "description": "Pauses a download."
+  },
+  "commonResume": "Resume",
+  "@commonResume": {
+    "description": "Continues a paused download."
+  },
+  "commonAdd": "Add",
+  "@commonAdd": {
+    "description": "Adds a new download."
+  },
+  "commonPaste": "Paste",
+  "@commonPaste": {
+    "description": "Pastes a copied link."
+  },
+  "commonWifi": "Wi-Fi",
+  "@commonWifi": {
+    "description": "The Wi-Fi network."
+  },
+  "commonMobileData": "Mobile data",
+  "@commonMobileData": {
+    "description": "The phone's mobile data network."
+  },
+  "commonEthernet": "Ethernet",
+  "@commonEthernet": {
+    "description": "A wired network."
+  },
+  "commonDownload": "Download",
+  "@commonDownload": {
+    "description": "Download (a direction or a speed)."
+  },
+  "commonUpload": "Upload",
+  "@commonUpload": {
+    "description": "Upload (a direction or a speed)."
+  },
+  "commonPing": "Ping",
+  "@commonPing": {
+    "description": "Network delay, in milliseconds."
+  },
+  "settingsLanguage": "Language",
+  "@settingsLanguage": {
+    "description": "Settings row and page title for the app's language."
+  },
+  "settingsLanguageSystem": "Same as the phone",
+  "@settingsLanguageSystem": {
+    "description": "Language choice: follow the phone's own language."
+  },
+  "dashToday": "Today",
+  "@dashToday": {
+    "description": "Dashboard tile: bytes downloaded today."
+  },
+  "dashIn": "In {time}",
+  "@dashIn": {
+    "description": "Dashboard tile note: how long data was arriving today, e.g. 'In 4 min'.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "4 min"
+      }
+    }
+  },
+  "dashLast7Days": "Last 7 days",
+  "@dashLast7Days": {
+    "description": "Dashboard tile title."
+  },
+  "dashOnDays": "{count, plural, =1{On 1 day} other{On {count} days}}",
+  "@dashOnDays": {
+    "description": "Dashboard tile note: on how many of the last 7 days anything downloaded.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "dashAverageSpeed": "Average speed",
+  "@dashAverageSpeed": {
+    "description": "Dashboard tile title."
+  },
+  "dashWhileBusy": "Today, while busy",
+  "@dashWhileBusy": {
+    "description": "Note under the average speed: averaged only over time when data arrived."
+  },
+  "dashPeakSpeed": "Peak speed",
+  "@dashPeakSpeed": {
+    "description": "Dashboard tile title."
+  },
+  "dashFastestToday": "Fastest today",
+  "@dashFastestToday": {
+    "description": "Note under the peak speed."
+  },
+  "dashTimeLeft": "Time left",
+  "@dashTimeLeft": {
+    "description": "Dashboard tile title."
+  },
+  "dashNone": "None",
+  "@dashNone": {
+    "description": "A tile's value when there is nothing to show."
+  },
+  "dashNothingRunning": "Nothing is running",
+  "@dashNothingRunning": {
+    "description": "Note under time left."
+  },
+  "dashRunning": "{count, plural, =1{1 running} other{{count} running}}",
+  "@dashRunning": {
+    "description": "Downloads running now.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "dashWaiting": "{count, plural, =1{1 waiting} other{{count} waiting}}",
+  "@dashWaiting": {
+    "description": "Downloads waiting their turn.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "dashSavedAtMost": "Saved, at most",
+  "@dashSavedAtMost": {
+    "description": "Dashboard tile title: time saved by splitting files into pieces (an upper bound)."
+  },
+  "dashBySplitting": "By splitting files",
+  "@dashBySplitting": {
+    "description": "Note under 'Saved, at most'."
+  },
+  "dashConnections": "Connections",
+  "@dashConnections": {
+    "description": "Dashboard tile title: connections open now."
+  },
+  "dashEach": "{speed} each",
+  "@dashEach": {
+    "description": "Note under connections: speed of each connection.",
+    "placeholders": {
+      "speed": {
+        "type": "String",
+        "example": "2.1 MB/s"
+      }
+    }
+  },
+  "dashNoneOpen": "None open",
+  "@dashNoneOpen": {
+    "description": "Note under connections when none are open."
+  },
+  "dashTorrentPeers": "Torrent peers",
+  "@dashTorrentPeers": {
+    "description": "Dashboard tile title."
+  },
+  "dashNoTorrent": "No torrent running",
+  "@dashNoTorrent": {
+    "description": "Note under torrent peers."
+  },
+  "dashInTorrents": "{count, plural, =1{In 1 torrent} other{In {count} torrents}}",
+  "@dashInTorrents": {
+    "description": "Note under torrent peers.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "dashUploadedToday": "Uploaded today",
+  "@dashUploadedToday": {
+    "description": "Dashboard tile title."
+  },
+  "dashToPeers": "To torrent peers",
+  "@dashToPeers": {
+    "description": "Note under uploaded today."
+  },
+  "dashShareRatio": "Share ratio",
+  "@dashShareRatio": {
+    "description": "Dashboard tile title: torrent bytes sent per byte received."
+  },
+  "dashSentPerReceived": "Sent per received",
+  "@dashSentPerReceived": {
+    "description": "Note under share ratio."
+  },
+  "dashBusiestHour": "Busiest hour",
+  "@dashBusiestHour": {
+    "description": "Dashboard tile title."
+  },
+  "dashIn24Hours": "In 24 hours",
+  "@dashIn24Hours": {
+    "description": "Note under busiest hour when there was none."
+  },
+  "dashAddedToday": "Added today",
+  "@dashAddedToday": {
+    "description": "Dashboard tile title."
+  },
+  "dashInTheList": "{count, plural, =1{1 in the list} other{{count} in the list}}",
+  "@dashInTheList": {
+    "description": "Note under added today: downloads in the whole list.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "dashOverTime": "Downloaded over time",
+  "@dashOverTime": {
+    "description": "Dashboard card title."
+  },
+  "dashLastHours": "{size} in the last 24 hours",
+  "@dashLastHours": {
+    "description": "Note under 'Downloaded over time'.",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "1.2 GB"
+      }
+    }
+  },
+  "dashLastDays": "{size} in the last 7 days",
+  "@dashLastDays": {
+    "description": "Note under 'Downloaded over time'.",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "5.4 GB"
+      }
+    }
+  },
+  "dashRange24Hours": "24 hours",
+  "@dashRange24Hours": {
+    "description": "Small switch: show the last 24 hours."
+  },
+  "dashRange7Days": "7 days",
+  "@dashRange7Days": {
+    "description": "Small switch: show the last 7 days."
+  },
+  "dashResults": "Results",
+  "@dashResults": {
+    "description": "Dashboard card title: finished against failed downloads."
+  },
+  "dashFinished": "Finished",
+  "@dashFinished": {
+    "description": "Label beside the number of finished downloads."
+  },
+  "dashFailedOrStuck": "Failed or stuck",
+  "@dashFailedOrStuck": {
+    "description": "Label beside the number of failed or stuck downloads."
+  },
+  "dashNothingFinished": "Nothing finished yet",
+  "@dashNothingFinished": {
+    "description": "Note in the Results card."
+  },
+  "dashNothingStuck": "Nothing is stuck",
+  "@dashNothingStuck": {
+    "description": "Note in the Results card."
+  },
+  "dashSomeStuck": "Some need a look",
+  "@dashSomeStuck": {
+    "description": "Note in the Results card when some failed or got stuck."
+  },
+  "dashDownloadedAndLeft": "Downloaded and left",
+  "@dashDownloadedAndLeft": {
+    "description": "Dashboard card title."
+  },
+  "dashDownloaded": "Downloaded",
+  "@dashDownloaded": {
+    "description": "Label beside the bytes downloaded."
+  },
+  "dashLeftToGo": "Left to go",
+  "@dashLeftToGo": {
+    "description": "Label beside the bytes still to download."
+  },
+  "dashNothingLeft": "Nothing left to download",
+  "@dashNothingLeft": {
+    "description": "Note in 'Downloaded and left'."
+  },
+  "dashWaitingForData": "Waiting for data",
+  "@dashWaitingForData": {
+    "description": "Note in 'Downloaded and left' when nothing arrives."
+  },
+  "dashAboutLeft": "About {time} at this speed",
+  "@dashAboutLeft": {
+    "description": "Note in 'Downloaded and left'.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "3 min"
+      }
+    }
+  },
+  "dashAddedEachDay": "Added each day",
+  "@dashAddedEachDay": {
+    "description": "Dashboard card title: downloads added per day, by kind."
+  },
+  "dashNothingAdded": "Nothing added in the last 7 days",
+  "@dashNothingAdded": {
+    "description": "Shown when the chart is empty."
+  },
+  "dashKindVideo": "Videos",
+  "@dashKindVideo": {
+    "description": "Chart legend."
+  },
+  "dashKindMusic": "Music",
+  "@dashKindMusic": {
+    "description": "Chart legend."
+  },
+  "dashKindDocument": "Documents",
+  "@dashKindDocument": {
+    "description": "Chart legend."
+  },
+  "dashKindArchive": "Archives",
+  "@dashKindArchive": {
+    "description": "Chart legend."
+  },
+  "dashKindProgram": "Programs",
+  "@dashKindProgram": {
+    "description": "Chart legend."
+  },
+  "dashKindImage": "Pictures",
+  "@dashKindImage": {
+    "description": "Chart legend."
+  },
+  "dashKindTorrent": "Torrents",
+  "@dashKindTorrent": {
+    "description": "Chart legend."
+  },
+  "dashKindOther": "Other",
+  "@dashKindOther": {
+    "description": "Chart legend."
+  },
+  "dashWhenYouDownload": "When you download",
+  "@dashWhenYouDownload": {
+    "description": "Dashboard card title: hours of the day, last 7 days."
+  },
+  "dashBrighterHours": "Brighter hours moved more data",
+  "@dashBrighterHours": {
+    "description": "Note under that title."
+  },
+  "dashRidgeTitle": "Speed over the last 10 minutes",
+  "@dashRidgeTitle": {
+    "description": "Dashboard card title: one ridge per minute."
+  },
+  "dashRidgeNote": "Higher means more time at that speed",
+  "@dashRidgeNote": {
+    "description": "Note under the ridges."
+  },
+  "dashRidgeEmpty": "Ridges build up while something downloads",
+  "@dashRidgeEmpty": {
+    "description": "Note when nothing downloaded lately."
+  },
+  "dashWhereFrom": "Where it came from",
+  "@dashWhereFrom": {
+    "description": "Dashboard card title: websites downloads came from."
+  },
+  "dashSitesEmpty": "Sites show up here",
+  "@dashSitesEmpty": {
+    "description": "Shown when there are none yet."
+  },
+  "dashByNetwork": "By network",
+  "@dashByNetwork": {
+    "description": "Dashboard card title: bytes per network (Wi-Fi, mobile data)."
+  },
+  "dashNoNetwork": "No network found",
+  "@dashNoNetwork": {
+    "description": "Shown when there are none."
+  },
+  "dashBiggest": "Biggest downloads",
+  "@dashBiggest": {
+    "description": "Heading of the three largest downloads."
+  },
+  "jobPageGone": "This download is gone",
+  "@jobPageGone": {
+    "description": "Centre text on a download's screen when that download was removed."
+  },
+  "jobPageMoreTip": "More",
+  "@jobPageMoreTip": {
+    "description": "Tooltip on the top-right button of a download's screen that opens every action for it. A keyboard shortcut follows it."
+  },
+  "jobPageFinished": "Finished",
+  "@jobPageFinished": {
+    "description": "State under the title of a finished download's screen. The file size follows it after a dot."
+  },
+  "jobPageStopped": "Stopped",
+  "@jobPageStopped": {
+    "description": "State of a download that stopped with an error. Shows under the title of its screen and on its row in the list."
+  },
+  "jobPagePausedAt": "Paused at {percent}",
+  "@jobPagePausedAt": {
+    "description": "State under the title of a paused download's screen.",
+    "placeholders": {
+      "percent": {
+        "type": "String",
+        "example": "42%"
+      }
+    }
+  },
+  "jobPageWaitingSlot": "Waiting for a free slot",
+  "@jobPageWaitingSlot": {
+    "description": "State of a queued download, waiting until fewer downloads run at once. Shows on its screen and on its row in the list."
+  },
+  "jobPageChecking": "Checking what is on disk",
+  "@jobPageChecking": {
+    "description": "State of a download while the app checks the parts already saved. Shows on its screen and on its row in the list."
+  },
+  "jobPageLookingForPeers": "Looking for people sharing it",
+  "@jobPageLookingForPeers": {
+    "description": "State of a torrent while it looks for other people who share the file. Shows on its screen and on its row in the list."
+  },
+  "jobPageConnecting": "Connecting",
+  "@jobPageConnecting": {
+    "description": "State of a download while it connects to the server. Shows on its screen and on its row in the list."
+  },
+  "jobPageDownloading": "Downloading",
+  "@jobPageDownloading": {
+    "description": "State under the title of a running download's screen."
+  },
+  "jobPageDoneOfTotal": "{done} of {total}",
+  "@jobPageDoneOfTotal": {
+    "description": "How much of a file has come in so far, out of its whole size. Shows on a download's screen, its menu, its row in the list and in a torrent's file list.",
+    "placeholders": {
+      "done": {
+        "type": "String",
+        "example": "1.2 GB"
+      },
+      "total": {
+        "type": "String",
+        "example": "4.7 GB"
+      }
+    }
+  },
+  "jobPageSmallerGraph": "Smaller graph",
+  "@jobPageSmallerGraph": {
+    "description": "Tooltip on the speed figure when the big speed graph is open: tapping makes the graph small again. Shows on a download's screen and on the Dashboard speed card."
+  },
+  "jobPageBiggerGraph": "Bigger graph",
+  "@jobPageBiggerGraph": {
+    "description": "Tooltip on the speed figure: tapping opens the big speed graph. Shows on a download's screen and on the Dashboard speed card."
+  },
+  "jobPageWholeDownload": "Whole download",
+  "@jobPageWholeDownload": {
+    "description": "Small note beside the speed on a download's screen: the big graph covers the whole download."
+  },
+  "jobPageLastMinute": "Last minute",
+  "@jobPageLastMinute": {
+    "description": "Small note beside the speed on a download's screen: the big graph covers the last minute."
+  },
+  "jobPageTapForGraph": "Tap for the graph",
+  "@jobPageTapForGraph": {
+    "description": "Small hint beside the speed on a download's screen: tap the speed to open the big graph."
+  },
+  "jobPageTimeLeft": "Time left",
+  "@jobPageTimeLeft": {
+    "description": "Label of a fact on a download's screen: how long until it finishes."
+  },
+  "jobPageWorkingItOut": "Working it out",
+  "@jobPageWorkingItOut": {
+    "description": "Value of the Time left fact while the app does not yet know how long it will take."
+  },
+  "jobPageNotRunning": "Not running",
+  "@jobPageNotRunning": {
+    "description": "Value of the Time left fact when the download is not running."
+  },
+  "jobPageSize": "Size",
+  "@jobPageSize": {
+    "description": "Label of a fact on a download's screen: the file's size."
+  },
+  "jobPageConnections": "Connections",
+  "@jobPageConnections": {
+    "description": "Network connections a download uses at once. Label of a fact and title of a setting card on a download's screen, heading of its connection list, and label under the count on the Dashboard speed card."
+  },
+  "jobPageConnectionsOpen": "{count, plural, =1{1 open} other{{count} open}}",
+  "@jobPageConnectionsOpen": {
+    "description": "Value of the Connections fact on a download's screen: how many connections are open now.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "jobPageNetworks": "Networks",
+  "@jobPageNetworks": {
+    "description": "Label of a fact on a download's screen: the networks (Wi-Fi, mobile data) that carried it."
+  },
+  "jobPageNoneYet": "None yet",
+  "@jobPageNoneYet": {
+    "description": "Value of the Networks fact on a download's screen when no network has carried any of it yet."
+  },
+  "jobPageServer": "Server",
+  "@jobPageServer": {
+    "description": "Label of a fact on a download's screen: the server the file comes from."
+  },
+  "jobPagePauseResume": "Pause and resume",
+  "@jobPagePauseResume": {
+    "description": "Label of a fact on a download's screen: whether the server lets the download pause and carry on later."
+  },
+  "jobPageSupported": "Supported",
+  "@jobPageSupported": {
+    "description": "Value of the Pause and resume fact: the download can carry on from where it stopped."
+  },
+  "jobPageStartsAgain": "Starts again",
+  "@jobPageStartsAgain": {
+    "description": "Value of the Pause and resume fact: after a pause the download starts again from the beginning."
+  },
+  "jobPageLimit": "Limit",
+  "@jobPageLimit": {
+    "description": "Label of a fact on a download's screen: the speed limits set for it."
+  },
+  "jobPageLimitDown": "Down {speed}",
+  "@jobPageLimitDown": {
+    "description": "Value of the Limit fact on a download's screen: the download speed limit.",
+    "placeholders": {
+      "speed": {
+        "type": "String",
+        "example": "2 MB/s"
+      }
+    }
+  },
+  "jobPageLimitUp": "Up {speed}",
+  "@jobPageLimitUp": {
+    "description": "Value of the Limit fact on a download's screen: the upload speed limit.",
+    "placeholders": {
+      "speed": {
+        "type": "String",
+        "example": "500 KB/s"
+      }
+    }
+  },
+  "jobPageAdded": "Added",
+  "@jobPageAdded": {
+    "description": "Label of a fact on a download's screen: when it was added, for example 5 min ago."
+  },
+  "jobPagePlay": "Play",
+  "@jobPagePlay": {
+    "description": "Button on a finished video, song or picture download's screen, and item in its menu: plays or shows the file."
+  },
+  "jobPageOnTv": "On TV",
+  "@jobPageOnTv": {
+    "description": "Short button label on a finished download's screen: shows the file on a TV or computer."
+  },
+  "jobPageSendToTv": "Send to TV or computer",
+  "@jobPageSendToTv": {
+    "description": "Tooltip of the On TV button on a download's screen, and item in a download's menu. A keyboard shortcut may follow it."
+  },
+  "jobPageSendTip": "Send the file to an app or a person",
+  "@jobPageSendTip": {
+    "description": "Tooltip of the Send button on a finished download's screen. A keyboard shortcut follows it."
+  },
+  "jobPageTryAgain": "Try again",
+  "@jobPageTryAgain": {
+    "description": "Button on a stopped download's screen, and item in its menu: starts it again."
+  },
+  "jobPageForceStart": "Force start",
+  "@jobPageForceStart": {
+    "description": "Button on a download's screen and item in its menu: starts it now, even when the most downloads at once are already running."
+  },
+  "jobPageFindPeers": "Find peers",
+  "@jobPageFindPeers": {
+    "description": "Button on a torrent's screen: looks again for other people sharing it."
+  },
+  "jobPageFindPeersTip": "Find peers again",
+  "@jobPageFindPeersTip": {
+    "description": "Tooltip of the Find peers button on a torrent's screen. A keyboard shortcut follows it."
+  },
+  "jobPageSpeedLimitTitle": "Speed limit for this download",
+  "@jobPageSpeedLimitTitle": {
+    "description": "Section heading on a download's screen, above its speed limit and connection settings."
+  },
+  "jobPageDownloadLimit": "Download limit",
+  "@jobPageDownloadLimit": {
+    "description": "Title of a setting card for one download's top download speed. Shows on its screen and in the Speed limit sheet."
+  },
+  "jobPageDownloadLimitNote": "How fast this download may come in",
+  "@jobPageDownloadLimitNote": {
+    "description": "Note under the Download limit title."
+  },
+  "jobPageUploadLimit": "Upload limit",
+  "@jobPageUploadLimit": {
+    "description": "Title of a setting card for one torrent's top upload speed. Shows on its screen and in the Speed limit sheet."
+  },
+  "jobPageUploadLimitNote": "While it downloads, the phone also sends pieces of this torrent to other people. This caps how fast it sends.",
+  "@jobPageUploadLimitNote": {
+    "description": "Note under the Upload limit title."
+  },
+  "jobPageConnectionsNote": "For this download, shared across your networks. Auto uses the number in Settings.",
+  "@jobPageConnectionsNote": {
+    "description": "Note under the Connections setting card on a download's screen. Auto is the option name used in the number picker; translate it the same way as that word elsewhere."
+  },
+  "jobPageConnectionsWheel": "Connections for this download",
+  "@jobPageConnectionsWheel": {
+    "description": "Title of the box for typing the number of connections for one download."
+  },
+  "jobPagePeopleSharing": "People sharing it",
+  "@jobPagePeopleSharing": {
+    "description": "Section heading on a torrent's screen, above the peers and the globe."
+  },
+  "jobPageConnected": "Connected",
+  "@jobPageConnected": {
+    "description": "Label under a number on a torrent's screen: people connected now."
+  },
+  "jobPageHaveItAll": "Have it all",
+  "@jobPageHaveItAll": {
+    "description": "Label under a number on a torrent's screen: connected people who have the whole file (seeds)."
+  },
+  "jobPageKnown": "Known",
+  "@jobPageKnown": {
+    "description": "Label under a number on a torrent's screen: every person the app has heard of for this torrent."
+  },
+  "jobPageCountries": "{count, plural, =1{Country} other{Countries}}",
+  "@jobPageCountries": {
+    "description": "Label under a number on a torrent's screen: how many countries the connected people are in. The number shows above, not in this text.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "jobPageNoOneYet": "No one connected yet",
+  "@jobPageNoOneYet": {
+    "description": "Text under the globe on a torrent's screen when no one is connected."
+  },
+  "jobPageGeoNote": "Countries from DB-IP, looked up on this phone",
+  "@jobPageGeoNote": {
+    "description": "Small note under the globe on a torrent's screen. Keep the name DB-IP as is."
+  },
+  "jobPageTrackers": "{count, plural, =1{Trackers  1} other{Trackers  {count}}}",
+  "@jobPageTrackers": {
+    "description": "Heading of the folding list of trackers (servers that help find people) on a torrent's screen, with how many there are.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "jobMenuSpeedLimit": "Speed limit",
+  "@jobMenuSpeedLimit": {
+    "description": "Item in a download's menu, and title of the sheet it opens with that download's speed limits."
+  },
+  "jobMenuPlayOrOpen": "Play or open",
+  "@jobMenuPlayOrOpen": {
+    "description": "Item in a finished video, song or picture download's menu: plays or opens the file."
+  },
+  "jobMenuCopyLink": "Copy link",
+  "@jobMenuCopyLink": {
+    "description": "Item in a download's menu: copies its web link."
+  },
+  "jobMenuLinkCopied": "Link copied",
+  "@jobMenuLinkCopied": {
+    "description": "Short message after Copy link."
+  },
+  "jobMenuDetails": "Details",
+  "@jobMenuDetails": {
+    "description": "Item in a download's menu: opens the download's own screen."
+  },
+  "jobMenuRemoveTitle": "Remove this download?",
+  "@jobMenuRemoveTitle": {
+    "description": "Title of the dialog that asks before removing a download."
+  },
+  "jobMenuRemoveKeepOrDelete": "Keep the file on the phone, or delete it too.",
+  "@jobMenuRemoveKeepOrDelete": {
+    "description": "Text of the remove dialog for a finished download."
+  },
+  "jobMenuRemovePartDeleted": "The part downloaded so far is deleted.",
+  "@jobMenuRemovePartDeleted": {
+    "description": "Text of the remove dialog for a download that has not finished."
+  },
+  "jobMenuKeepFile": "Keep file",
+  "@jobMenuKeepFile": {
+    "description": "Button in the remove dialog: removes the download from the list but keeps the file."
+  },
+  "jobMenuDeleteFile": "Delete file",
+  "@jobMenuDeleteFile": {
+    "description": "Button in the remove dialog: removes the download and deletes the file."
+  },
+  "jobRowPaused": "Paused",
+  "@jobRowPaused": {
+    "description": "Short state on the right of a paused download's row in the list."
+  },
+  "jobRowWaiting": "Waiting",
+  "@jobRowWaiting": {
+    "description": "Short state on the right of a queued download's row in the list."
+  },
+  "jobRowTorrent": "Torrent",
+  "@jobRowTorrent": {
+    "description": "Where a download comes from, in the short line on its row in the list."
+  },
+  "jobRowVideoSite": "Video site",
+  "@jobRowVideoSite": {
+    "description": "Where a download comes from (a video website), in the short line on its row in the list."
+  },
+  "jobRowGettingDetails": "Getting the torrent details",
+  "@jobRowGettingDetails": {
+    "description": "Short line on a torrent's row in the list while it fetches the torrent's file list and size."
+  },
+  "jobRowPeers": "{count, plural, =1{1 peer} other{{count} peers}}",
+  "@jobRowPeers": {
+    "description": "How many people a torrent is connected to. Shows on its row in the list and per country on its screen.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "jobPartsPhone": "Phone",
+  "@jobPartsPhone": {
+    "description": "Network name in a download's connection list when the network is not known: the phone's own connection."
+  },
+  "jobPartsFiles": "{count, plural, =1{Files  1} other{Files  {count}}}",
+  "@jobPartsFiles": {
+    "description": "Heading of the list of files inside a torrent, with how many there are.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "8"
+      }
+    }
+  },
+  "historyStart": "Start",
+  "@historyStart": {
+    "description": "Time label at the left end of a download's whole speed graph: when it began."
+  },
+  "historyFastest": "Fastest",
+  "@historyFastest": {
+    "description": "Legend item under a download's big speed graph: its top speed follows."
+  },
+  "historyRan": "Ran {time}",
+  "@historyRan": {
+    "description": "Legend item under a download's big speed graph: how long it ran.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "4 min"
+      }
+    }
+  },
+  "historyTitle": "Speed history",
+  "@historyTitle": {
+    "description": "Title of the Dashboard card with the latest downloads and their speed graphs."
+  },
+  "historyTapOne": "Tap one for its graph",
+  "@historyTapOne": {
+    "description": "Small hint at the top right of the Speed history card."
+  },
+  "historyAtBest": "{speed} at best",
+  "@historyAtBest": {
+    "description": "Under a download's name on the Speed history card: its top speed. How long it ran follows after a dot.",
+    "placeholders": {
+      "speed": {
+        "type": "String",
+        "example": "8.4 MB/s"
+      }
+    }
+  },
+  "flowCardReady": "Ready when you are",
+  "@flowCardReady": {
+    "description": "Line under the speed on the Dashboard speed card when there are no downloads at all."
+  },
+  "flowCardWaiting": "{count, plural, =1{1 waiting} other{{count} waiting}}",
+  "@flowCardWaiting": {
+    "description": "Part of the line under the speed on the Dashboard speed card: downloads queued.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "flowCardIdle": "Nothing downloading",
+  "@flowCardIdle": {
+    "description": "Line under the speed on the Dashboard speed card when no download is running."
+  },
+  "flowCardDownloading": "{count, plural, =1{1 downloading} other{{count} downloading}}",
+  "@flowCardDownloading": {
+    "description": "Part of the line under the speed on the Dashboard speed card: downloads running now.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "flowCardTimeLeft": "{time} left",
+  "@flowCardTimeLeft": {
+    "description": "Part of the line under the speed on the Dashboard speed card: time until every download finishes.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "4 min"
+      }
+    }
+  },
+  "flowCardUp": "up {speed}",
+  "@flowCardUp": {
+    "description": "Part of the line under the speed on the Dashboard speed card: the upload speed now. Lower case, as it sits mid-line.",
+    "placeholders": {
+      "speed": {
+        "type": "String",
+        "example": "200 KB/s"
+      }
+    }
+  },
+  "flowCardSpeed": "Speed",
+  "@flowCardSpeed": {
+    "description": "Title of the Dashboard speed card."
+  },
+  "flowCardLeftToGet": "Left to get",
+  "@flowCardLeftToGet": {
+    "description": "Label under a size on the Dashboard speed card: how much is still to download."
+  },
+  "flowCardNetworks": "{count, plural, =1{Network} other{Networks}}",
+  "@flowCardNetworks": {
+    "description": "Label under a number on the Dashboard speed card: how many networks are in use. The number shows above, not in this text. Tap it to open the networks screen.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "downloadsFilterAll": "All",
+  "@downloadsFilterAll": {
+    "description": "Filter tile on the Downloads tab: every download."
+  },
+  "downloadsFilterActive": "Active",
+  "@downloadsFilterActive": {
+    "description": "Filter tile on the Downloads tab: downloads that have not finished."
+  },
+  "downloadsFilterDone": "Done",
+  "@downloadsFilterDone": {
+    "description": "Filter tile on the Downloads tab: finished downloads."
+  },
+  "downloadsFilterVideos": "Videos",
+  "@downloadsFilterVideos": {
+    "description": "Filter tile on the Downloads tab: video files."
+  },
+  "downloadsFilterMusic": "Music",
+  "@downloadsFilterMusic": {
+    "description": "Filter tile on the Downloads tab: music and audio files."
+  },
+  "downloadsFilterOther": "Other",
+  "@downloadsFilterOther": {
+    "description": "Filter tile on the Downloads tab: every file that is not a video or music."
+  },
+  "downloadsPasteHint": "Paste a link to download",
+  "@downloadsPasteHint": {
+    "description": "Grey text in the paste box at the top of the Downloads tab."
+  },
+  "downloadsPasteLinkTip": "Paste link",
+  "@downloadsPasteLinkTip": {
+    "description": "Tooltip on the paste box of the Downloads tab; a keyboard shortcut follows it."
+  },
+  "downloadsAddTip": "Add a download",
+  "@downloadsAddTip": {
+    "description": "Tooltip on the Add button of the Downloads tab; a keyboard shortcut follows it."
+  },
+  "downloadsCount": "{count, plural, =1{1 download} other{{count} downloads}}",
+  "@downloadsCount": {
+    "description": "How many downloads the chosen filter shows, above the list on the Downloads tab.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "downloadsPauseAll": "Pause all",
+  "@downloadsPauseAll": {
+    "description": "Button above the list on the Downloads tab that pauses every download (also its tooltip)."
+  },
+  "downloadsResumeAll": "Resume all",
+  "@downloadsResumeAll": {
+    "description": "Button above the list on the Downloads tab that resumes every paused download (also its tooltip)."
+  },
+  "downloadsEmptyTitle": "Nothing here yet",
+  "@downloadsEmptyTitle": {
+    "description": "Heading on the Downloads tab when there are no downloads at all."
+  },
+  "downloadsEmptyFilteredTitle": "Nothing in this list",
+  "@downloadsEmptyFilteredTitle": {
+    "description": "Heading on the Downloads tab when the chosen filter has no downloads."
+  },
+  "downloadsEmptyBody": "Paste a link or share one from any app. Hold a download for every option.",
+  "@downloadsEmptyBody": {
+    "description": "Line under the heading on the Downloads tab when there are no downloads at all. 'Hold' means a long press."
+  },
+  "downloadsEmptyFilteredBody": "Downloads of this kind show up here.",
+  "@downloadsEmptyFilteredBody": {
+    "description": "Line under the heading on the Downloads tab when the chosen filter has no downloads."
+  },
+  "dashboardNothingRunning": "Nothing running",
+  "@dashboardNothingRunning": {
+    "description": "Section heading on the Dashboard when no download is unfinished."
+  },
+  "dashboardRunningNow": "Running now",
+  "@dashboardRunningNow": {
+    "description": "Section heading on the Dashboard above the downloads that are running."
+  },
+  "dashboardNotFinished": "Not finished yet",
+  "@dashboardNotFinished": {
+    "description": "Section heading on the Dashboard above unfinished downloads when none of them is running."
+  },
+  "dashboardAllDownloads": "All downloads",
+  "@dashboardAllDownloads": {
+    "description": "Link on the Dashboard that opens the Downloads tab."
+  },
+  "dashboardEmptyNoDownloads": "Add a link, share one from any app, or open a magnet link.",
+  "@dashboardEmptyNoDownloads": {
+    "description": "Line on the Dashboard when there are no downloads at all."
+  },
+  "dashboardAllFinished": "Every download has finished.",
+  "@dashboardAllFinished": {
+    "description": "Line on the Dashboard when every download has finished."
+  },
+  "dashboardAddTitle": "Add a download",
+  "@dashboardAddTitle": {
+    "description": "Heading of the Add card on the Dashboard, also the tooltip of its Add button (a keyboard shortcut follows it there)."
+  },
+  "dashboardAddSubtitle": "A link, a magnet link or a .torrent file",
+  "@dashboardAddSubtitle": {
+    "description": "Line under 'Add a download' on the Dashboard. Keep '.torrent' as it is (a file type)."
+  },
+  "dashboardPasteLinkTip": "Paste link",
+  "@dashboardPasteLinkTip": {
+    "description": "Tooltip on the Paste button of the Add card on the Dashboard; a keyboard shortcut follows it."
+  },
+  "dashboardDownloadedToday": "Downloaded today",
+  "@dashboardDownloadedToday": {
+    "description": "Label under a size (e.g. 1.2 GB) in the Today card on the Dashboard."
+  },
+  "dashboardFilesFinished": "{count, plural, =1{File finished} other{Files finished}}",
+  "@dashboardFilesFinished": {
+    "description": "Label under a number in the Today card on the Dashboard: how many files finished today. The number is shown above it, not in this text.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "dashboardFastestLastMinute": "Fastest, last minute",
+  "@dashboardFastestLastMinute": {
+    "description": "Label under a speed (e.g. 12 MB/s) in the Today card on the Dashboard: the top speed over the last minute."
+  },
+  "shellTorrentAdded": "Torrent added",
+  "@shellTorrentAdded": {
+    "description": "Short message after a .torrent file opened from another app was added."
+  },
+  "shellTabDashboard": "Dashboard",
+  "@shellTabDashboard": {
+    "description": "First tab in the bottom bar (also its tooltip, followed by a keyboard shortcut)."
+  },
+  "shellTabDownloads": "Downloads",
+  "@shellTabDownloads": {
+    "description": "Second tab in the bottom bar and the page title at the top of that tab."
+  },
+  "shellTabSpeedTest": "Speed test",
+  "@shellTabSpeedTest": {
+    "description": "Third tab in the bottom bar and the page title at the top of that tab."
+  },
+  "widgetsFileTag": "FILE",
+  "@widgetsFileTag": {
+    "description": "Short tag in capitals on a file's tile in the list when the file has no extension (like MP4 or ZIP). Keep it to about four letters."
+  },
+  "chartNow": "Now",
+  "@chartNow": {
+    "description": "Label at the right edge under a speed chart: the present moment."
+  },
+  "gaugeOneGigabit": "1G",
+  "@gaugeOneGigabit": {
+    "description": "Last scale mark on the speed test dial: 1 gigabit per second (1000 Mbps). Keep it very short."
+  },
+  "storeUnnamedDownload": "Download",
+  "@storeUnnamedDownload": {
+    "description": "Name shown in the list for a download whose file name is not known yet (a noun: one download)."
+  },
+  "nativePhoneName": "Phone",
+  "@nativePhoneName": {
+    "description": "Name this phone shows to TVs on the network when the phone's own name cannot be read."
+  },
+  "notificationDownloadingName": "Downloading {name}",
+  "@notificationDownloadingName": {
+    "description": "Phone notification title while one file downloads.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "linux-6.12.tar.xz"
+      }
+    }
+  },
+  "notificationDownloadingFiles": "{count, plural, =1{Downloading 1 file} other{Downloading {count} files}}",
+  "@notificationDownloadingFiles": {
+    "description": "Phone notification title while several files download.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationWaiting": "{count, plural, =1{1 waiting} other{{count} waiting}}",
+  "@notificationWaiting": {
+    "description": "Phone notification title: downloads waiting their turn.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationPaused": "{count, plural, =1{1 paused} other{{count} paused}}",
+  "@notificationPaused": {
+    "description": "Phone notification title: paused downloads.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationFinished": "Downloads finished",
+  "@notificationFinished": {
+    "description": "Phone notification title when everything has finished."
+  },
+  "notificationTapToOpen": "Tap to open them",
+  "@notificationTapToOpen": {
+    "description": "Phone notification line under 'Downloads finished'."
+  },
+  "notificationTimeLeft": "{time} left",
+  "@notificationTimeLeft": {
+    "description": "Phone notification: time left, e.g. '3 min left'.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "3 min"
+      }
+    }
+  },
+  "notificationPauseAll": "Pause all",
+  "@notificationPauseAll": {
+    "description": "Button on the phone notification."
+  },
+  "notificationResumeAll": "Resume all",
+  "@notificationResumeAll": {
+    "description": "Button on the phone notification."
+  },
+  "notificationChannelProgress": "Downloads",
+  "@notificationChannelProgress": {
+    "description": "Name of the notification category in the phone's settings."
+  },
+  "notificationChannelProgressAbout": "Progress while files download",
+  "@notificationChannelProgressAbout": {
+    "description": "Description of that notification category."
+  },
+  "notificationChannelDone": "Finished",
+  "@notificationChannelDone": {
+    "description": "Name of the 'finished' notification category in the phone's settings."
+  },
+  "notificationChannelDoneAbout": "When downloads finish",
+  "@notificationChannelDoneAbout": {
+    "description": "Description of that notification category."
+  },
+  "settingsGroupDownloads": "Downloads",
+  "@settingsGroupDownloads": {
+    "description": "Settings: heading of the group of download settings."
+  },
+  "settingsDownloadFolder": "Download folder",
+  "@settingsDownloadFolder": {
+    "description": "Settings: row title, and the title of the page it opens."
+  },
+  "settingsSpeedLimit": "Speed limit",
+  "@settingsSpeedLimit": {
+    "description": "Settings: row title, and the title of the Speed limit page it opens."
+  },
+  "settingsLimitEach": "{speed} on each download",
+  "@settingsLimitEach": {
+    "description": "Settings: Speed limit row value when every download gets the same limit.",
+    "placeholders": {
+      "speed": {
+        "type": "String",
+        "example": "5 MB/s"
+      }
+    }
+  },
+  "settingsLimitAll": "{speed} for all downloads",
+  "@settingsLimitAll": {
+    "description": "Settings: Speed limit row value when all downloads share one limit.",
+    "placeholders": {
+      "speed": {
+        "type": "String",
+        "example": "5 MB/s"
+      }
+    }
+  },
+  "settingsConnections": "Connections",
+  "@settingsConnections": {
+    "description": "Settings: row title, and the title of the Connections page it opens."
+  },
+  "settingsConnsValue": "{count, plural, =1{1 on each network} other{{count} on each network}}",
+  "@settingsConnsValue": {
+    "description": "Settings: Connections row value, how many connections each network opens.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "settingsDownloadsAtOnce": "Downloads at once",
+  "@settingsDownloadsAtOnce": {
+    "description": "Settings: row title, the title of the page it opens, and the title of the dialog for typing the number."
+  },
+  "settingsAtOnceValue": "{count, plural, =1{1 at the same time} other{{count} at the same time}}",
+  "@settingsAtOnceValue": {
+    "description": "Settings: Downloads at once row value, how many downloads run together.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "settingsNetworks": "Networks",
+  "@settingsNetworks": {
+    "description": "Settings: row title, and the title of the Networks page it opens."
+  },
+  "settingsNetworksBoth": "Wi-Fi and mobile data together",
+  "@settingsNetworksBoth": {
+    "description": "Settings: Networks row value when mobile data is used next to Wi-Fi."
+  },
+  "settingsGroupApp": "App",
+  "@settingsGroupApp": {
+    "description": "Settings: heading of the group of app settings (notifications, theme, language)."
+  },
+  "settingsNotifications": "Notifications",
+  "@settingsNotifications": {
+    "description": "Settings: row title, and the title of the page it opens."
+  },
+  "settingsNotifyAll": "Progress and when downloads finish",
+  "@settingsNotifyAll": {
+    "description": "Settings: Notifications row value when finished downloads also notify."
+  },
+  "settingsNotifyProgressOnly": "Progress only",
+  "@settingsNotifyProgressOnly": {
+    "description": "Settings: Notifications row value when only the progress notification shows."
+  },
+  "settingsTheme": "Theme",
+  "@settingsTheme": {
+    "description": "Settings: row title, and the title of the Theme page it opens."
+  },
+  "settingsThemeLight": "Light",
+  "@settingsThemeLight": {
+    "description": "Settings: the light theme, as the Theme row value and as an option on the Theme page."
+  },
+  "settingsThemeBlack": "Black",
+  "@settingsThemeBlack": {
+    "description": "Settings: the black (dark) theme, as the Theme row value and as an option on the Theme page."
+  },
+  "settingsSpeedHistory": "Speed history",
+  "@settingsSpeedHistory": {
+    "description": "Settings: row title for the saved speed graphs, with a Clear button."
+  },
+  "settingsSpeedHistoryValue": "Each download's graph, kept on this phone only",
+  "@settingsSpeedHistoryValue": {
+    "description": "Settings: line under Speed history."
+  },
+  "settingsCopiedLinks": "Copied links",
+  "@settingsCopiedLinks": {
+    "description": "Settings: row title of the switch that reads copied links."
+  },
+  "settingsCopiedLinksValue": "Open Add with a link you copied",
+  "@settingsCopiedLinksValue": {
+    "description": "Settings: line under Copied links. \"Add\" is the name of the screen for adding a download; use the same word as that screen."
+  },
+  "settingsGroupTools": "Tools",
+  "@settingsGroupTools": {
+    "description": "Settings: heading of the group with the speed test and the computer link."
+  },
+  "settingsSpeedTest": "Speed test",
+  "@settingsSpeedTest": {
+    "description": "Settings: row title that opens the speed test."
+  },
+  "settingsSpeedTestValue": "All networks together or one alone",
+  "@settingsSpeedTestValue": {
+    "description": "Settings: line under Speed test."
+  },
+  "settingsYourComputer": "Your computer",
+  "@settingsYourComputer": {
+    "description": "Settings: row title that opens the page for sending links to the computer app."
+  },
+  "settingsYourComputerValue": "Send links to Rustium on your computer",
+  "@settingsYourComputerValue": {
+    "description": "Settings: line under Your computer. Keep \"Rustium\" as it is (brand name)."
+  },
+  "settingsGroupVideoSites": "Video sites",
+  "@settingsGroupVideoSites": {
+    "description": "Settings: heading of the group about downloading from video sites."
+  },
+  "settingsAbout": "About",
+  "@settingsAbout": {
+    "description": "Settings: row title, and the title of the About page it opens."
+  },
+  "settingsAboutValue": "Version, rustium.app, what comes next",
+  "@settingsAboutValue": {
+    "description": "Settings: line under About. Keep \"rustium.app\" as it is (web address)."
+  },
+  "settingsClearHistoryTitle": "Clear speed history?",
+  "@settingsClearHistoryTitle": {
+    "description": "Settings: title of the dialog that asks before deleting every speed graph."
+  },
+  "settingsClearHistoryBody": "Every download's graph is deleted from this phone. Your downloads stay.",
+  "@settingsClearHistoryBody": {
+    "description": "Settings: text of the Clear speed history dialog."
+  },
+  "settingsThisPhone": "This phone",
+  "@settingsThisPhone": {
+    "description": "Settings: Download folder row value when no folder path is known yet."
+  },
+  "settingsVideoUpdating": "Updating video support",
+  "@settingsVideoUpdating": {
+    "description": "Settings, Video sites: row title while the update runs."
+  },
+  "settingsVideoUpdate": "Update video support",
+  "@settingsVideoUpdate": {
+    "description": "Settings, Video sites: row title; tapping it updates the part that reads video sites."
+  },
+  "settingsVideoUpdateValue": "Sites change often. Update when one stops working.",
+  "@settingsVideoUpdateValue": {
+    "description": "Settings, Video sites: line under Update video support."
+  },
+  "settingsVideoUpToDate": "Up to date",
+  "@settingsVideoUpToDate": {
+    "description": "Settings, Video sites: shown after an update when nothing newer was found."
+  },
+  "settingsVideoUpdateFailed": "Could not update: {error}",
+  "@settingsVideoUpdateFailed": {
+    "description": "Settings, Video sites: shown when the update fails; error is the technical reason, left untranslated.",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "No internet connection"
+      }
+    }
+  },
+  "settingsFolderSavedIn": "Files are saved in",
+  "@settingsFolderSavedIn": {
+    "description": "Download folder page: label above the folder path."
+  },
+  "settingsFolderPublicNote": "You find them in the Files app under Downloads, Rustium. Photos and videos also show in your gallery.",
+  "@settingsFolderPublicNote": {
+    "description": "Download folder page: note when files go to the shared Downloads folder. \"Files\" is the phone's file manager app and \"Downloads, Rustium\" the folders inside it; keep \"Rustium\" as it is."
+  },
+  "settingsFolderPrivateNote": "This phone keeps them in the app's own folder. Use Share on a finished download to move one elsewhere.",
+  "@settingsFolderPrivateNote": {
+    "description": "Download folder page: note when files stay in the app's own folder. \"Share\" is the button on a download; use the same word."
+  },
+  "settingsNotifyProgress": "Progress",
+  "@settingsNotifyProgress": {
+    "description": "Notifications page: row title for the progress notification."
+  },
+  "settingsNotifyProgressValue": "Always shown while downloading, so the phone keeps downloads going with the app closed",
+  "@settingsNotifyProgressValue": {
+    "description": "Notifications page: line under Progress."
+  },
+  "settingsNotifyDone": "When downloads finish",
+  "@settingsNotifyDone": {
+    "description": "Notifications page: row title of the switch for a notification when a download finishes."
+  },
+  "settingsNotifyPhoneSettings": "Phone notification settings",
+  "@settingsNotifyPhoneSettings": {
+    "description": "Notifications page: row that opens the phone's own notification settings for the app."
+  },
+  "tuningLimitSubtitle": "Keep room for calls and the rest of the phone",
+  "@tuningLimitSubtitle": {
+    "description": "Speed limit page: subtitle under the title."
+  },
+  "tuningNoLimitNote": "Downloads go as fast as your networks allow",
+  "@tuningNoLimitNote": {
+    "description": "Speed limit page: line under the \"No limit\" choice."
+  },
+  "tuningEachTitle": "Each download",
+  "@tuningEachTitle": {
+    "description": "Speed limit page: choice where every download gets its own limit of the same size."
+  },
+  "tuningEachNote": "Every download gets the same limit. Change one on its own screen.",
+  "@tuningEachNote": {
+    "description": "Speed limit page: line under \"Each download\"."
+  },
+  "tuningAllTitle": "All downloads together",
+  "@tuningAllTitle": {
+    "description": "Speed limit page: choice where all downloads share one limit."
+  },
+  "tuningAllNote": "One limit that every download shares",
+  "@tuningAllNote": {
+    "description": "Speed limit page: line under \"All downloads together\"."
+  },
+  "tuningLimitEach": "Limit for each download",
+  "@tuningLimitEach": {
+    "description": "Speed limit page: title of the speed wheels when each download has the limit."
+  },
+  "tuningLimitAll": "Limit for all downloads",
+  "@tuningLimitAll": {
+    "description": "Speed limit page: title of the speed wheels when all downloads share the limit."
+  },
+  "tuningLimitUnits": "{kb} or {mb}, the same units as the speeds you see",
+  "@tuningLimitUnits": {
+    "description": "Speed limit page: note under the speed wheels; kb and mb are the speed units as the app shows them.",
+    "placeholders": {
+      "kb": {
+        "type": "String",
+        "example": "KB/s"
+      },
+      "mb": {
+        "type": "String",
+        "example": "MB/s"
+      }
+    }
+  },
+  "tuningUploadTitle": "Upload limit for torrents",
+  "@tuningUploadTitle": {
+    "description": "Speed limit page: title of the upload speed wheels."
+  },
+  "tuningUploadNote": "While a torrent downloads, the phone also sends pieces of it to other people. This caps how fast it sends.",
+  "@tuningUploadNote": {
+    "description": "Speed limit page: note under Upload limit for torrents."
+  },
+  "tuningConnsSubtitle": "Pieces fetched at once",
+  "@tuningConnsSubtitle": {
+    "description": "Connections page: subtitle under the title."
+  },
+  "tuningConnsBody": "A web download is cut into pieces fetched over several connections at once, on every network you use. More can be faster; some servers allow only a few.",
+  "@tuningConnsBody": {
+    "description": "Connections page: explanation at the top."
+  },
+  "tuningConnsCardTitle": "On each network",
+  "@tuningConnsCardTitle": {
+    "description": "Connections page: title of the number wheel."
+  },
+  "tuningConnsNote": "{count, plural, =1{1 in all at most. Running downloads use it when they next reconnect.} other{{count} in all at most. Running downloads use it when they next reconnect.}}",
+  "@tuningConnsNote": {
+    "description": "Connections page: note under the wheel; count is the highest number of connections.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "16"
+      }
+    }
+  },
+  "tuningConnsTypeTitle": "Connections on each network",
+  "@tuningConnsTypeTitle": {
+    "description": "Connections page: title of the dialog for typing the number."
+  },
+  "tuningConnsStart": "{count, plural, =1{1 is the starting value.} other{{count} is the starting value.}}",
+  "@tuningConnsStart": {
+    "description": "Connections page: small line under the wheel; count is the number of connections the app starts with.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "tuningAtOnceSubtitle": "The rest wait their turn",
+  "@tuningAtOnceSubtitle": {
+    "description": "Downloads at once page: subtitle under the title."
+  },
+  "tuningAtOnceBody": "Downloads past this number wait in line and start as others finish. Hold a download and choose Force start to skip the line.",
+  "@tuningAtOnceBody": {
+    "description": "Downloads at once page: explanation at the top. \"Force start\" is an item in a download's menu; use the same words."
+  },
+  "tuningAtOnceCardTitle": "Run at the same time",
+  "@tuningAtOnceCardTitle": {
+    "description": "Downloads at once page: title of the number wheel."
+  },
+  "tuningAtOnceNote": "Changes straight away. Tap the number to type one.",
+  "@tuningAtOnceNote": {
+    "description": "Downloads at once page: note under the wheel."
+  },
+  "aboutVisit": "Visit rustium.app",
+  "@aboutVisit": {
+    "description": "About page: button that opens the website. Keep \"rustium.app\" as it is (web address)."
+  },
+  "aboutVisitTip": "Opens rustium.app in your browser",
+  "@aboutVisitTip": {
+    "description": "About page: tooltip of the Visit button. Keep \"rustium.app\" as it is."
+  },
+  "aboutVersion": "Version",
+  "@aboutVersion": {
+    "description": "About page: row title next to the app version number."
+  },
+  "aboutEdition": "Edition",
+  "@aboutEdition": {
+    "description": "About page: row title for which build of the app this is."
+  },
+  "aboutEditionFull": "Full: web, torrents and video sites",
+  "@aboutEditionFull": {
+    "description": "About page: Edition value for the full build."
+  },
+  "aboutEditionPlay": "Google Play: web and torrents",
+  "@aboutEditionPlay": {
+    "description": "About page: Edition value for the Google Play build. Keep \"Google Play\" as it is."
+  },
+  "aboutEditionIphone": "iPhone: web downloads, your computer, AirPlay",
+  "@aboutEditionIphone": {
+    "description": "About page: Edition value for the iPhone build. Keep \"iPhone\" and \"AirPlay\" as they are."
+  },
+  "aboutOpenSource": "Free and open source",
+  "@aboutOpenSource": {
+    "description": "About page: row title about the app's licence."
+  },
+  "aboutOpenSourceValue": "Apache-2.0. Built in Rust.",
+  "@aboutOpenSourceValue": {
+    "description": "About page: line under Free and open source. Keep \"Apache-2.0\" (licence name) and \"Rust\" (programming language) as they are."
+  },
+  "aboutPrivate": "Private",
+  "@aboutPrivate": {
+    "description": "About page: row title about privacy."
+  },
+  "aboutPrivateValue": "Nothing about you is collected or sent anywhere.",
+  "@aboutPrivateValue": {
+    "description": "About page: line under Private."
+  },
+  "aboutPeerCountries": "Peer countries",
+  "@aboutPeerCountries": {
+    "description": "About page: row title crediting the data that shows which country each torrent peer is in."
+  },
+  "aboutPeerCountriesValue": "IP to Country Lite by DB-IP (db-ip.com), CC BY 4.0",
+  "@aboutPeerCountriesValue": {
+    "description": "About page: licence credit under Peer countries. Keep \"IP to Country Lite\", \"DB-IP\", \"db-ip.com\" and \"CC BY 4.0\" exactly as they are; only \"by\" is translated."
+  },
+  "aboutLicences": "Open source licences",
+  "@aboutLicences": {
+    "description": "About page: row that opens the list of open source licences."
+  },
+  "aboutComingNext": "Coming next",
+  "@aboutComingNext": {
+    "description": "About page: small label above the name of the next app."
+  },
+  "aboutNextBody": "The next app in the family. Follow along at rustium.app.",
+  "@aboutNextBody": {
+    "description": "About page: line under \"Rustium Browser\" in the Coming next card. Keep \"rustium.app\" as it is."
+  },
+  "networksSubtitle": "Each download uses every network you leave on",
+  "@networksSubtitle": {
+    "description": "Networks page: subtitle under the title."
+  },
+  "networksTotalCaption": "All networks together right now",
+  "@networksTotalCaption": {
+    "description": "Networks page: caption under the combined speed of all networks."
+  },
+  "networksNotConnected": "Not connected",
+  "@networksNotConnected": {
+    "description": "Networks page: shown under Wi-Fi when the phone is not on Wi-Fi."
+  },
+  "networksStarting": "Starting",
+  "@networksStarting": {
+    "description": "Networks page: shown under Mobile data while it is being turned on."
+  },
+  "networksMobileOff": "Off, turn it on below",
+  "@networksMobileOff": {
+    "description": "Networks page: shown under Mobile data when it is off; the switch is further down the page."
+  },
+  "networksEthernetHint": "Plug in a USB-C Ethernet adapter",
+  "@networksEthernetHint": {
+    "description": "Networks page: shown under Ethernet when no cable is plugged in. Keep \"USB-C\" as it is."
+  },
+  "networksMobileWithWifi": "Mobile data with Wi-Fi",
+  "@networksMobileWithWifi": {
+    "description": "Networks page: title of the switch that keeps mobile data on next to Wi-Fi."
+  },
+  "networksMobileWithWifiBody": "Keeps mobile data on next to Wi-Fi so both carry your downloads. Uses your data plan.",
+  "@networksMobileWithWifiBody": {
+    "description": "Networks page: line under Mobile data with Wi-Fi."
+  },
+  "networksNoMobileData": "This phone has no mobile data.",
+  "@networksNoMobileData": {
+    "description": "Networks page: line under Mobile data with Wi-Fi on phones without mobile data."
+  },
+  "networksStopMobile": "Stop using mobile data",
+  "@networksStopMobile": {
+    "description": "Networks page: tooltip of the mobile data switch while it is on."
+  },
+  "networksUseMobileToo": "Use mobile data too",
+  "@networksUseMobileToo": {
+    "description": "Networks page: tooltip of the mobile data switch while it is off."
+  },
+  "networksFootnote": "A phone joins one Wi-Fi network at a time, so two Wi-Fi networks cannot share a download. Wi-Fi, mobile data and Ethernet can.",
+  "@networksFootnote": {
+    "description": "Networks page: small note at the bottom."
+  },
+  "networksStopUsing": "Stop using {network}",
+  "@networksStopUsing": {
+    "description": "Networks page: tooltip of a network's switch while it is on; network is Wi-Fi, Mobile data or Ethernet.",
+    "placeholders": {
+      "network": {
+        "type": "String",
+        "example": "Wi-Fi"
+      }
+    }
+  },
+  "networksUse": "Use {network}",
+  "@networksUse": {
+    "description": "Networks page: tooltip of a network's switch while it is off; network is Wi-Fi, Mobile data or Ethernet.",
+    "placeholders": {
+      "network": {
+        "type": "String",
+        "example": "Wi-Fi"
+      }
+    }
+  },
+  "speedPickerTypeSpeed": "Type a speed",
+  "@speedPickerTypeSpeed": {
+    "description": "Speed wheels: title of the dialog for typing a speed."
+  },
+  "speedPickerLimitOn": "Limit on",
+  "@speedPickerLimitOn": {
+    "description": "Speed wheels: label next to the switch while a speed limit is on."
+  },
+  "speedPickerHintOn": "Turn the wheels, or tap the number to type your own.",
+  "@speedPickerHintOn": {
+    "description": "Speed wheels: hint under the wheels while the limit is on."
+  },
+  "speedPickerHintOff": "Switch the limit on to set a speed.",
+  "@speedPickerHintOff": {
+    "description": "Speed wheels: hint under the wheels while the limit is off."
+  },
+  "wheelNumberRange": "A number from {min} to {max}",
+  "@wheelNumberRange": {
+    "description": "Number dialog: error when the typed value is not a number in the allowed range.",
+    "placeholders": {
+      "min": {
+        "type": "String",
+        "example": "1"
+      },
+      "max": {
+        "type": "String",
+        "example": "16"
+      }
+    }
+  },
+  "wheelTypeNumber": "Type a number",
+  "@wheelTypeNumber": {
+    "description": "Number dialog: default title when typing a number on a wheel."
+  },
+  "shareTitle": "Share your speed",
+  "@shareTitle": {
+    "description": "Title of the sheet for sharing a speed test picture."
+  },
+  "shareSubtitle": "A picture for your story or feed",
+  "@shareSubtitle": {
+    "description": "Line under that title."
+  },
+  "shareShape": "Shape",
+  "@shareShape": {
+    "description": "Heading above the Story / Square choice."
+  },
+  "shareStory": "Story",
+  "@shareStory": {
+    "description": "Picture shape: tall, for stories (1080 x 1920)."
+  },
+  "shareSquare": "Square",
+  "@shareSquare": {
+    "description": "Picture shape: square post (1080 x 1080)."
+  },
+  "shareResults": "Results on the card",
+  "@shareResults": {
+    "description": "Heading above the choice of which results go on the picture."
+  },
+  "shareEvery": "Every result",
+  "@shareEvery": {
+    "description": "Choice: every network and all together on one picture."
+  },
+  "shareAllTogether": "All together",
+  "@shareAllTogether": {
+    "description": "The result of all networks at once (short, in a row)."
+  },
+  "shareAllNetworks": "All networks together",
+  "@shareAllNetworks": {
+    "description": "Label above the big number on the picture."
+  },
+  "shareSpeedTest": "Speed test",
+  "@shareSpeedTest": {
+    "description": "Small chip at the top of the picture."
+  },
+  "shareMaking": "Making the picture",
+  "@shareMaking": {
+    "description": "Button text while the picture is made."
+  },
+  "shareButtonTip": "Share to social media or a chat",
+  "@shareButtonTip": {
+    "description": "Tooltip of the Share button."
+  },
+  "shareFailed": "Could not make the picture: {error}",
+  "@shareFailed": {
+    "description": "Error message when the picture could not be made.",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "out of memory"
+      }
+    }
+  },
+  "speedTestTitle": "Speed test",
+  "@speedTestTitle": {
+    "description": "Title of the speed test page, opened from Settings."
+  },
+  "speedTestSubtitle": "How fast your networks really are",
+  "@speedTestSubtitle": {
+    "description": "Subtitle under the speed test page title."
+  },
+  "speedTestAllTogether": "All together",
+  "@speedTestAllTogether": {
+    "description": "Speed test: name of the result where every network downloads at the same time."
+  },
+  "speedTestChooseHow": "Choose how to test, then start",
+  "@speedTestChooseHow": {
+    "description": "Speed test: line under the gauge before the first test, when the phone has more than one network."
+  },
+  "speedTestTapStart": "Tap Start to measure",
+  "@speedTestTapStart": {
+    "description": "Speed test: line under the gauge before the first test, when the phone has one network. 'Start' is the button label speedTestStart."
+  },
+  "speedTestResult": "Result: {network}",
+  "@speedTestResult": {
+    "description": "Speed test: line under the gauge after a test, naming the fastest network.",
+    "placeholders": {
+      "network": {
+        "type": "String",
+        "example": "Wi-Fi"
+      }
+    }
+  },
+  "speedTestSpeedForDownloads": "{speed} for downloads",
+  "@speedTestSpeedForDownloads": {
+    "description": "Speed test: caption inside the gauge, the measured speed as file download speed.",
+    "placeholders": {
+      "speed": {
+        "type": "String",
+        "example": "12.5 MB/s"
+      }
+    }
+  },
+  "speedTestMobileDataUse": "{megabytes, plural, other{Testing mobile data uses up to {megabytes} MB of your plan.}}",
+  "@speedTestMobileDataUse": {
+    "description": "Speed test: warning shown when the test will use mobile data. MB means megabytes.",
+    "placeholders": {
+      "megabytes": {
+        "type": "int",
+        "example": "400"
+      }
+    }
+  },
+  "speedTestStop": "Stop",
+  "@speedTestStop": {
+    "description": "Speed test: label of the button that stops a running test."
+  },
+  "speedTestStopTip": "Stop the test",
+  "@speedTestStopTip": {
+    "description": "Speed test: tooltip of the Stop button (a keyboard shortcut follows it)."
+  },
+  "speedTestStart": "Start",
+  "@speedTestStart": {
+    "description": "Speed test: label of the button that starts the first test."
+  },
+  "speedTestAgain": "Test again",
+  "@speedTestAgain": {
+    "description": "Speed test: label of the start button once there are results."
+  },
+  "speedTestStartTip": "Start the test",
+  "@speedTestStartTip": {
+    "description": "Speed test: tooltip of the Start button (a keyboard shortcut follows it)."
+  },
+  "speedTestShare": "Share the result",
+  "@speedTestShare": {
+    "description": "Speed test: button under the results that shares them as a picture."
+  },
+  "speedTestShareTip": "Share as a picture",
+  "@speedTestShareTip": {
+    "description": "Speed test: tooltip of the share button."
+  },
+  "speedTestFootnote": "Measured against Cloudflare's speed test servers. Results depend on the phone, its storage and the time of day.",
+  "@speedTestFootnote": {
+    "description": "Speed test: small note at the bottom of the page. Keep the brand name Cloudflare as it is."
+  },
+  "speedTestEveryNetwork": "Every network",
+  "@speedTestEveryNetwork": {
+    "description": "Speed test: first choice of the mode switch, test every network."
+  },
+  "speedTestEveryNetworkSub": "Each alone, then all together",
+  "@speedTestEveryNetworkSub": {
+    "description": "Speed test: small line under 'Every network' in the mode switch."
+  },
+  "speedTestOneNetwork": "One network",
+  "@speedTestOneNetwork": {
+    "description": "Speed test: second choice of the mode switch, test a single network."
+  },
+  "speedTestOneNetworkSub": "Pick which one",
+  "@speedTestOneNetworkSub": {
+    "description": "Speed test: small line under 'One network' in the mode switch."
+  },
+  "speedTestJump": "+{percent}% over the fastest alone",
+  "@speedTestJump": {
+    "description": "Speed test: on the 'All together' result card, how much faster all networks together are than the fastest single network.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "15"
+      }
+    }
+  },
+  "speedTestForDownloads": "For downloads",
+  "@speedTestForDownloads": {
+    "description": "Speed test: label above the file download speed on the 'All together' result card."
+  },
+  "speedTestNoInternet": "Could not reach the internet on this network.",
+  "@speedTestNoInternet": {
+    "description": "Speed test: shown on a result card when that network measured nothing."
+  },
+  "addCouldNotReadVideo": "Could not read this video: {error}",
+  "@addCouldNotReadVideo": {
+    "description": "Add a download: error when the video page could not be read. The error text comes from the system.",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "This video is private"
+      }
+    }
+  },
+  "addVideoTitle": "Video",
+  "@addVideoTitle": {
+    "description": "Add a download: name used for a video whose page gives no title."
+  },
+  "addTitle": "Add a download",
+  "@addTitle": {
+    "description": "Title of the page where a new download is added."
+  },
+  "addWayLink": "Link",
+  "@addWayLink": {
+    "description": "Add a download: first of three choices at the top, a web link."
+  },
+  "addWayLinkFilesVideos": "Files and videos",
+  "@addWayLinkFilesVideos": {
+    "description": "Add a download: small line under 'Link' when video sites are turned on."
+  },
+  "addWayLinkAnyFile": "Any file",
+  "@addWayLinkAnyFile": {
+    "description": "Add a download: small line under 'Link' when video sites are turned off."
+  },
+  "addWayMagnet": "Magnet",
+  "@addWayMagnet": {
+    "description": "Add a download: second choice at the top, a magnet link for a torrent."
+  },
+  "addWayTorrentFile": "Torrent file",
+  "@addWayTorrentFile": {
+    "description": "Add a download: third choice at the top, a .torrent file."
+  },
+  "addHintTorrent": "A torrent. It downloads from people sharing it.",
+  "@addHintTorrent": {
+    "description": "Add a download: hint under the field when a magnet link was pasted."
+  },
+  "addHintMagnet": "Paste a link that starts with magnet:",
+  "@addHintMagnet": {
+    "description": "Add a download: hint under the field on the Magnet choice before a magnet link is pasted. Keep 'magnet:' as it is."
+  },
+  "addHintWebFile": "A file on the web. It downloads over several connections at once.",
+  "@addHintWebFile": {
+    "description": "Add a download: hint under the field when a link to a file was pasted."
+  },
+  "addReadingVideo": "Reading the video",
+  "@addReadingVideo": {
+    "description": "Add a download: hint under the field while a video page is being read."
+  },
+  "addHintVideoPage": "A video page. Pick a quality below.",
+  "@addHintVideoPage": {
+    "description": "Add a download: hint under the field once a video page was read."
+  },
+  "addHintPageNotFile": "This is a page, not a file. It will save the page itself.",
+  "@addHintPageNotFile": {
+    "description": "Add a download: warning under the field when a video page was pasted but video sites are turned off."
+  },
+  "addHintMovedToMagnet": "That is a magnet link: it moved to Magnet.",
+  "@addHintMovedToMagnet": {
+    "description": "Add a download: hint when a magnet link is pasted on the Link choice. 'Magnet' is the choice addWayMagnet; use the same word."
+  },
+  "addHintLinks": "Links start with https://",
+  "@addHintLinks": {
+    "description": "Add a download: hint under the empty field. Keep 'https://' as it is."
+  },
+  "addPasteLink": "Paste link",
+  "@addPasteLink": {
+    "description": "Add a download: tooltip of the Paste button next to the field (a keyboard shortcut follows it)."
+  },
+  "addWorking": "Working",
+  "@addWorking": {
+    "description": "Add a download: label of the Download button while it is busy."
+  },
+  "addChooseTorrent": "Choose a .torrent file",
+  "@addChooseTorrent": {
+    "description": "Add a download: big tap area on the Torrent file choice. Keep '.torrent' as it is."
+  },
+  "addChooseTorrentSub": "From Downloads, Files or any app that keeps files",
+  "@addChooseTorrentSub": {
+    "description": "Add a download: small line under 'Choose a .torrent file'. Downloads and Files are the phone's folders and apps; use their names on phones in this language."
+  },
+  "addOpenFromOtherApp": "You can also open a .torrent file from another app: Rustium is offered there.",
+  "@addOpenFromOtherApp": {
+    "description": "Add a download: note under the torrent file area. Keep the brand name Rustium and '.torrent' as they are."
+  },
+  "addFormatBest": "Best",
+  "@addFormatBest": {
+    "description": "Add a download: video quality choice, the best one available."
+  },
+  "addFormatBestSub": "Highest quality",
+  "@addFormatBestSub": {
+    "description": "Add a download: small line under the 'Best' video quality choice."
+  },
+  "addFormatAudio": "Audio only",
+  "@addFormatAudio": {
+    "description": "Add a download: video quality choice that saves only the sound."
+  },
+  "addFormatAudioSub": "Sound, no picture",
+  "@addFormatAudioSub": {
+    "description": "Add a download: small line under the 'Audio only' choice."
+  },
+  "computerSentTo": "Sent to {name}",
+  "@computerSentTo": {
+    "description": "Your computer: short message after a link was sent to the paired computer.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Office laptop"
+      }
+    }
+  },
+  "computerTitle": "Your computer",
+  "@computerTitle": {
+    "description": "Title of the page that pairs the phone with Rustium Downloader on a computer."
+  },
+  "computerSubtitle": "Send links to Rustium on your computer",
+  "@computerSubtitle": {
+    "description": "Subtitle of the Your computer page. Keep the brand name Rustium as it is."
+  },
+  "computerForget": "Forget this computer",
+  "@computerForget": {
+    "description": "Your computer: tooltip of the top button that unpairs the computer."
+  },
+  "computerNeedsUpdate": "This needs the next update of Rustium Downloader on your computer. Once it is out, pairing takes a few seconds.",
+  "@computerNeedsUpdate": {
+    "description": "Your computer: warning at the top of the pairing steps. Keep the app name Rustium Downloader as it is."
+  },
+  "computerStep1": "On your computer, open Rustium Downloader and choose Phone.",
+  "@computerStep1": {
+    "description": "Your computer: pairing step 1. Keep Rustium Downloader as it is; 'Phone' is the menu item in the computer app."
+  },
+  "computerStep1Sub": "Mac or Windows, on the same Wi-Fi as this phone.",
+  "@computerStep1Sub": {
+    "description": "Your computer: small line under pairing step 1. Keep Mac and Windows as they are."
+  },
+  "computerStep2": "A code appears.",
+  "@computerStep2": {
+    "description": "Your computer: pairing step 2. The code is a QR code on the computer screen."
+  },
+  "computerStep2Sub": "It stays on the computer's screen until you scan it.",
+  "@computerStep2Sub": {
+    "description": "Your computer: small line under pairing step 2."
+  },
+  "computerStep3": "Point your phone's camera at it and tap the link that appears.",
+  "@computerStep3": {
+    "description": "Your computer: pairing step 3."
+  },
+  "computerStep3Sub": "Rustium opens here and the two are paired. Nothing goes through the internet.",
+  "@computerStep3Sub": {
+    "description": "Your computer: small line under pairing step 3. Keep the brand name Rustium as it is."
+  },
+  "computerPastePairingLink": "Or paste the pairing link",
+  "@computerPastePairingLink": {
+    "description": "Your computer: label above the field where a pairing link can be pasted by hand."
+  },
+  "computerPair": "Pair",
+  "@computerPair": {
+    "description": "Your computer: button that pairs with the computer from the pasted link; also its tooltip (a keyboard shortcut follows it)."
+  },
+  "computerConnecting": "Connecting",
+  "@computerConnecting": {
+    "description": "Your computer: status under the computer's name before it first answers."
+  },
+  "computerDownloadingCount": "{count, plural, =1{1 downloading} other{{count} downloading}}",
+  "@computerDownloadingCount": {
+    "description": "Your computer: status under the computer's name, how many files it is downloading now.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "computerSendLinkHint": "Send a link to the computer",
+  "@computerSendLinkHint": {
+    "description": "Your computer: placeholder text in the field for a link to send."
+  },
+  "computerPasteLink": "Paste link",
+  "@computerPasteLink": {
+    "description": "Your computer: tooltip of the Paste button under the link field (a keyboard shortcut follows it)."
+  },
+  "computerSending": "Sending",
+  "@computerSending": {
+    "description": "Your computer: label of the Send button while the link is being sent."
+  },
+  "computerSendTip": "Send to computer",
+  "@computerSendTip": {
+    "description": "Your computer: tooltip of the Send button (a keyboard shortcut follows it)."
+  },
+  "computerOnTheComputer": "On the computer",
+  "@computerOnTheComputer": {
+    "description": "Your computer: heading above the list of downloads on the paired computer."
+  },
+  "computerSizeOf": "{done} of {total}",
+  "@computerSizeOf": {
+    "description": "Your computer: progress of a download on the computer, size done of full size.",
+    "placeholders": {
+      "done": {
+        "type": "String",
+        "example": "120 MB"
+      },
+      "total": {
+        "type": "String",
+        "example": "1.4 GB"
+      }
+    }
+  },
+  "computerTimeLeft": "{time} left",
+  "@computerTimeLeft": {
+    "description": "Your computer: time until a download on the computer finishes.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "4 min"
+      }
+    }
+  },
+  "computerPauseTip": "Pause on the computer",
+  "@computerPauseTip": {
+    "description": "Your computer: tooltip of the pause button next to a download on the computer."
+  },
+  "computerResumeTip": "Resume on the computer",
+  "@computerResumeTip": {
+    "description": "Your computer: tooltip of the resume button next to a download on the computer."
+  },
+  "tvDidNotStart": "That TV did not start: {error}",
+  "@tvDidNotStart": {
+    "description": "Send to a screen: short message when a TV refused to play. The error text comes from the system.",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "Connection refused"
+      }
+    }
+  },
+  "tvTitle": "Send to a screen",
+  "@tvTitle": {
+    "description": "Title of the page that plays a finished file on a TV or opens it on another device."
+  },
+  "tvLooking": "Looking for TVs on your Wi-Fi",
+  "@tvLooking": {
+    "description": "Send to a screen: heading under the sphere while no TV has been found yet."
+  },
+  "tvFound": "TVs on your Wi-Fi",
+  "@tvFound": {
+    "description": "Send to a screen: heading under the sphere once TVs were found."
+  },
+  "tvExplainer": "Smart TVs, Fire TV and other screens that play from the network show up here.",
+  "@tvExplainer": {
+    "description": "Send to a screen: line under the heading. Keep the brand name Fire TV as it is."
+  },
+  "tvStopTip": "Stop on this TV",
+  "@tvStopTip": {
+    "description": "Send to a screen: tooltip of the Stop button next to the TV that is playing."
+  },
+  "tvStop": "Stop",
+  "@tvStop": {
+    "description": "Send to a screen: button next to the TV that is playing, stops it."
+  },
+  "tvPlayOn": "Play on {name}",
+  "@tvPlayOn": {
+    "description": "Send to a screen: tooltip of the Play button next to a TV.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Living room TV"
+      }
+    }
+  },
+  "tvPlay": "Play",
+  "@tvPlay": {
+    "description": "Send to a screen: button next to a TV that plays the file on it."
+  },
+  "tvOtherDevice": "A laptop, tablet or another phone",
+  "@tvOtherDevice": {
+    "description": "Send to a screen: heading of the panel with the QR code and link for other devices."
+  },
+  "tvScanOrType": "Scan the code with the other device's camera, or type the link into its browser. Both must be on this Wi-Fi.",
+  "@tvScanOrType": {
+    "description": "Send to a screen: explanation above the QR code."
+  },
+  "tvTypeExactly": "Type it exactly, starting with http://",
+  "@tvTypeExactly": {
+    "description": "Send to a screen: small line under the link. Keep 'http://' as it is."
+  },
+  "tvCopyLink": "Copy link",
+  "@tvCopyLink": {
+    "description": "Send to a screen: button that copies the link; also its tooltip (a keyboard shortcut follows it)."
+  },
+  "tvLinkCopied": "Link copied",
+  "@tvLinkCopied": {
+    "description": "Send to a screen: short message after the link was copied."
+  },
+  "tvSendLink": "Send link",
+  "@tvSendLink": {
+    "description": "Send to a screen: button that shares the link to another app."
+  },
+  "tvSendLinkTip": "Send the link to another device",
+  "@tvSendLinkTip": {
+    "description": "Send to a screen: tooltip of the Send link button."
+  }
+}

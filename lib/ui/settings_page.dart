@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../format.dart' as f;
+import '../l10n/l10n.dart';
 import '../model/store.dart';
 import '../platform/native.dart';
 import 'about_page.dart';
 import 'computer_page.dart';
+import 'language_page.dart';
 import 'networks_page.dart';
 import 'settings_tuning.dart';
 import 'speedtest_page.dart';
@@ -22,81 +24,87 @@ class SettingsPage extends StatelessWidget {
     builder: (context, _) {
       final st = store.settings;
       return PageFrame(
-        title: 'Settings',
+        title: context.l.commonSettings,
         child: ListView(
           padding: const EdgeInsets.only(top: 6, bottom: 40),
           children: [
             SettingGroup(
-              heading: 'Downloads',
+              heading: context.l.settingsGroupDownloads,
               children: [
                 SettingRow(
                   icon: 'folder',
-                  title: 'Download folder',
-                  value: _folderLabel(store.downloadsDir),
+                  title: context.l.settingsDownloadFolder,
+                  value: _folderLabel(context, store.downloadsDir),
                   onTap: () => go(context, _FolderPage(store: store)),
                 ),
                 if (store.hasEngine)
                   SettingRow(
                     icon: 'speed',
-                    title: 'Speed limit',
+                    title: context.l.settingsSpeedLimit,
                     value: switch (st.limitMode) {
-                      'each' => '${f.speed(st.limitValue)} on each download',
-                      'all' => '${f.speed(st.limitValue)} for all downloads',
-                      _ => 'No limit',
+                      'each' => context.l.settingsLimitEach(f.speed(st.limitValue)),
+                      'all' => context.l.settingsLimitAll(f.speed(st.limitValue)),
+                      _ => context.l.commonNoLimit,
                     },
                     onTap: () => go(context, LimitsPage(store: store)),
                   ),
                 if (store.hasEngine)
                   SettingRow(
                     icon: 'connections',
-                    title: 'Connections',
-                    value: '${st.connsPerNetwork} on each network',
+                    title: context.l.settingsConnections,
+                    value: context.l.settingsConnsValue(st.connsPerNetwork),
                     onTap: () => go(context, ConnectionsPage(store: store)),
                   ),
                 if (store.hasEngine)
                   SettingRow(
                     icon: 'hourglass',
-                    title: 'Downloads at once',
-                    value: '${st.maxActive} at the same time',
+                    title: context.l.settingsDownloadsAtOnce,
+                    value: context.l.settingsAtOnceValue(st.maxActive),
                     onTap: () => go(context, AtOncePage(store: store)),
                   ),
                 if (store.hasEngine)
                   SettingRow(
                     icon: 'wifi',
-                    title: 'Networks',
-                    value: store.mobileDataOn ? 'Wi-Fi and mobile data together' : 'Wi-Fi',
+                    title: context.l.settingsNetworks,
+                    value: store.mobileDataOn ? context.l.settingsNetworksBoth : context.l.commonWifi,
                     onTap: () => go(context, NetworksPage(store: store)),
                   ),
               ],
             ),
             SettingGroup(
-              heading: 'App',
+              heading: context.l.settingsGroupApp,
               children: [
                 SettingRow(
                   icon: 'inbox',
-                  title: 'Notifications',
-                  value: st.notifyDone ? 'Progress and when downloads finish' : 'Progress only',
+                  title: context.l.settingsNotifications,
+                  value: st.notifyDone ? context.l.settingsNotifyAll : context.l.settingsNotifyProgressOnly,
                   onTap: () => go(context, _NotifyPage(store: store)),
                 ),
                 SettingRow(
                   icon: 'theme',
-                  title: 'Theme',
-                  value: st.theme == 'light' ? 'Light' : 'Black',
+                  title: context.l.settingsTheme,
+                  value: st.theme == 'light' ? context.l.settingsThemeLight : context.l.settingsThemeBlack,
                   onTap: () => go(context, _ThemePage(store: store)),
                 ),
                 SettingRow(
+                  icon: 'globe',
+                  title: context.l.settingsLanguage,
+                  value: _languageLabel(context, st.language),
+                  onTap: () => go(context, LanguagePage(store: store)),
+                ),
+                SettingRow(
                   icon: 'curves',
-                  title: 'Speed history',
-                  value: 'Each download\'s graph, kept on this phone only',
+                  title: context.l.settingsSpeedHistory,
+                  value: context.l.settingsSpeedHistoryValue,
                   trailing: TextButton(
                     onPressed: store.speedLog.traces.isEmpty ? null : () => _clearHistory(context),
-                    child: Text('Clear', style: txt(13.5, color: store.speedLog.traces.isEmpty ? Rc.faint : Rc.n2)),
+                    child: Text(context.l.commonClear, style: txt(13.5, color: store.speedLog.traces.isEmpty ? Rc.faint : Rc.n2)),
                   ),
                 ),
                 SettingRow(
                   icon: 'paste',
-                  title: 'Copied links',
-                  value: 'Open Add with a link you copied',
+                  title: context.l.settingsCopiedLinks,
+                  value: context.l.settingsCopiedLinksValue,
                   trailing: Switch(
                     value: st.useClipboard,
                     onChanged: (v) {
@@ -108,30 +116,30 @@ class SettingsPage extends StatelessWidget {
               ],
             ),
             SettingGroup(
-              heading: 'Tools',
+              heading: context.l.settingsGroupTools,
               children: [
                 SettingRow(
                   icon: 'peak',
-                  title: 'Speed test',
-                  value: 'All networks together or one alone',
+                  title: context.l.settingsSpeedTest,
+                  value: context.l.settingsSpeedTestValue,
                   onTap: () => go(context, SpeedTestPage(store: store)),
                 ),
                 if (computerLinkReady)
                   SettingRow(
                     icon: 'screens',
-                    title: 'Your computer',
-                    value: 'Send links to Rustium on your computer',
+                    title: context.l.settingsYourComputer,
+                    value: context.l.settingsYourComputerValue,
                     onTap: () => go(context, ComputerPage(store: store)),
                   ),
               ],
             ),
-            if (store.videoSites) SettingGroup(heading: 'Video sites', children: [_VideoUpdateRow()]),
+            if (store.videoSites) SettingGroup(heading: context.l.settingsGroupVideoSites, children: [_VideoUpdateRow()]),
             SettingGroup(
               children: [
                 SettingRow(
                   icon: 'help',
-                  title: 'About',
-                  value: 'Version, rustium.app, what comes next',
+                  title: context.l.settingsAbout,
+                  value: context.l.settingsAboutValue,
                   onTap: () => go(context, AboutPage(store: store)),
                 ),
               ],
@@ -148,18 +156,27 @@ class SettingsPage extends StatelessWidget {
       builder: (c) => AlertDialog(
         backgroundColor: Rc.raised,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: Rc.lineStrong)),
-        title: Text('Clear speed history?', style: txt(16, weight: FontWeight.w600)),
-        content: Text('Every download\'s graph is deleted from this phone. Your downloads stay.', style: txt(13, color: Rc.soft)),
+        title: Text(c.l.settingsClearHistoryTitle, style: txt(16, weight: FontWeight.w600)),
+        content: Text(c.l.settingsClearHistoryBody, style: txt(13, color: Rc.soft)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text('Cancel', style: txt(14, color: Rc.soft))),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: Text('Clear', style: txt(14, color: Rc.red))),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(c.l.commonCancel, style: txt(14, color: Rc.soft))),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: Text(c.l.commonClear, style: txt(14, color: Rc.red))),
         ],
       ),
     );
     if (yes == true) await store.clearSpeedHistory();
   }
 
-  static String _folderLabel(String path) => path.isEmpty ? 'This phone' : path.replaceFirst('/storage/emulated/0/', '');
+  static String _folderLabel(BuildContext context, String path) =>
+      path.isEmpty ? context.l.settingsThisPhone : path.replaceFirst('/storage/emulated/0/', '');
+
+  /// The chosen language in its own name, or "Same as the phone" when it follows the phone.
+  static String _languageLabel(BuildContext context, String code) {
+    for (final (id, name) in languages) {
+      if (id == code) return name;
+    }
+    return context.l.settingsLanguageSystem;
+  }
 }
 
 class _VideoUpdateRow extends StatefulWidget {
@@ -174,17 +191,18 @@ class _VideoUpdateRowState extends State<_VideoUpdateRow> {
   @override
   Widget build(BuildContext context) => SettingRow(
     icon: 'retry',
-    title: _busy ? 'Updating video support' : 'Update video support',
-    value: _note ?? 'Sites change often. Update when one stops working.',
+    title: _busy ? context.l.settingsVideoUpdating : context.l.settingsVideoUpdate,
+    value: _note ?? context.l.settingsVideoUpdateValue,
     onTap: _busy
         ? null
         : () async {
+            final l = context.l;
             setState(() => _busy = true);
             try {
               final r = await NativeJobs.updateVideoSupport();
-              setState(() => _note = r.isEmpty ? 'Up to date' : r);
+              setState(() => _note = r.isEmpty ? l.settingsVideoUpToDate : r);
             } catch (e) {
-              setState(() => _note = 'Could not update: $e');
+              setState(() => _note = l.settingsVideoUpdateFailed('$e'));
             } finally {
               if (mounted) setState(() => _busy = false);
             }
@@ -198,7 +216,7 @@ class _FolderPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PageFrame(
-    title: 'Download folder',
+    title: context.l.settingsDownloadFolder,
     child: ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -206,14 +224,14 @@ class _FolderPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Files are saved in', style: txt(12, color: Rc.soft)),
+              Text(context.l.settingsFolderSavedIn, style: txt(12, color: Rc.soft)),
               const SizedBox(height: 4),
               SelectableText(store.downloadsDir, style: fig(13, color: Rc.n2)),
               const SizedBox(height: 12),
               Text(
                 store.downloadsDir.contains('/Download/')
-                    ? 'You find them in the Files app under Downloads, Rustium. Photos and videos also show in your gallery.'
-                    : 'This phone keeps them in the app\'s own folder. Use Share on a finished download to move one elsewhere.',
+                    ? context.l.settingsFolderPublicNote
+                    : context.l.settingsFolderPrivateNote,
                 style: txt(12.5, color: Rc.soft),
               ),
             ],
@@ -232,7 +250,7 @@ class _NotifyPage extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: store,
     builder: (context, _) => PageFrame(
-      title: 'Notifications',
+      title: context.l.settingsNotifications,
       child: ListView(
         padding: const EdgeInsets.only(top: 6),
         children: [
@@ -240,12 +258,12 @@ class _NotifyPage extends StatelessWidget {
             children: [
               SettingRow(
                 icon: 'download',
-                title: 'Progress',
-                value: 'Always shown while downloading, so the phone keeps downloads going with the app closed',
+                title: context.l.settingsNotifyProgress,
+                value: context.l.settingsNotifyProgressValue,
               ),
               SettingRow(
                 icon: 'done',
-                title: 'When downloads finish',
+                title: context.l.settingsNotifyDone,
                 trailing: Switch(
                   value: store.settings.notifyDone,
                   onChanged: (v) {
@@ -255,7 +273,7 @@ class _NotifyPage extends StatelessWidget {
                   },
                 ),
               ),
-              SettingRow(icon: 'control', title: 'Phone notification settings', onTap: Native.notificationSettings),
+              SettingRow(icon: 'control', title: context.l.settingsNotifyPhoneSettings, onTap: Native.notificationSettings),
             ],
           ),
         ],
@@ -329,15 +347,15 @@ class _ThemePage extends StatelessWidget {
     }
 
     return PageFrame(
-      title: 'Theme',
+      title: context.l.settingsTheme,
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Row(
             children: [
-              option('black', 'Black', Colors.black, const Color(0xFF08080A), Colors.white),
+              option('black', context.l.settingsThemeBlack, Colors.black, const Color(0xFF08080A), Colors.white),
               const SizedBox(width: 12),
-              option('light', 'Light', const Color(0xFFF5F5F7), Colors.white, Colors.black),
+              option('light', context.l.settingsThemeLight, const Color(0xFFF5F5F7), Colors.white, Colors.black),
             ],
           ),
         ],

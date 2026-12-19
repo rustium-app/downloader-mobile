@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../format.dart' as f;
+import '../l10n/l10n.dart';
 import '../model/speed_log.dart';
 import '../model/store.dart';
 import 'job_page.dart';
@@ -10,10 +11,10 @@ import 'widgets.dart';
 
 /// "12 s", "4 min", "1 h 5 min".
 String elapsed(int seconds) {
-  if (seconds < 60) return '$seconds s';
-  if (seconds < 3600) return '${(seconds / 60).round()} min';
+  if (seconds < 60) return t.durationSeconds(seconds);
+  if (seconds < 3600) return t.durationMinutes((seconds / 60).round());
   final h = seconds ~/ 3600, m = (seconds % 3600) ~/ 60;
-  return m == 0 ? '$h h' : '$h h $m min';
+  return m == 0 ? t.durationHours(h) : t.durationHoursMinutes(h, m);
 }
 
 /// A download's whole life as a graph: the total in flowing light, each network as a thin line.
@@ -32,7 +33,7 @@ class TraceChart extends StatelessWidget {
       height: height,
       labels: labels,
       live: false,
-      times: ('Start', elapsed(trace.seconds ~/ 2), elapsed(trace.seconds)),
+      times: (context.l.historyStart, elapsed(trace.seconds ~/ 2), elapsed(trace.seconds)),
       lines: multi ? [for (final e in trace.nets.entries) (Rc.network(trace.kinds[e.key] ?? 'other'), [for (final v in e.value) v.toDouble()])] : const [],
     );
   }
@@ -56,10 +57,10 @@ class TraceLegend extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Wrap(spacing: 14, runSpacing: 6, children: [
-        item(Rc.text, 'Fastest', trace.peak),
+        item(Rc.text, context.l.historyFastest, trace.peak),
         if (used.length > 1)
           for (final e in used) item(Rc.network(trace.kinds[e.key] ?? 'other'), trace.names[e.key] ?? e.key, e.value.fold(0, (m, v) => v > m ? v : m)),
-        Text('Ran ${elapsed(trace.seconds)}', style: txt(11, color: Rc.muted)),
+        Text(context.l.historyRan(elapsed(trace.seconds)), style: txt(11, color: Rc.muted)),
       ]),
     );
   }
@@ -82,9 +83,9 @@ class HistoryCard extends StatelessWidget {
         Row(children: [
           const Glyph('curves', size: 16),
           const SizedBox(width: 8),
-          Text('Speed history', style: txt(14.5, weight: FontWeight.w600)),
+          Text(context.l.historyTitle, style: txt(14.5, weight: FontWeight.w600)),
           const Spacer(),
-          Text('Tap one for its graph', style: txt(11, color: Rc.faint)),
+          Text(context.l.historyTapOne, style: txt(11, color: Rc.faint)),
         ]),
         const SizedBox(height: 8),
         for (final e in recent.take(4))
@@ -99,7 +100,7 @@ class HistoryCard extends StatelessWidget {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(byKey[e.key]!.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: txt(12.5, weight: FontWeight.w500)),
                     const SizedBox(height: 2),
-                    Text('${f.speed(e.value.peak)} at best  ·  ${elapsed(e.value.seconds)}', style: fig(10.5, color: Rc.muted)),
+                    Text('${context.l.historyAtBest(f.speed(e.value.peak))}  ·  ${elapsed(e.value.seconds)}', style: fig(10.5, color: Rc.muted)),
                   ]),
                 ),
                 const SizedBox(width: 10),

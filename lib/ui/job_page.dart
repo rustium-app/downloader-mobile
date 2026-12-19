@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../format.dart' as f;
+import '../l10n/l10n.dart';
 import '../model/geo.dart';
 import '../model/store.dart';
 import '../platform/native.dart';
@@ -74,9 +75,9 @@ class _JobPageState extends State<JobPage> {
     builder: (context, _) {
       final j = widget.store.byKey(widget.jobKey);
       if (j == null)
-        return const PageFrame(
-          title: 'Download',
-          child: Center(child: Text('This download is gone')),
+        return PageFrame(
+          title: context.l.commonDownload,
+          child: Center(child: Text(context.l.jobPageGone)),
         );
       return CallbackShortcuts(
         bindings: _keys(j),
@@ -85,7 +86,7 @@ class _JobPageState extends State<JobPage> {
           child: PageFrame(
             title: j.name,
             subtitle: _state(j),
-            actions: [TopIcon(icon: 'kinds', tip: 'More  ${key('Mod+M')}', onTap: () => openJobMenu(context, widget.store, j))],
+            actions: [TopIcon(icon: 'kinds', tip: '${context.l.jobPageMoreTip}  ${key('Mod+M')}', onTap: () => openJobMenu(context, widget.store, j))],
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
               children: [
@@ -127,13 +128,13 @@ class _JobPageState extends State<JobPage> {
   }
 
   String _state(Job j) => switch (j.state) {
-    'done' => 'Finished  ·  ${f.size(j.total ?? j.done)}',
-    'failed' => 'Stopped',
-    'paused' => 'Paused at ${f.percent(j.share)}',
-    'queued' => 'Waiting for a free slot',
-    'checking' => 'Checking what is on disk',
-    'connecting' => j.source == 'torrent' ? 'Looking for people sharing it' : 'Connecting',
-    _ => j.source == 'torrent' && j.peers == 0 ? 'Looking for people sharing it' : 'Downloading',
+    'done' => '${context.l.jobPageFinished}  ·  ${f.size(j.total ?? j.done)}',
+    'failed' => context.l.jobPageStopped,
+    'paused' => context.l.jobPagePausedAt(f.percent(j.share)),
+    'queued' => context.l.jobPageWaitingSlot,
+    'checking' => context.l.jobPageChecking,
+    'connecting' => j.source == 'torrent' ? context.l.jobPageLookingForPeers : context.l.jobPageConnecting,
+    _ => j.source == 'torrent' && j.peers == 0 ? context.l.jobPageLookingForPeers : context.l.jobPageDownloading,
   };
 
   Widget _hero(Job j) {
@@ -156,7 +157,7 @@ class _JobPageState extends State<JobPage> {
                   children: [
                     Text(f.percent(j.share), style: fig(30, weight: FontWeight.w700)),
                     const SizedBox(height: 2),
-                    Text(j.total == null ? f.size(j.done) : '${f.size(j.done)} of ${f.size(j.total)}', style: fig(12.5, color: Rc.soft)),
+                    Text(j.total == null ? f.size(j.done) : context.l.jobPageDoneOfTotal(f.size(j.done), f.size(j.total)), style: fig(12.5, color: Rc.soft)),
                   ],
                 ),
               ),
@@ -170,7 +171,7 @@ class _JobPageState extends State<JobPage> {
             behavior: HitTestBehavior.opaque,
             onTap: () => setState(() => _bigChart = !_bigChart),
             child: Tooltip(
-              message: _bigChart ? 'Smaller graph' : 'Bigger graph',
+              message: _bigChart ? context.l.jobPageSmallerGraph : context.l.jobPageBiggerGraph,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -185,7 +186,10 @@ class _JobPageState extends State<JobPage> {
                       const SizedBox(width: 4),
                       Text(unit, style: fig(11, color: Rc.soft)),
                       const Spacer(),
-                      Text(_bigChart ? (whole ? 'Whole download' : 'Last minute') : 'Tap for the graph', style: txt(11, color: Rc.faint)),
+                      Text(
+                        _bigChart ? (whole ? context.l.jobPageWholeDownload : context.l.jobPageLastMinute) : context.l.jobPageTapForGraph,
+                        style: txt(11, color: Rc.faint),
+                      ),
                     ],
                   ),
                   AnimatedSize(
@@ -213,18 +217,19 @@ class _JobPageState extends State<JobPage> {
         .where((s) => s.bytes > 0)
         .map((s) => widget.store.networks.where((n) => n.id == s.network).firstOrNull?.name ?? s.network)
         .toList();
+    final l = context.l;
     final cells = <(String, String, String)>[
-      if (!j.finished) ('hourglass', 'Time left', j.eta == null ? (j.running ? 'Working it out' : 'Not running') : f.eta(j.eta)),
-      ('saved', 'Size', f.size(j.total)),
-      if (j.source == 'torrent') ('curves', 'Upload', f.speed(j.upload)),
-      if (j.source == 'web') ('connections', 'Connections', j.running ? '${j.connections} open' : '${j.connectionsLimit ?? 'Auto'}'),
+      if (!j.finished) ('hourglass', l.jobPageTimeLeft, j.eta == null ? (j.running ? l.jobPageWorkingItOut : l.jobPageNotRunning) : f.eta(j.eta)),
+      ('saved', l.jobPageSize, f.size(j.total)),
+      if (j.source == 'torrent') ('curves', l.commonUpload, f.speed(j.upload)),
+      if (j.source == 'web') ('connections', l.jobPageConnections, j.running ? l.jobPageConnectionsOpen(j.connections) : '${j.connectionsLimit ?? l.commonAuto}'),
       // Torrents do not report which network each byte came over: show it only when known.
-      if (j.source == 'web' || nets.isNotEmpty) ('wifi', 'Networks', nets.isEmpty ? 'None yet' : nets.join(' + ')),
-      if (d?.host != null) ('globe', 'Server', d!.host!),
-      if (j.source == 'web') ('recheck', 'Pause and resume', j.resumable ? 'Supported' : 'Starts again'),
+      if (j.source == 'web' || nets.isNotEmpty) ('wifi', l.jobPageNetworks, nets.isEmpty ? l.jobPageNoneYet : nets.join(' + ')),
+      if (d?.host != null) ('globe', l.jobPageServer, d!.host!),
+      if (j.source == 'web') ('recheck', l.jobPagePauseResume, j.resumable ? l.jobPageSupported : l.jobPageStartsAgain),
       if (j.downLimit > 0 || j.upLimit > 0)
-        ('peak', 'Limit', [if (j.downLimit > 0) 'Down ${f.speed(j.downLimit)}', if (j.upLimit > 0) 'Up ${f.speed(j.upLimit)}'].join(', ')),
-      ('added', 'Added', f.ago(j.addedAt)),
+        ('peak', l.jobPageLimit, [if (j.downLimit > 0) l.jobPageLimitDown(f.speed(j.downLimit)), if (j.upLimit > 0) l.jobPageLimitUp(f.speed(j.upLimit))].join(', ')),
+      ('added', l.jobPageAdded, f.ago(j.addedAt)),
     ];
     return Panel(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 2),
@@ -261,6 +266,7 @@ class _JobPageState extends State<JobPage> {
 
   Widget _actions(Job j) {
     final s = widget.store;
+    final l = context.l;
     final media = j.kind == 'video' || j.kind == 'music' || j.kind == 'image';
     return Wrap(
       spacing: 8,
@@ -269,48 +275,48 @@ class _JobPageState extends State<JobPage> {
         if (j.finished) ...[
           IconPill(
             icon: 'play',
-            label: media ? 'Play' : 'Open',
-            tip: 'Open  ${key('Mod+O')}',
+            label: media ? l.jobPagePlay : l.commonOpen,
+            tip: '${l.commonOpen}  ${key('Mod+O')}',
             size: 40,
             onTap: () => Platform.isIOS ? Native.play(j.path) : Native.open(j.path),
           ),
           if (media && !Platform.isIOS)
             IconPill(
               icon: 'tv',
-              label: 'On TV',
-              tip: 'Send to TV or computer  ${key('Mod+T')}',
+              label: l.jobPageOnTv,
+              tip: '${l.jobPageSendToTv}  ${key('Mod+T')}',
               size: 40,
               onTap: () => go(context, TvPage(job: j)),
             ),
-          IconPill(icon: 'upload', label: 'Send', tip: 'Send the file to an app or a person  ${key('Mod+Shift+S')}', size: 40, onTap: () => Native.share(j.path)),
+          IconPill(icon: 'upload', label: l.commonSend, tip: '${l.jobPageSendTip}  ${key('Mod+Shift+S')}', size: 40, onTap: () => Native.share(j.path)),
         ] else ...[
           if (j.running || j.waiting)
-            IconPill(icon: 'pause', label: 'Pause', tip: 'Pause  Space', size: 40, tint: Rc.amber, filled: true, onTap: () => s.pause(j))
+            IconPill(icon: 'pause', label: l.commonPause, tip: '${l.commonPause}  Space', size: 40, tint: Rc.amber, filled: true, onTap: () => s.pause(j))
           else
             IconPill(
               icon: j.failed ? 'retry' : 'resume',
-              label: j.failed ? 'Try again' : 'Resume',
-              tip: 'Resume  Space',
+              label: j.failed ? l.jobPageTryAgain : l.commonResume,
+              tip: '${l.commonResume}  Space',
               size: 40,
               tint: Rc.n1,
               filled: true,
               onTap: () => s.resume(j),
             ),
           if (!j.forced)
-            IconPill(icon: 'force', label: 'Force start', tip: 'Force start  ${key('Mod+Enter')}', size: 40, onTap: () => s.forceStart(j)),
+            IconPill(icon: 'force', label: l.jobPageForceStart, tip: '${l.jobPageForceStart}  ${key('Mod+Enter')}', size: 40, onTap: () => s.forceStart(j)),
           if (j.source == 'torrent')
             IconPill(
               icon: 'reconnect',
-              label: 'Find peers',
-              tip: 'Find peers again  ${key('Mod+R')}',
+              label: l.jobPageFindPeers,
+              tip: '${l.jobPageFindPeersTip}  ${key('Mod+R')}',
               size: 40,
               onTap: () => rust.reconnect(id: j.engineId!),
             ),
         ],
         IconPill(
           icon: 'trash',
-          label: j.finished ? 'Remove' : 'Cancel',
-          tip: 'Remove  Delete',
+          label: j.finished ? l.commonRemove : l.commonCancel,
+          tip: '${l.commonRemove}  Delete',
           size: 40,
           onTap: () => confirmRemove(context, s, j, leave: true),
         ),
@@ -321,20 +327,20 @@ class _JobPageState extends State<JobPage> {
   Widget _limits(Job j) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      _heading('speed', 'Speed limit for this download'),
+      _heading('speed', context.l.jobPageSpeedLimitTitle),
       const SizedBox(height: 10),
       WheelCard(
         icon: 'download',
-        title: 'Download limit',
-        note: 'How fast this download may come in',
+        title: context.l.jobPageDownloadLimit,
+        note: context.l.jobPageDownloadLimitNote,
         child: SpeedPicker(value: j.downLimit, onChanged: (v) => widget.store.setLimits(j, down: v, up: j.upLimit)),
       ),
       if (j.source == 'torrent') ...[
         const SizedBox(height: 10),
         WheelCard(
           icon: 'upload',
-          title: 'Upload limit',
-          note: 'While it downloads, the phone also sends pieces of this torrent to other people. This caps how fast it sends.',
+          title: context.l.jobPageUploadLimit,
+          note: context.l.jobPageUploadLimitNote,
           child: SpeedPicker(value: j.upLimit, fallback: 500000, onChanged: (v) => widget.store.setLimits(j, down: j.downLimit, up: v)),
         ),
       ],
@@ -342,9 +348,16 @@ class _JobPageState extends State<JobPage> {
         const SizedBox(height: 10),
         WheelCard(
           icon: 'connections',
-          title: 'Connections',
-          note: 'For this download, shared across your networks. Auto uses the number in Settings.',
-          child: IntWheel(min: 1, max: 16, auto: 'Auto', value: j.connectionsLimit ?? 0, title: 'Connections for this download', onChanged: (v) => widget.store.setConnections(j, v)),
+          title: context.l.jobPageConnections,
+          note: context.l.jobPageConnectionsNote,
+          child: IntWheel(
+            min: 1,
+            max: 16,
+            auto: context.l.commonAuto,
+            value: j.connectionsLimit ?? 0,
+            title: context.l.jobPageConnectionsWheel,
+            onChanged: (v) => widget.store.setConnections(j, v),
+          ),
         ),
       ],
     ],
@@ -373,7 +386,7 @@ class _JobPageState extends State<JobPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _heading('peers', 'People sharing it'),
+        _heading('peers', context.l.jobPagePeopleSharing),
         const SizedBox(height: 10),
         Panel(
           padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
@@ -381,10 +394,10 @@ class _JobPageState extends State<JobPage> {
             children: [
               Row(
                 children: [
-                  _stat('${d.peers}', 'Connected'),
-                  _stat('${d.seeds}', 'Have it all'),
-                  _stat('${d.knownPeers}', 'Known'),
-                  _stat('${list.length}', list.length == 1 ? 'Country' : 'Countries'),
+                  _stat('${d.peers}', context.l.jobPageConnected),
+                  _stat('${d.seeds}', context.l.jobPageHaveItAll),
+                  _stat('${d.knownPeers}', context.l.jobPageKnown),
+                  _stat('${list.length}', context.l.jobPageCountries(list.length)),
                 ],
               ),
               const SizedBox(height: 8),
@@ -397,7 +410,7 @@ class _JobPageState extends State<JobPage> {
                   child: Row(
                     children: [
                       Expanded(child: Text(s.$1.name, style: txt(13))),
-                      Text('${s.$2} ${s.$2 == 1 ? 'peer' : 'peers'}', style: fig(11.5, color: Rc.soft)),
+                      Text(context.l.jobRowPeers(s.$2), style: fig(11.5, color: Rc.soft)),
                       const SizedBox(width: 12),
                       SizedBox(
                         width: 74,
@@ -413,10 +426,10 @@ class _JobPageState extends State<JobPage> {
               if (g != null && list.isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
-                  child: Text('No one connected yet', style: txt(12.5, color: Rc.soft)),
+                  child: Text(context.l.jobPageNoOneYet, style: txt(12.5, color: Rc.soft)),
                 ),
               const SizedBox(height: 4),
-              Text('Countries from DB-IP, looked up on this phone', style: txt(10, color: Rc.faint)),
+              Text(context.l.jobPageGeoNote, style: txt(10, color: Rc.faint)),
             ],
           ),
         ),
@@ -427,7 +440,7 @@ class _JobPageState extends State<JobPage> {
             child: ExpansionTile(
               tilePadding: const EdgeInsets.symmetric(horizontal: 4),
               leading: const Glyph('globe', size: 16),
-              title: Text('Trackers  ${d.trackers.length}', style: txt(13.5, weight: FontWeight.w600)),
+              title: Text(context.l.jobPageTrackers(d.trackers.length), style: txt(13.5, weight: FontWeight.w600)),
               children: [
                 for (final t in d.trackers)
                   Align(

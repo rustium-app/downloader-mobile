@@ -142,16 +142,17 @@ class DownloadService : Service() {
     )
 
     private fun build(s: Status): Notification {
+        val r = Words.res(this)
         val title = when {
-            s.active > 0 -> if (s.active == 1) "Downloading ${s.first ?: "1 file"}" else "Downloading ${s.active} files"
-            s.queued > 0 -> "${s.queued} waiting"
-            s.paused > 0 -> "${s.paused} paused"
-            else -> "Downloads finished"
+            s.active > 0 -> if (s.active == 1 && s.first != null) r.getString(R.string.notification_downloading_name, s.first) else r.getQuantityString(R.plurals.notification_downloading_files, s.active, s.active)
+            s.queued > 0 -> r.getQuantityString(R.plurals.notification_waiting, s.queued, s.queued)
+            s.paused > 0 -> r.getQuantityString(R.plurals.notification_paused, s.paused, s.paused)
+            else -> r.getString(R.string.notification_finished)
         }
         val parts = mutableListOf<String>()
-        if (s.down > 0) parts += speed(s.down)
+        if (s.down > 0) parts += Words.speed(r, s.down)
         if (s.all > 0) parts += "${(s.have * 100 / s.all).coerceIn(0, 100)}%"
-        s.eta?.let { parts += "${eta(it)} left" }
+        s.eta?.let { parts += r.getString(R.string.notification_time_left, Words.eta(r, it)) }
         val b = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_download)
             .setColor(0xFF22F0E6.toInt())
@@ -165,21 +166,24 @@ class DownloadService : Service() {
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
         if (s.active > 0) {
             if (s.all > 0) b.setProgress(1000, (s.have * 1000 / s.all).toInt(), false) else b.setProgress(0, 0, true)
-            b.addAction(0, "Pause all", action(PAUSE))
+            b.addAction(0, r.getString(R.string.notification_pause_all), action(PAUSE))
         } else if (s.paused > 0) {
-            b.addAction(0, "Resume all", action(RESUME))
+            b.addAction(0, r.getString(R.string.notification_resume_all), action(RESUME))
         }
         return b.build()
     }
 
-    private fun done(): Notification = NotificationCompat.Builder(this, CHANNEL_DONE)
-        .setSmallIcon(R.drawable.ic_stat_download)
-        .setColor(0xFF3DF5A7.toInt())
-        .setContentTitle("Downloads finished")
-        .setContentText("Tap to open them")
-        .setContentIntent(openApp())
-        .setAutoCancel(true)
-        .build()
+    private fun done(): Notification {
+        val r = Words.res(this)
+        return NotificationCompat.Builder(this, CHANNEL_DONE)
+            .setSmallIcon(R.drawable.ic_stat_download)
+            .setColor(0xFF3DF5A7.toInt())
+            .setContentTitle(r.getString(R.string.notification_finished))
+            .setContentText(r.getString(R.string.notification_tap_to_open))
+            .setContentIntent(openApp())
+            .setAutoCancel(true)
+            .build()
+    }
 
     /** Engine and yt-dlp work together. */
     private data class Status(

@@ -11,6 +11,8 @@ mod frb_generated;
 mod backend;
 #[cfg(not(target_os = "ios"))]
 mod convert;
+#[cfg(not(target_os = "ios"))]
+mod stats;
 
 #[cfg(target_os = "android")]
 mod android;

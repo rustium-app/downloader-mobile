@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../format.dart' as f;
+import '../l10n/l10n.dart';
 import '../model/store.dart';
 import '../platform/native.dart';
 import 'gauge.dart';
@@ -29,7 +30,7 @@ class SpeedTestPage extends StatelessWidget {
   final Store store;
 
   @override
-  Widget build(BuildContext context) => PageFrame(title: 'Speed test', subtitle: 'How fast your networks really are', child: SpeedTestBody(store: store));
+  Widget build(BuildContext context) => PageFrame(title: context.l.speedTestTitle, subtitle: context.l.speedTestSubtitle, child: SpeedTestBody(store: store));
 }
 
 /// The speed test: the user picks all networks together, the way Rustium downloads, or one
@@ -104,7 +105,20 @@ class _SpeedTestBodyState extends State<SpeedTestBody> {
     });
   }
 
-  String _nameOf(String id) => id == 'all' ? 'All together' : (_nets.where((n) => n['id'] == id).firstOrNull?['name'] as String? ?? id);
+  String _nameOf(String id) {
+    if (id == 'all') return context.l.speedTestAllTogether;
+    final n = _nets.where((n) => n['id'] == id).firstOrNull;
+    return n == null ? id : _netName(n);
+  }
+
+  /// The phone names its networks in English: show them in the app's language, by kind.
+  String _netName(Map<String, dynamic> n) => switch (n['kind']) {
+    'wifi' => context.l.commonWifi,
+    'cell' => context.l.commonMobileData,
+    'ethernet' => context.l.commonEthernet,
+    _ => n['name'] as String? ?? n['id'] as String,
+  };
+
   String _kindOf(String id) => id == 'all' ? 'all' : (_nets.where((n) => n['id'] == id).firstOrNull?['kind'] as String? ?? 'other');
 
   Future<void> _start() async {
@@ -131,11 +145,12 @@ class _SpeedTestBodyState extends State<SpeedTestBody> {
   Widget build(BuildContext context) {
     final best = _results.values.fold<NetResult?>(null, (b, r) => (b == null || r.down > b.down) ? r : b);
     final shown = _running ? _live : (best?.down ?? 0) * 8 / 1e6;
+    final l = context.l;
     final phaseText = switch (_phase) {
-      'ping' => 'Ping  ·  ${_nameOf(_now)}',
-      'down' => 'Download  ·  ${_nameOf(_now)}',
-      'up' => 'Upload  ·  ${_nameOf(_now)}',
-      _ => best == null ? (_nets.length > 1 ? 'Choose how to test, then start' : 'Tap Start to measure') : 'Result: ${best.name}',
+      'ping' => '${l.commonPing}  ·  ${_nameOf(_now)}',
+      'down' => '${l.commonDownload}  ·  ${_nameOf(_now)}',
+      'up' => '${l.commonUpload}  ·  ${_nameOf(_now)}',
+      _ => best == null ? (_nets.length > 1 ? l.speedTestChooseHow : l.speedTestTapStart) : l.speedTestResult(best.name),
     };
     return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 30), children: [
       Panel(
@@ -145,8 +160,8 @@ class _SpeedTestBodyState extends State<SpeedTestBody> {
             child: SpeedGauge(
               mbps: shown,
               label: shown >= 100 ? shown.toStringAsFixed(0) : shown.toStringAsFixed(1),
-              unit: 'Mbps',
-              caption: shown > 0 ? '${f.speed(shown * 1e6 / 8)} for downloads' : null,
+              unit: l.unitMbps,
+              caption: shown > 0 ? l.speedTestSpeedForDownloads(f.speed(shown * 1e6 / 8)) : null,
               live: _running,
             ),
           ),
@@ -159,12 +174,12 @@ class _SpeedTestBodyState extends State<SpeedTestBody> {
           ],
           if (_usesCell) ...[
             const SizedBox(height: 8),
-            Text('Testing mobile data uses up to ${_together ? 400 : 180} MB of your plan.', style: txt(11.5, color: Rc.amber)),
+            Text(l.speedTestMobileDataUse(_together ? 400 : 180), style: txt(11.5, color: Rc.amber)),
           ],
           const SizedBox(height: 14),
           _running
-              ? IconPill(icon: 'close', label: 'Stop', tip: 'Stop the test  Esc', size: 44, onTap: () => SpeedTest.stop())
-              : NeonButton(label: _results.isEmpty ? 'Start' : 'Test again', icon: 'flow', tip: 'Start the test  Enter', onTap: _nets.isEmpty ? null : _start),
+              ? IconPill(icon: 'close', label: l.speedTestStop, tip: '${l.speedTestStopTip}  Esc', size: 44, onTap: () => SpeedTest.stop())
+              : NeonButton(label: _results.isEmpty ? l.speedTestStart : l.speedTestAgain, icon: 'flow', tip: '${l.speedTestStartTip}  Enter', onTap: _nets.isEmpty ? null : _start),
         ]),
       ),
       if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, style: txt(12.5, color: Rc.red))),
@@ -173,16 +188,16 @@ class _SpeedTestBodyState extends State<SpeedTestBody> {
       if (!_running && _results.isNotEmpty) ...[
         const SizedBox(height: 4),
         NeonButton(
-          label: 'Share the result',
+          label: l.speedTestShare,
           icon: 'upload',
           expand: true,
-          tip: 'Share as a picture',
+          tip: l.speedTestShareTip,
           // Only results that measured something go on the card.
           onTap: _results.values.any((r) => r.down > 0) ? () => openShareCard(context, _results.values.where((r) => r.down > 0).toList()) : null,
         ),
       ],
       const SizedBox(height: 12),
-      Text('Measured against Cloudflare\'s speed test servers. Results depend on the phone, its storage and the time of day.', style: txt(11, color: Rc.faint)),
+      Text(l.speedTestFootnote, style: txt(11, color: Rc.faint)),
     ]);
   }
 
@@ -222,9 +237,9 @@ class _SpeedTestBodyState extends State<SpeedTestBody> {
     }
 
     return Row(children: [
-      half(true, 'connections', 'Every network', 'Each alone, then all together'),
+      half(true, 'connections', context.l.speedTestEveryNetwork, context.l.speedTestEveryNetworkSub),
       const SizedBox(width: 8),
-      half(false, 'wifi', 'One network', 'Pick which one'),
+      half(false, 'wifi', context.l.speedTestOneNetwork, context.l.speedTestOneNetworkSub),
     ]);
   }
 
@@ -241,12 +256,13 @@ class _SpeedTestBodyState extends State<SpeedTestBody> {
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: on ? Rc.network(n['kind'] as String).withValues(alpha: 0.6) : Rc.line),
         ),
-        child: Text(n['name'] as String, style: txt(13, weight: FontWeight.w500, color: on ? Rc.text : Rc.soft)),
+        child: Text(_netName(n), style: txt(13, weight: FontWeight.w500, color: on ? Rc.text : Rc.soft)),
       ),
     );
   }
 
   Widget _resultCard(NetResult r) {
+    final l = context.l;
     final isAll = r.id == 'all';
     final singles = _results.values.where((x) => x.id != 'all');
     final bestAlone = singles.fold<int>(0, (m, x) => x.down > m ? x.down : m);
@@ -257,17 +273,17 @@ class _SpeedTestBodyState extends State<SpeedTestBody> {
         glow: isAll ? Rc.n2 : null,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Expanded(child: Text(isAll ? 'All together' : r.name, style: txt(14.5, weight: FontWeight.w600))),
-            if (jump != null && jump > 0) NeonText('+$jump% over the fastest alone', style: fig(12, weight: FontWeight.w700)),
+            Expanded(child: Text(isAll ? l.speedTestAllTogether : r.name, style: txt(14.5, weight: FontWeight.w600))),
+            if (jump != null && jump > 0) NeonText(l.speedTestJump(jump), style: fig(12, weight: FontWeight.w700)),
           ]),
           const SizedBox(height: 10),
           Row(children: [
-            _value('Download', r.down == 0 ? '...' : (r.down * 8 / 1e6).toStringAsFixed(1), 'Mbps'),
-            if (!isAll) _value('Upload', r.up == 0 ? '...' : (r.up * 8 / 1e6).toStringAsFixed(1), 'Mbps'),
-            if (!isAll) _value('Ping', r.ping == 0 ? '...' : '${r.ping}', 'ms'),
-            if (isAll) _value('For downloads', r.down == 0 ? '...' : f.speedParts(r.down).$1, f.speedParts(r.down).$2),
+            _value(l.commonDownload, r.down == 0 ? '...' : (r.down * 8 / 1e6).toStringAsFixed(1), l.unitMbps),
+            if (!isAll) _value(l.commonUpload, r.up == 0 ? '...' : (r.up * 8 / 1e6).toStringAsFixed(1), l.unitMbps),
+            if (!isAll) _value(l.commonPing, r.ping == 0 ? '...' : '${r.ping}', l.unitMs),
+            if (isAll) _value(l.speedTestForDownloads, r.down == 0 ? '...' : f.speedParts(r.down).$1, f.speedParts(r.down).$2),
           ]),
-          if (!_running && r.down == 0) ...[const SizedBox(height: 6), Text('Could not reach the internet on this network.', style: txt(12, color: Rc.amber))],
+          if (!_running && r.down == 0) ...[const SizedBox(height: 6), Text(l.speedTestNoInternet, style: txt(12, color: Rc.amber))],
           if (r.samples.length > 3) ...[const SizedBox(height: 8), SpeedChart(down: r.samples, height: 40, live: false)],
         ]),
       ),

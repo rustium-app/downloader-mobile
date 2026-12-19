@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/l10n.dart';
 import '../model/store.dart';
 import 'job_menu.dart';
 import 'job_page.dart';
@@ -14,20 +15,20 @@ class DownloadsPage extends StatelessWidget {
   final Store store;
   final VoidCallback onAdd, onPaste;
 
-  static const _filters = [
-    (Filter.all, 'inbox', 'All'),
-    (Filter.active, 'hourglass', 'Active'),
-    (Filter.done, 'done', 'Done'),
-    (Filter.video, 'videos', 'Videos'),
-    (Filter.music, 'music', 'Music'),
-    (Filter.other, 'documents', 'Other'),
-  ];
-
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: store,
     builder: (context, _) {
       final s = store;
+      final l = context.l;
+      final filters = [
+        (Filter.all, 'inbox', l.downloadsFilterAll),
+        (Filter.active, 'hourglass', l.downloadsFilterActive),
+        (Filter.done, 'done', l.downloadsFilterDone),
+        (Filter.video, 'videos', l.downloadsFilterVideos),
+        (Filter.music, 'music', l.downloadsFilterMusic),
+        (Filter.other, 'documents', l.downloadsFilterOther),
+      ];
       final anyPaused = s.jobs.any((j) => j.paused || j.failed);
       final anyRunning = s.jobs.any((j) => j.running || j.waiting);
       return CustomScrollView(slivers: [
@@ -43,14 +44,14 @@ class DownloadsPage extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14),
                     onTap: onPaste,
                     child: Tooltip(
-                      message: 'Paste link  ${key('Mod+V')}',
+                      message: '${l.downloadsPasteLinkTip}  ${key('Mod+V')}',
                       child: SizedBox(
                         height: 48,
                         child: Row(children: [
                           const SizedBox(width: 14),
                           const Glyph('paste', size: 18),
                           const SizedBox(width: 10),
-                          Expanded(child: Text('Paste a link to download', style: txt(13.5, color: Rc.muted), maxLines: 1)),
+                          Expanded(child: Text(l.downloadsPasteHint, style: txt(13.5, color: Rc.muted), maxLines: 1)),
                         ]),
                       ),
                     ),
@@ -58,7 +59,7 @@ class DownloadsPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              NeonButton(label: 'Add', tip: 'Add a download  ${key('Mod+N')}', onTap: onAdd, height: 48),
+              NeonButton(label: l.commonAdd, tip: '${l.downloadsAddTip}  ${key('Mod+N')}', onTap: onAdd, height: 48),
             ]),
           ),
         ),
@@ -69,7 +70,7 @@ class DownloadsPage extends StatelessWidget {
             mainAxisSpacing: 8,
             crossAxisSpacing: 8,
             childAspectRatio: 1.75,
-            children: [for (final (flt, icon, label) in _filters) _FilterTile(icon: icon, label: label, count: s.count(flt), on: s.filter == flt, onTap: () => s.setFilter(flt))],
+            children: [for (final (flt, icon, label) in filters) _FilterTile(icon: icon, label: label, count: s.count(flt), on: s.filter == flt, onTap: () => s.setFilter(flt))],
           ),
         ),
         if (anyRunning || anyPaused)
@@ -77,12 +78,12 @@ class DownloadsPage extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
             sliver: SliverToBoxAdapter(
               child: Row(children: [
-                Text('${s.visible.length} ${s.visible.length == 1 ? 'download' : 'downloads'}', style: txt(12.5, color: Rc.soft)),
+                Text(l.downloadsCount(s.visible.length), style: txt(12.5, color: Rc.soft)),
                 const Spacer(),
                 if (anyRunning)
-                  IconPill(icon: 'pause', label: 'Pause all', tip: 'Pause all  ${key('Mod+Shift+P')}', onTap: s.pauseAll, size: 34, tint: Rc.amber, filled: true)
+                  IconPill(icon: 'pause', label: l.downloadsPauseAll, tip: '${l.downloadsPauseAll}  ${key('Mod+Shift+P')}', onTap: s.pauseAll, size: 34, tint: Rc.amber, filled: true)
                 else
-                  IconPill(icon: 'resume', label: 'Resume all', tip: 'Resume all  ${key('Mod+Shift+R')}', onTap: s.resumeAll, size: 34, tint: Rc.n1, filled: true),
+                  IconPill(icon: 'resume', label: l.downloadsResumeAll, tip: '${l.downloadsResumeAll}  ${key('Mod+Shift+R')}', onTap: s.resumeAll, size: 34, tint: Rc.n1, filled: true),
               ]),
             ),
           ),
@@ -92,9 +93,9 @@ class DownloadsPage extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(32, 30, 32, 60),
               child: Column(children: [
-                Text(s.filter == Filter.all ? 'Nothing here yet' : 'Nothing in this list', style: txt(15, weight: FontWeight.w600)),
+                Text(s.filter == Filter.all ? l.downloadsEmptyTitle : l.downloadsEmptyFilteredTitle, style: txt(15, weight: FontWeight.w600)),
                 const SizedBox(height: 6),
-                Text(s.filter == Filter.all ? 'Paste a link or share one from any app. Hold a download for every option.' : 'Downloads of this kind show up here.',
+                Text(s.filter == Filter.all ? l.downloadsEmptyBody : l.downloadsEmptyFilteredBody,
                     textAlign: TextAlign.center, style: txt(12.5, color: Rc.soft)),
               ]),
             ),

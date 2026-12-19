@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../format.dart' as f;
+import '../l10n/l10n.dart';
 import '../model/store.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -23,8 +24,8 @@ class NetworksPage extends StatelessWidget {
       final cell = nets.where((n) => n.kind == 'phone').firstOrNull;
       final eth = nets.where((n) => n.kind == 'ethernet').firstOrNull;
       return PageFrame(
-        title: 'Networks',
-        subtitle: 'Each download uses every network you leave on',
+        title: context.l.settingsNetworks,
+        subtitle: context.l.networksSubtitle,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
           children: [
@@ -36,9 +37,9 @@ class NetworksPage extends StatelessWidget {
                     height: 150,
                     child: _Merge(
                       sources: [
-                        ('Wi-Fi', Rc.n2, has('wifi') && (wifi?.enabled ?? false), wifi?.speed ?? 0),
-                        ('Mobile data', Rc.n5, has('phone') && (cell?.enabled ?? false), cell?.speed ?? 0),
-                        ('Ethernet', Rc.n1, has('ethernet') && (eth?.enabled ?? false), eth?.speed ?? 0),
+                        (context.l.commonWifi, Rc.n2, has('wifi') && (wifi?.enabled ?? false), wifi?.speed ?? 0),
+                        (context.l.commonMobileData, Rc.n5, has('phone') && (cell?.enabled ?? false), cell?.speed ?? 0),
+                        (context.l.commonEthernet, Rc.n1, has('ethernet') && (eth?.enabled ?? false), eth?.speed ?? 0),
                       ],
                     ),
                   ),
@@ -56,7 +57,7 @@ class NetworksPage extends StatelessWidget {
                       Text(f.speedParts(total).$2, style: fig(12, color: Rc.soft)),
                     ],
                   ),
-                  Text('All networks together right now', style: txt(12, color: Rc.muted)),
+                  Text(context.l.networksTotalCaption, style: txt(12, color: Rc.muted)),
                 ],
               ),
             ),
@@ -68,8 +69,8 @@ class NetworksPage extends StatelessWidget {
                   _row(
                     context,
                     'wifi',
-                    'Wi-Fi',
-                    wifi == null ? 'Not connected' : null,
+                    context.l.commonWifi,
+                    wifi == null ? context.l.networksNotConnected : null,
                     wifi?.speed,
                     total,
                     wifi == null ? null : (v) => store.setNetwork(wifi, v),
@@ -80,8 +81,8 @@ class NetworksPage extends StatelessWidget {
                   _row(
                     context,
                     'phone',
-                    'Mobile data',
-                    cell == null ? (store.mobileDataOn ? 'Starting' : 'Off, turn it on below') : null,
+                    context.l.commonMobileData,
+                    cell == null ? (store.mobileDataOn ? context.l.networksStarting : context.l.networksMobileOff) : null,
                     cell?.speed,
                     total,
                     cell == null ? null : (v) => store.setNetwork(cell, v),
@@ -92,8 +93,8 @@ class NetworksPage extends StatelessWidget {
                   _row(
                     context,
                     'ethernet',
-                    'Ethernet',
-                    eth == null ? 'Plug in a USB-C Ethernet adapter' : null,
+                    context.l.commonEthernet,
+                    eth == null ? context.l.networksEthernetHint : null,
                     eth?.speed,
                     total,
                     eth == null ? null : (v) => store.setNetwork(eth, v),
@@ -112,19 +113,19 @@ class NetworksPage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Mobile data with Wi-Fi', style: txt(14.5, weight: FontWeight.w500)),
+                        Text(context.l.networksMobileWithWifi, style: txt(14.5, weight: FontWeight.w500)),
                         const SizedBox(height: 3),
                         Text(
                           store.mobileDataAvailable
-                              ? 'Keeps mobile data on next to Wi-Fi so both carry your downloads. Uses your data plan.'
-                              : 'This phone has no mobile data.',
+                              ? context.l.networksMobileWithWifiBody
+                              : context.l.networksNoMobileData,
                           style: txt(12, color: Rc.soft),
                         ),
                       ],
                     ),
                   ),
                   Tooltip(
-                    message: store.mobileDataOn ? 'Stop using mobile data' : 'Use mobile data too',
+                    message: store.mobileDataOn ? context.l.networksStopMobile : context.l.networksUseMobileToo,
                     child: Switch(value: store.mobileDataOn, onChanged: store.mobileDataAvailable ? store.setMobileData : null),
                   ),
                 ],
@@ -132,7 +133,7 @@ class NetworksPage extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'A phone joins one Wi-Fi network at a time, so two Wi-Fi networks cannot share a download. Wi-Fi, mobile data and Ethernet can.',
+              context.l.networksFootnote,
               style: txt(11.5, color: Rc.faint),
             ),
           ],
@@ -179,7 +180,7 @@ class NetworksPage extends StatelessWidget {
         if (note == null) Text(f.speed(speed ?? 0), style: fig(12, color: on ? Rc.text : Rc.muted)),
         if (onToggle != null)
           Tooltip(
-            message: on ? 'Stop using $name' : 'Use $name',
+            message: on ? context.l.networksStopUsing(name) : context.l.networksUse(name),
             child: Switch(value: on, onChanged: onToggle),
           ),
       ],

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../format.dart' as f;
+import '../l10n/l10n.dart';
 import '../model/store.dart';
 import 'networks_page.dart';
 import 'speed_chart.dart';
@@ -25,17 +26,18 @@ class _FlowCardState extends State<FlowCard> {
   @override
   Widget build(BuildContext context) {
     final s = widget.store;
+    final l = context.l;
     final (num, unit) = f.speedParts(s.downSpeed);
     final active = s.activeCount;
     final queued = s.queuedCount;
     final eta = s.etaAll;
     final line = active == 0
-        ? (s.jobs.isEmpty ? 'Ready when you are' : (queued > 0 ? '$queued waiting' : 'Nothing downloading'))
+        ? (s.jobs.isEmpty ? l.flowCardReady : (queued > 0 ? l.flowCardWaiting(queued) : l.flowCardIdle))
         : [
-            '$active downloading',
-            if (queued > 0) '$queued waiting',
-            if (eta != null) '${f.eta(eta)} left',
-            if (s.upSpeed > 0) 'up ${f.speed(s.upSpeed)}',
+            l.flowCardDownloading(active),
+            if (queued > 0) l.flowCardWaiting(queued),
+            if (eta != null) l.flowCardTimeLeft(f.eta(eta)),
+            if (s.upSpeed > 0) l.flowCardUp(f.speed(s.upSpeed)),
           ].join('  ·  ');
     final nets = s.networks.where((n) => n.enabled && n.id != 'system').toList();
     return Panel(
@@ -47,7 +49,7 @@ class _FlowCardState extends State<FlowCard> {
             behavior: HitTestBehavior.opaque,
             onTap: () => setState(() => _big = !_big),
             child: Tooltip(
-              message: _big ? 'Smaller graph' : 'Bigger graph',
+              message: _big ? l.jobPageSmallerGraph : l.jobPageBiggerGraph,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -55,7 +57,7 @@ class _FlowCardState extends State<FlowCard> {
                     children: [
                       const Glyph('flow', size: 16),
                       const SizedBox(width: 7),
-                      Text('Speed', style: txt(13, weight: FontWeight.w600)),
+                      Text(l.flowCardSpeed, style: txt(13, weight: FontWeight.w600)),
                       const Spacer(),
                       _Ring(value: s.overallShare, live: active > 0),
                     ],
@@ -93,12 +95,12 @@ class _FlowCardState extends State<FlowCard> {
           const SizedBox(height: 8),
           Row(
             children: [
-              _Fact(icon: 'connections', value: '${s.jobs.fold<int>(0, (a, j) => a + (j.running ? j.connections : 0))}', label: 'Connections'),
-              _Fact(icon: 'hourglass', value: f.size(s.leftBytes), label: 'Left to get'),
+              _Fact(icon: 'connections', value: '${s.jobs.fold<int>(0, (a, j) => a + (j.running ? j.connections : 0))}', label: l.jobPageConnections),
+              _Fact(icon: 'hourglass', value: f.size(s.leftBytes), label: l.flowCardLeftToGet),
               _Fact(
                 icon: nets.any((n) => n.kind == 'phone') ? 'phone' : 'wifi',
                 value: nets.isEmpty ? '1' : '${nets.length}',
-                label: nets.length > 1 ? 'Networks' : 'Network',
+                label: l.flowCardNetworks(nets.isEmpty ? 1 : nets.length),
                 onTap: s.hasEngine ? () => go(context, NetworksPage(store: s)) : null,
               ),
             ],

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../l10n/l10n.dart';
 import '../model/store.dart';
 import '../platform/native.dart';
 import '../src/rust/api/tv.dart' as tv;
@@ -65,13 +66,13 @@ class _TvPageState extends State<TvPage> {
       await tv.tvPlay(screenId: s.id, fileId: _file!.id);
       setState(() => _playing = s.id);
     } catch (e) {
-      if (mounted) toast(context, 'That TV did not start: $e');
+      if (mounted) toast(context, context.l.tvDidNotStart('$e'));
     }
   }
 
   @override
   Widget build(BuildContext context) => PageFrame(
-    title: 'Send to a screen',
+    title: context.l.tvTitle,
     subtitle: widget.job.name,
     child: ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
@@ -82,10 +83,10 @@ class _TvPageState extends State<TvPage> {
             children: [
               StreamOrb(size: 150, energy: _screens.isEmpty ? 0.35 : 0.6),
               const SizedBox(height: 10),
-              Text(_screens.isEmpty ? 'Looking for TVs on your Wi-Fi' : 'TVs on your Wi-Fi', style: txt(15, weight: FontWeight.w600)),
+              Text(_screens.isEmpty ? context.l.tvLooking : context.l.tvFound, style: txt(15, weight: FontWeight.w600)),
               const SizedBox(height: 4),
               Text(
-                'Smart TVs, Fire TV and other screens that play from the network show up here.',
+                context.l.tvExplainer,
                 textAlign: TextAlign.center,
                 style: txt(12, color: Rc.soft),
               ),
@@ -137,8 +138,8 @@ class _TvPageState extends State<TvPage> {
           if (_playing == s.id)
             IconPill(
               icon: 'close',
-              tip: 'Stop on this TV',
-              label: 'Stop',
+              tip: context.l.tvStopTip,
+              label: context.l.tvStop,
               size: 34,
               onTap: () {
                 tv.tvStop(screenId: s.id);
@@ -146,7 +147,7 @@ class _TvPageState extends State<TvPage> {
               },
             )
           else
-            IconPill(icon: 'play', tip: 'Play on ${s.name}', label: 'Play', size: 34, tint: Rc.n2, filled: true, onTap: () => _play(s)),
+            IconPill(icon: 'play', tip: context.l.tvPlayOn(s.name), label: context.l.tvPlay, size: 34, tint: Rc.n2, filled: true, onTap: () => _play(s)),
         ],
       ),
     ),
@@ -161,12 +162,12 @@ class _TvPageState extends State<TvPage> {
           children: [
             const Glyph('screens', size: 18),
             const SizedBox(width: 10),
-            Text('A laptop, tablet or another phone', style: txt(14.5, weight: FontWeight.w600)),
+            Text(context.l.tvOtherDevice, style: txt(14.5, weight: FontWeight.w600)),
           ],
         ),
         const SizedBox(height: 6),
         Text(
-          'Scan the code with the other device\'s camera, or type the link into its browser. Both must be on this Wi-Fi.',
+          context.l.tvScanOrType,
           style: txt(12.5, color: Rc.soft),
         ),
         const SizedBox(height: 14),
@@ -187,7 +188,7 @@ class _TvPageState extends State<TvPage> {
         ),
         const SizedBox(height: 4),
         Center(
-          child: Text('Type it exactly, starting with http://', style: txt(11, color: Rc.faint)),
+          child: Text(context.l.tvTypeExactly, style: txt(11, color: Rc.faint)),
         ),
         const SizedBox(height: 14),
         Row(
@@ -195,16 +196,16 @@ class _TvPageState extends State<TvPage> {
           children: [
             IconPill(
               icon: 'link',
-              label: 'Copy link',
-              tip: 'Copy link  ${key('Mod+C')}',
+              label: context.l.tvCopyLink,
+              tip: '${context.l.tvCopyLink}  ${key('Mod+C')}',
               size: 38,
               onTap: () {
                 Native.copy(f.page);
-                toast(context, 'Link copied');
+                toast(context, context.l.tvLinkCopied);
               },
             ),
             const SizedBox(width: 8),
-            IconPill(icon: 'upload', label: 'Send link', tip: 'Send the link to another device', size: 38, onTap: () => Native.shareText(f.page)),
+            IconPill(icon: 'upload', label: context.l.tvSendLink, tip: context.l.tvSendLinkTip, size: 38, onTap: () => Native.shareText(f.page)),
           ],
         ),
       ],

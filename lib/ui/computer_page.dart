@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../format.dart' as f;
+import '../l10n/l10n.dart';
 import '../model/store.dart';
 import '../platform/native.dart';
 import '../src/rust/api/computer.dart' as pc;
@@ -106,7 +107,7 @@ class _ComputerPageState extends State<ComputerPage> {
     try {
       await pc.computerSend(computer: c, url: url);
       _link.clear();
-      if (mounted) toast(context, 'Sent to ${c.name}');
+      if (mounted) toast(context, context.l.computerSentTo(c.name));
       _refresh();
     } catch (e) {
       if (mounted) toast(context, _clean(e));
@@ -136,9 +137,9 @@ class _ComputerPageState extends State<ComputerPage> {
   Widget build(BuildContext context) => CallbackShortcuts(
     bindings: {const SingleActivator(LogicalKeyboardKey.escape): () => Navigator.maybePop(context)},
     child: PageFrame(
-      title: 'Your computer',
-      subtitle: 'Send links to Rustium on your computer',
-      actions: [if (_pc != null) TopIcon(icon: 'close', tip: 'Forget this computer', onTap: _forget)],
+      title: context.l.computerTitle,
+      subtitle: context.l.computerSubtitle,
+      actions: [if (_pc != null) TopIcon(icon: 'close', tip: context.l.computerForget, onTap: _forget)],
       child: _pc == null ? _pairView() : _linkedView(),
     ),
   );
@@ -155,7 +156,7 @@ class _ComputerPageState extends State<ComputerPage> {
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                'This needs the next update of Rustium Downloader on your computer. Once it is out, pairing takes a few seconds.',
+                context.l.computerNeedsUpdate,
                 style: txt(12.5, color: Rc.soft),
               ),
             ),
@@ -163,10 +164,10 @@ class _ComputerPageState extends State<ComputerPage> {
         ),
       ),
       const SizedBox(height: 16),
-      for (final (i, step) in const [
-        ('On your computer, open Rustium Downloader and choose Phone.', 'Mac or Windows, on the same Wi-Fi as this phone.'),
-        ('A code appears.', 'It stays on the computer\'s screen until you scan it.'),
-        ('Point your phone\'s camera at it and tap the link that appears.', 'Rustium opens here and the two are paired. Nothing goes through the internet.'),
+      for (final (i, step) in [
+        (context.l.computerStep1, context.l.computerStep1Sub),
+        (context.l.computerStep2, context.l.computerStep2Sub),
+        (context.l.computerStep3, context.l.computerStep3Sub),
       ].indexed)
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
@@ -211,7 +212,7 @@ class _ComputerPageState extends State<ComputerPage> {
           ),
         ),
       const SizedBox(height: 6),
-      Text('Or paste the pairing link', style: txt(12.5, color: Rc.soft)),
+      Text(context.l.computerPastePairingLink, style: txt(12.5, color: Rc.soft)),
       const SizedBox(height: 8),
       _field(_pair, 'rustium://pair?...', 'link', () => _pairWith(_pair.text)),
       if (_error != null)
@@ -220,11 +221,12 @@ class _ComputerPageState extends State<ComputerPage> {
           child: Text(_error!, style: txt(12, color: Rc.red)),
         ),
       const SizedBox(height: 14),
-      NeonButton(label: 'Pair', icon: 'tick', tip: 'Pair  Enter', expand: true, onTap: () => _pairWith(_pair.text)),
+      NeonButton(label: context.l.computerPair, icon: 'tick', tip: '${context.l.computerPair}  Enter', expand: true, onTap: () => _pairWith(_pair.text)),
     ],
   );
 
   Widget _linkedView() {
+    final l = context.l;
     final s = _status;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
@@ -242,7 +244,7 @@ class _ComputerPageState extends State<ComputerPage> {
                     Text(s?.name ?? _pc!.name, style: txt(14.5, weight: FontWeight.w600)),
                     const SizedBox(height: 2),
                     Text(
-                      _error ?? (s == null ? 'Connecting' : '${s.items.where((i) => i.state == 'downloading').length} downloading'),
+                      _error ?? (s == null ? l.computerConnecting : l.computerDownloadingCount(s.items.where((i) => i.state == 'downloading').length)),
                       style: txt(12, color: _error == null ? Rc.soft : Rc.amber),
                     ),
                   ],
@@ -253,14 +255,14 @@ class _ComputerPageState extends State<ComputerPage> {
           ),
         ),
         const SizedBox(height: 14),
-        _field(_link, 'Send a link to the computer', 'upload', _send),
+        _field(_link, l.computerSendLinkHint, 'upload', _send),
         const SizedBox(height: 10),
         Row(
           children: [
             IconPill(
               icon: 'paste',
-              label: 'Paste',
-              tip: 'Paste link  ${key('Mod+V')}',
+              label: l.commonPaste,
+              tip: '${l.computerPasteLink}  ${key('Mod+V')}',
               size: 40,
               onTap: () async {
                 final t = await Native.clipboardLink();
@@ -269,9 +271,9 @@ class _ComputerPageState extends State<ComputerPage> {
             ),
             const Spacer(),
             NeonButton(
-              label: _sending ? 'Sending' : 'Send',
+              label: _sending ? l.computerSending : l.commonSend,
               icon: 'download',
-              tip: 'Send to computer  Enter',
+              tip: '${l.computerSendTip}  Enter',
               height: 42,
               onTap: _sending ? null : _send,
             ),
@@ -279,7 +281,7 @@ class _ComputerPageState extends State<ComputerPage> {
         ),
         const SizedBox(height: 18),
         if (s != null && s.items.isNotEmpty) ...[
-          Text('On the computer', style: txt(13.5, weight: FontWeight.w600)),
+          Text(l.computerOnTheComputer, style: txt(13.5, weight: FontWeight.w600)),
           const SizedBox(height: 8),
           for (final i in s.items.take(50))
             Padding(
@@ -304,9 +306,9 @@ class _ComputerPageState extends State<ComputerPage> {
                           i.state == 'done'
                               ? f.size(i.total ?? i.done)
                               : [
-                                  i.total == null ? f.size(i.done) : '${f.size(i.done)} of ${f.size(i.total)}',
+                                  i.total == null ? f.size(i.done) : l.computerSizeOf(f.size(i.done), f.size(i.total)),
                                   if (i.state == 'downloading') f.speed(i.speed),
-                                  if (i.eta != null) '${f.eta(i.eta)} left',
+                                  if (i.eta != null) l.computerTimeLeft(f.eta(i.eta)),
                                 ].join('  ·  '),
                           style: fig(11, color: Rc.soft, weight: FontWeight.w400),
                         ),
@@ -317,14 +319,14 @@ class _ComputerPageState extends State<ComputerPage> {
                   if (i.state == 'downloading' || i.state == 'queued')
                     IconPill(
                       icon: 'pause',
-                      tip: 'Pause on the computer',
+                      tip: l.computerPauseTip,
                       size: 32,
                       onTap: () => pc.computerPause(computer: _pc!, id: i.id).then((_) => _refresh()),
                     )
                   else if (i.state == 'paused' || i.state == 'failed')
                     IconPill(
                       icon: 'resume',
-                      tip: 'Resume on the computer',
+                      tip: l.computerResumeTip,
                       size: 32,
                       onTap: () => pc.computerResume(computer: _pc!, id: i.id).then((_) => _refresh()),
                     ),

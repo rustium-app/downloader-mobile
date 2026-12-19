@@ -1,23 +1,25 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:intl/intl.dart';
 
+import '../format.dart' as f;
+import '../l10n/l10n.dart';
 import '../platform/native.dart';
-import 'speed_chart.dart';
 import 'speedtest_page.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
 /// Picture shapes for social media: a story (1080 x 1920) and a square post (1080 x 1080).
 enum CardFormat {
-  story('Story', 360, 640),
-  square('Square', 360, 360);
+  story(360, 640),
+  square(360, 360);
 
-  const CardFormat(this.label, this.width, this.height);
-  final String label;
+  const CardFormat(this.width, this.height);
   final double width, height;
 }
 
@@ -59,7 +61,7 @@ class _ShareState extends State<_Share> {
       final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
       await Native.shareImage(bytes!.buffer.asUint8List(), 'rustium-speed-${_format.name}.png');
     } catch (e) {
-      if (mounted) toast(context, 'Could not make the picture: $e');
+      if (mounted) toast(context, context.l.shareFailed('$e'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -84,42 +86,55 @@ class _ShareState extends State<_Share> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l;
     final singles = widget.results.where((r) => r.id != 'all').toList();
     final hasAll = widget.results.any((r) => r.id == 'all');
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const SheetHead(title: 'Share your speed', subtitle: 'A picture for your story or feed'),
+        SheetHead(title: l.shareTitle, subtitle: l.shareSubtitle),
         const SizedBox(height: 12),
         Center(
           child: SizedBox(
-            height: 360,
+            height: 380,
             child: FittedBox(
               child: RepaintBoundary(key: _key, child: SpeedCard(results: _shown, format: _format, device: _device)),
             ),
           ),
         ),
         const SizedBox(height: 14),
-        Text('Shape', style: txt(12, color: Rc.soft)),
+        Text(l.shareShape, style: txt(12, color: Rc.soft)),
         const SizedBox(height: 6),
-        Wrap(spacing: 6, children: [for (final f in CardFormat.values) _chip(f.label, _format == f, () => setState(() => _format = f))]),
+        Wrap(spacing: 6, children: [
+          _chip(l.shareStory, _format == CardFormat.story, () => setState(() => _format = CardFormat.story)),
+          _chip(l.shareSquare, _format == CardFormat.square, () => setState(() => _format = CardFormat.square)),
+        ]),
         const SizedBox(height: 12),
-        Text('Results on the card', style: txt(12, color: Rc.soft)),
+        Text(l.shareResults, style: txt(12, color: Rc.soft)),
         const SizedBox(height: 6),
         Wrap(spacing: 6, runSpacing: 6, children: [
-          if (widget.results.length > 1) _chip('Every result', _pick == 'every', () => setState(() => _pick = 'every')),
-          for (final r in singles) _chip(r.name, _pick == r.id, () => setState(() => _pick = r.id)),
-          if (hasAll) _chip('All together', _pick == 'all', () => setState(() => _pick = 'all')),
+          if (widget.results.length > 1) _chip(l.shareEvery, _pick == 'every', () => setState(() => _pick = 'every')),
+          for (final r in singles) _chip(netName(context, r), _pick == r.id, () => setState(() => _pick = r.id)),
+          if (hasAll) _chip(l.shareAllTogether, _pick == 'all', () => setState(() => _pick = 'all')),
         ]),
         const SizedBox(height: 16),
-        NeonButton(label: _busy ? 'Making the picture' : 'Share', icon: 'upload', expand: true, tip: 'Share to social media or a chat', onTap: _busy ? null : _send),
+        NeonButton(label: _busy ? l.shareMaking : l.commonShare, icon: 'upload', expand: true, tip: l.shareButtonTip, onTap: _busy ? null : _send),
       ]),
     );
   }
 }
 
-/// The card itself, always drawn on black whatever the app's theme. The brand team's design
-/// replaces this look; the shapes, the results and the share flow stay.
+/// A result's network in the app's language (never the Wi-Fi's own name).
+String netName(BuildContext context, NetResult r) => switch (r.kind) {
+  'all' => context.l.shareAllTogether,
+  'cell' => context.l.commonMobileData,
+  'ethernet' => context.l.commonEthernet,
+  _ => context.l.commonWifi,
+};
+
+/// The card, drawn to the brand's design (rustium-brand/share-cards): one centred column, the
+/// important part inside the middle of a story where social apps leave it uncovered. Always on
+/// black whatever the app's theme.
 class SpeedCard extends StatelessWidget {
   const SpeedCard({super.key, required this.results, this.format = CardFormat.story, this.device = ''});
   final List<NetResult> results;
@@ -128,85 +143,192 @@ class SpeedCard extends StatelessWidget {
   /// The phone's model, for example "Google Pixel 9". Never its name, address or location.
   final String device;
 
-  static const _white = Color(0xFFF5F5F7), _soft = Color(0xFFA1A1A8), _faint = Color(0xFF5C5C63);
+  static const _text = Color(0xFFF5F5F7), _soft = Color(0xFFA1A1A8), _muted = Color(0xFF8A8A92), _row = Color(0xFF08080A), _line = Color(0x14FFFFFF);
 
-  static String _mbps(int bytesPerSecond) {
-    final v = bytesPerSecond * 8 / 1e6;
-    return v >= 100 ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
-  }
+  static String _mbps(int bytesPerSecond) => f.decimal((bytesPerSecond * 8 / 1e6).toStringAsFixed(1));
+
+  static String _icon(NetResult r) => switch (r.kind) {
+    'all' => 'flow',
+    'cell' => 'phone',
+    'ethernet' => 'ethernet',
+    _ => 'wifi',
+  };
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l;
     final all = results.where((r) => r.id == 'all').firstOrNull;
     final singles = results.where((r) => r.id != 'all').toList();
-    final best = all ?? singles.fold<NetResult?>(null, (b, r) => (b == null || r.down > b.down) ? r : b);
-    final fastestSingle = singles.fold<int>(0, (m, r) => r.down > m ? r.down : m);
-    final boost = all != null && fastestSingle > 0 ? all.down / fastestSingle : null;
+    final hero = all ?? (singles.length == 1 ? singles.first : singles.fold<NetResult?>(null, (b, r) => (b == null || r.down > b.down) ? r : b));
+    final label = all != null ? l.shareAllNetworks : (hero == null ? l.shareSpeedTest : netName(context, hero));
+    final rows = results.length > 1 ? [...singles, ?all] : const <NetResult>[];
+    final top = rows.fold<int>(1, (m, r) => math.max(m, r.down));
     final story = format == CardFormat.story;
-    final title = all != null ? (singles.isEmpty ? 'All my networks at once' : 'Every network, then all at once') : (singles.length == 1 ? singles.first.name : 'Speed test');
-    final now = DateTime.now();
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    final date = DateFormat.MMMMd(l.localeName).format(DateTime.now());
 
-    Widget row(NetResult r) => Padding(
-      padding: EdgeInsets.only(bottom: story ? 10 : 6),
-      child: Row(children: [
-        Glyph(r.id == 'all' ? 'connections' : (r.kind == 'cell' ? 'phone' : (r.kind == 'ethernet' ? 'ethernet' : 'wifi')), size: 15),
-        const SizedBox(width: 8),
-        Expanded(child: Text(r.id == 'all' ? 'All together' : r.name, style: TextStyle(color: _white, fontSize: 12.5, fontWeight: r.id == 'all' ? FontWeight.w600 : FontWeight.w400))),
-        Text('${_mbps(r.down)} down', style: fig(11.5, color: r.id == 'all' ? const Color(0xFF22F0E6) : _white)),
-        if (r.id != 'all') ...[
-          const SizedBox(width: 10),
-          Text('${_mbps(r.up)} up', style: fig(11.5, color: _soft)),
-          const SizedBox(width: 10),
-          Text('${r.ping} ms', style: fig(11.5, color: _soft)),
-        ],
+    final logo = SvgPicture.asset('assets/brand/rustium-downloader-logo-on-dark.svg', height: story ? 30 : 20);
+    final chip = Container(
+      height: story ? 26 : 24,
+      padding: const EdgeInsets.only(left: 8, right: 10),
+      decoration: BoxDecoration(color: const Color(0xFF121214), borderRadius: BorderRadius.circular(13), border: Border.all(color: _line)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        const Glyph('speed', size: 14),
+        const SizedBox(width: 6),
+        Text(l.shareSpeedTest, style: const TextStyle(color: _text, fontSize: 12, fontWeight: FontWeight.w500)),
       ]),
     );
+    final figure = Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+      NeonText(_mbps(hero?.down ?? 0), style: fig(story ? 76 : 56, weight: FontWeight.w700)),
+      const SizedBox(width: 10),
+      Text(l.unitMbps, style: TextStyle(color: _text, fontSize: story ? 20 : 16, fontWeight: FontWeight.w600)),
+    ]);
+    final url = Row(mainAxisSize: MainAxisSize.min, children: [
+      SvgPicture.asset('assets/brand/rustium-app-icon.svg', width: 20, height: 20),
+      const SizedBox(width: 8),
+      const Text('rustium.app', style: TextStyle(color: _text, fontSize: 15, fontWeight: FontWeight.w600)),
+    ]);
+    final light = SizedBox(
+      height: story ? 56 : 64,
+      width: double.infinity,
+      child: CustomPaint(painter: _Streams([for (final r in singles) Rc.network(r.kind == 'cell' ? 'phone' : r.kind)])),
+    );
 
-    return Container(
-      width: format.width,
-      height: format.height,
-      decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0x24FFFFFF))),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(children: [
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: story ? 210 : 96,
-          child: SpeedChart(down: (best?.samples.length ?? 0) > 2 ? best!.samples : const [0, 0], height: story ? 170 : 90, live: true),
+    Widget storyRow(NetResult r) => Container(
+      margin: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.fromLTRB(8, 7, 14, 8),
+      decoration: BoxDecoration(color: _row, borderRadius: BorderRadius.circular(16), border: Border.all(color: r.id == 'all' ? const Color(0x29FFFFFF) : _line)),
+      child: Row(children: [
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(12), border: Border.all(color: _line)),
+          child: Center(child: Glyph(_icon(r), size: 18)),
         ),
-        Padding(
-          padding: EdgeInsets.fromLTRB(22, story ? 34 : 20, 22, 18),
+        const SizedBox(width: 12),
+        Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SvgPicture.asset('assets/brand/rustium-downloader-logo-on-dark.svg', height: story ? 18 : 14),
-            SizedBox(height: story ? 64 : 18),
-            Text(title, style: const TextStyle(color: _soft, fontSize: 13, fontWeight: FontWeight.w500)),
-            const SizedBox(height: 4),
             Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-              NeonText(_mbps(best?.down ?? 0), style: fig(story ? 84 : 58, weight: FontWeight.w700)),
+              Expanded(child: Text(netName(context, r), style: const TextStyle(color: _text, fontSize: 14, fontWeight: FontWeight.w600))),
+              r.id == 'all' ? NeonText(_mbps(r.down), style: fig(22, weight: FontWeight.w700)) : Text(_mbps(r.down), style: fig(22, color: _text)),
               const SizedBox(width: 6),
-              Text('Mbps', style: fig(16, color: _soft)),
+              Text(l.unitMbps, style: const TextStyle(color: _muted, fontSize: 11)),
             ]),
-            if (boost != null && boost > 1.05)
-              Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-                Text('+${((boost - 1) * 100).round()}%', style: fig(22, weight: FontWeight.w700, color: const Color(0xFF3DF5A7))),
-                const SizedBox(width: 8),
-                const Text('over the fastest network alone', style: TextStyle(color: _soft, fontSize: 12)),
-              ]),
-            const Spacer(),
-            if (results.length > 1) ...[for (final r in singles) row(r), if (all != null) row(all)],
-            const SizedBox(height: 8),
-            Container(height: 1, color: const Color(0x1AFFFFFF)),
-            const SizedBox(height: 10),
-            Row(children: [
-              Expanded(
-                child: Text([if (device.isNotEmpty) device, '${now.day} ${months[now.month - 1]} ${now.year}'].join('  ·  '), style: fig(11, color: _faint), maxLines: 1, overflow: TextOverflow.ellipsis),
+            const SizedBox(height: 5),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(2),
+              child: SizedBox(
+                height: 4,
+                child: Stack(children: [
+                  Container(color: const Color(0xFF1B1B1F)),
+                  FractionallySizedBox(widthFactor: (r.down / top).clamp(0.02, 1.0), child: Container(decoration: BoxDecoration(gradient: Rc.rampGradient()))),
+                ]),
               ),
-              Text('rustium.app', style: fig(12, color: _white)),
-            ]),
+            ),
           ]),
         ),
       ]),
     );
+
+    Widget squareTile(NetResult r) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(color: _row, borderRadius: BorderRadius.circular(12), border: Border.all(color: r.id == 'all' ? const Color(0x29FFFFFF) : _line)),
+      child: Row(children: [
+        Glyph(_icon(r), size: 14),
+        const SizedBox(width: 6),
+        Expanded(child: Text(netName(context, r), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: _soft, fontSize: 11, fontWeight: FontWeight.w500))),
+        r.id == 'all' ? NeonText(_mbps(r.down), style: fig(16, weight: FontWeight.w700)) : Text(_mbps(r.down), style: fig(16, color: _text)),
+      ]),
+    );
+
+    final details = Text([if (device.isNotEmpty) device, date].join('  ·  '), style: const TextStyle(color: _muted, fontSize: 11));
+
+    return Container(
+      width: format.width,
+      height: format.height,
+      color: Colors.black,
+      child: story
+          ? Stack(children: [
+              // 84 px of the top and 114 px of the bottom stay clear for the social app's own buttons.
+              Positioned(
+                left: 24,
+                right: 24,
+                top: 84,
+                bottom: 114,
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  logo,
+                  const SizedBox(height: 12),
+                  chip,
+                  Padding(padding: const EdgeInsets.only(top: 4), child: OverflowBox(maxWidth: format.width, child: light)),
+                  Text(label, style: const TextStyle(color: _soft, fontSize: 14)),
+                  const SizedBox(height: 2),
+                  figure,
+                  if (rows.isNotEmpty) ...[const SizedBox(height: 12), for (final r in rows) storyRow(r)],
+                  const SizedBox(height: 10),
+                  url,
+                ]),
+              ),
+              Positioned(left: 0, right: 0, bottom: 40, child: Center(child: details)),
+            ])
+          : Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+              child: Column(children: [
+                logo,
+                const SizedBox(height: 8),
+                chip,
+                OverflowBox(maxWidth: format.width, child: light),
+                Text(label, style: const TextStyle(color: _soft, fontSize: 12)),
+                figure,
+                if (rows.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  GridView.count(
+                    crossAxisCount: rows.length == 1 ? 1 : 2,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 6,
+                    crossAxisSpacing: 6,
+                    childAspectRatio: 4.6,
+                    children: [for (final r in rows) squareTile(r)],
+                  ),
+                ],
+                const Spacer(),
+                url,
+              ]),
+            ),
+    );
   }
+}
+
+/// One stream of light for each network, joining into one (the brand's drawing).
+class _Streams extends CustomPainter {
+  _Streams(this.colors);
+  final List<Color> colors;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final n = colors.isEmpty ? 1 : colors.length;
+    final mid = size.height / 2;
+    final join = size.width * 0.62;
+    final dot = Paint()..color = Colors.white.withValues(alpha: 0.85);
+    for (var i = 0; i < n; i++) {
+      final c = colors.isEmpty ? Rc.n2 : colors[i];
+      final start = n == 1 ? mid : size.height * (0.18 + 0.64 * i / (n - 1));
+      final path = Path()
+        ..moveTo(0, start)
+        ..cubicTo(size.width * 0.3, start, size.width * 0.45, mid, join, mid)
+        ..lineTo(size.width, mid);
+      canvas.drawPath(path, Paint()..style = PaintingStyle.stroke..strokeWidth = 6..color = c.withValues(alpha: 0.18)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
+      canvas.drawPath(path, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.6..color = c);
+      // Packets travelling along each stream.
+      for (final m in path.computeMetrics()) {
+        for (var k = 0; k < 6; k++) {
+          final p = m.getTangentForOffset(m.length * ((k * 0.17 + i * 0.07) % 1))?.position;
+          if (p != null) canvas.drawRect(Rect.fromCenter(center: p, width: 2.4, height: 2.4), dot);
+        }
+      }
+    }
+    canvas.drawCircle(Offset(join, mid), 22, Paint()..color = Rc.n3.withValues(alpha: 0.10)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18));
+  }
+
+  @override
+  bool shouldRepaint(_Streams old) => old.colors.length != colors.length;
 }

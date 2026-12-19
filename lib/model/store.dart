@@ -1,129 +1,20 @@
 import 'dart:async';
-import 'dart:collection';
 import 'dart:io' show Platform;
+import 'dart:collection';
 import 'dart:math' show Random;
 
 import 'package:flutter/foundation.dart';
 
+import '../l10n/l10n.dart';
 import '../platform/native.dart';
 import '../src/rust/api/computer.dart' as pc;
+import '../src/rust/api/dash.dart' as rd;
 import '../src/rust/api/engine.dart' as rust;
+import 'job.dart';
 import 'settings.dart';
 import 'speed_log.dart';
 
-/// Who runs a download: the Rust engine, yt-dlp (video sites) or iOS itself.
-enum Runner { engine, video, ios }
-
-/// One row of the list, whoever runs it.
-class Job {
-  Job({
-    required this.key,
-    required this.runner,
-    required this.name,
-    required this.url,
-    required this.path,
-    required this.kind,
-    required this.source,
-    required this.state,
-    this.error,
-    this.total,
-    this.done = 0,
-    this.speed = 0,
-    this.upload = 0,
-    this.eta,
-    this.connections = 0,
-    this.peers = 0,
-    this.resumable = true,
-    this.addedAt = 0,
-    this.shares = const [],
-    this.connectionsLimit,
-    this.downLimit = 0,
-    this.upLimit = 0,
-    this.forced = false,
-    this.engineId,
-    this.nativeId,
-  });
-
-  final String key;
-  final Runner runner;
-  final String name, url, path, kind;
-
-  /// web, torrent or video.
-  final String source;
-
-  /// queued, connecting, downloading, checking, paused, done or failed.
-  final String state;
-  final String? error;
-  final int? total;
-  final int done, speed, upload;
-  final int? eta;
-  final int connections, peers;
-  final bool resumable, forced;
-  final int addedAt;
-  final List<rust.Share> shares;
-  final int? connectionsLimit;
-  final int downLimit, upLimit;
-  final int? engineId;
-  final String? nativeId;
-
-  bool get running => state == 'downloading' || state == 'connecting' || state == 'checking';
-  bool get finished => state == 'done';
-  bool get paused => state == 'paused';
-  bool get failed => state == 'failed';
-  bool get waiting => state == 'queued';
-  double get share => (total == null || total == 0) ? (finished ? 1 : 0) : (done / total!).clamp(0, 1).toDouble();
-
-  static Job fromEngine(rust.Item i) => Job(
-    key: 'e${i.id}',
-    runner: Runner.engine,
-    name: i.name,
-    url: i.url,
-    path: i.path,
-    kind: i.kind,
-    source: i.source,
-    state: i.state,
-    error: i.error,
-    total: i.total,
-    done: i.done,
-    speed: i.speed,
-    upload: i.upload,
-    eta: i.eta,
-    connections: i.connections,
-    peers: i.peers,
-    resumable: i.resumable,
-    addedAt: i.addedAt,
-    shares: i.shares,
-    connectionsLimit: i.connectionsLimit,
-    downLimit: i.downLimit,
-    upLimit: i.upLimit,
-    forced: i.forced,
-    engineId: i.id,
-  );
-
-  static Job fromNative(Map<String, dynamic> m) {
-    final runner = Platform.isIOS ? Runner.ios : Runner.video;
-    int? n(String k) => (m[k] as num?)?.toInt();
-    return Job(
-      key: 'n${m['id']}',
-      runner: runner,
-      name: (m['name'] as String?) ?? 'Download',
-      url: (m['url'] as String?) ?? '',
-      path: (m['path'] as String?) ?? '',
-      kind: (m['kind'] as String?) ?? (runner == Runner.video ? 'video' : 'other'),
-      source: runner == Runner.video ? 'video' : 'web',
-      state: (m['state'] as String?) ?? 'queued',
-      error: m['error'] as String?,
-      total: n('total'),
-      done: n('done') ?? 0,
-      speed: n('speed') ?? 0,
-      eta: n('eta'),
-      connections: runner == Runner.ios ? 1 : 0,
-      resumable: m['resumable'] != false,
-      addedAt: n('addedAt') ?? 0,
-      nativeId: m['id'] as String?,
-    );
-  }
-}
+export 'job.dart';
 
 enum Filter { all, active, done, video, music, other }
 
@@ -163,6 +54,9 @@ class Store extends ChangeNotifier {
   SpeedLog speedLog = SpeedLog('.');
   bool _second = false;
 
+  /// The dashboard's numbers (the same as the computer's), refreshed once a second.
+  rd.Dash? dash;
+
   /// Theme changes rebuild the whole app.
   final ValueNotifier<int> themeVersion = ValueNotifier(0);
 
@@ -178,6 +72,7 @@ class Store extends ChangeNotifier {
       if (hasEngine) {
         await rust.start(dataDir: p.data, downloadDir: p.downloads, maxActive: settings.maxActive, connections: settings.connsPerNetwork, torrents: torrents);
         await Native.engineStarted();
+        rd.dashStart(dataDir: p.data, offsetSecs: DateTime.now().timeZoneOffset.inSeconds);
         rust.setSpeedLimit(down: settings.overallDown, up: settings.overallUp);
         _carryOn();
       }
@@ -248,6 +143,10 @@ class Store extends ChangeNotifier {
         });
       }
       speedLog.save();
+      if (hasEngine) {
+        rd.dashSample();
+        dash = rd.dash();
+      }
     }
     final anyRunning = all.any((j) => j.running || j.waiting);
     if (anyRunning && !_kept) {
@@ -466,6 +365,23 @@ class Store extends ChangeNotifier {
     settings.save();
     if (hasEngine) rust.setMaxActive(n: settings.maxActive);
     notifyListeners();
+  }
+
+  /// The app's language: a code from `languages`, or '' to follow the phone.
+  void setLanguage(String code) {
+    settings.language = code;
+    settings.save();
+    themeVersion.value++;
+  }
+
+  /// Called when the app's words change: hands the notification texts to the phone side.
+  String _wordsFor = '';
+  void wordsChanged() {
+    final now = t.localeName;
+    if (now == _wordsFor) return;
+    _wordsFor = now;
+    // The notification reads Android strings made from the same translations, in this language.
+    if (Platform.isAndroid) Native.setLanguage(now);
   }
 
   void setConnsPerNetwork(int n) {

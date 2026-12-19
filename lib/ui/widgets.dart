@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../l10n/l10n.dart';
 import '../platform/native.dart';
 import 'theme.dart';
 
@@ -213,9 +214,9 @@ class FileTile extends StatelessWidget {
 
   static final _thumbs = <String, Future<String?>>{};
 
-  String get _ext {
+  String _ext(BuildContext context) {
     final dot = name.lastIndexOf('.');
-    if (dot < 0 || dot == name.length - 1) return kind == 'other' ? 'FILE' : kind.substring(0, math.min(3, kind.length)).toUpperCase();
+    if (dot < 0 || dot == name.length - 1) return kind == 'other' ? context.l.widgetsFileTag : kind.substring(0, math.min(3, kind.length)).toUpperCase();
     final e = name.substring(dot + 1).toUpperCase();
     return e.length > 4 ? e.substring(0, 4) : e;
   }
@@ -227,7 +228,7 @@ class FileTile extends StatelessWidget {
     final media = done && (kind == 'video' || kind == 'image') && path.isNotEmpty;
     Widget inner = Center(
       child: Text(
-        _ext,
+        _ext(context),
         style: fig(s * 0.24, color: tint, weight: FontWeight.w700),
       ),
     );
@@ -239,7 +240,7 @@ class FileTile extends StatelessWidget {
           if (p == null)
             return Center(
               child: Text(
-                _ext,
+                _ext(context),
                 style: fig(s * 0.24, color: tint, weight: FontWeight.w700),
               ),
             );
@@ -421,7 +422,7 @@ class PageFrame extends StatelessWidget {
 class _BackButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TopIcon(
-    tip: 'Back  Esc',
+    tip: '${context.l.commonBack}  Esc',
     onTap: () => Navigator.maybePop(context),
     child: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Rc.text),
   );

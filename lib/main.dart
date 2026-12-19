@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'l10n/l10n.dart';
 import 'model/store.dart';
 import 'platform/native.dart';
 import 'src/rust/frb_generated.dart';
@@ -36,10 +38,20 @@ class RustiumApp extends StatelessWidget {
     valueListenable: store.themeVersion,
     builder: (context, version, _) {
       SystemChrome.setSystemUIOverlayStyle(overlayStyle);
+      final lang = store.settings.language;
       return MaterialApp(
         title: 'Rustium Downloader',
         debugShowCheckedModeBanner: false,
         theme: rustiumTheme(),
+        locale: lang.isEmpty ? null : Locale(lang),
+        localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
+        supportedLocales: AppLocalizations.supportedLocales,
+        // Code with no BuildContext (formats, the store, notifications) reads the same words.
+        builder: (context, child) {
+          useWords(AppLocalizations.of(context));
+          store.wordsChanged();
+          return child!;
+        },
         home: _Reveal(child: Shell(store: store)),
       );
     },

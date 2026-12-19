@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 
 import '../format.dart' as f;
+import '../l10n/l10n.dart';
 import '../model/store.dart';
 import '../platform/native.dart';
 import 'job_page.dart';
@@ -26,31 +27,32 @@ class _Menu extends StatelessWidget {
   @override
   Widget build(BuildContext sheet) {
     final context = parent;
+    final l = sheet.l;
     final j = job;
     final engine = j.runner == Runner.engine;
     final media = j.kind == 'video' || j.kind == 'music' || j.kind == 'image';
     void close() => Navigator.of(sheet).pop();
     final items = <(String, String, String?, VoidCallback)>[
-      if (j.running || j.waiting) ('pause', 'Pause', 'Space', () => store.pause(j)),
-      if (j.paused || j.failed) (j.failed ? 'retry' : 'resume', j.failed ? 'Try again' : 'Resume', 'Space', () => store.resume(j)),
-      if (!j.finished && !j.forced) ('force', 'Force start', key('Mod+Enter'), () => store.forceStart(j)),
-      if (engine && !j.finished) ('speed', 'Speed limit', key('Mod+L'), () => openLimits(context, store, j)),
-      if (j.finished && media && Platform.isIOS) ('play', 'Play', key('Mod+P'), () => Native.play(j.path)),
-      if (j.finished && !Platform.isIOS) ('open', media ? 'Play or open' : 'Open', key('Mod+O'), () => Native.open(j.path)),
-      if (j.finished) ('upload', 'Send', key('Mod+Shift+S'), () => Native.share(j.path)),
-      if (j.finished && media && !Platform.isIOS) ('tv', 'Send to TV or computer', key('Mod+T'), () => go(context, TvPage(job: j))),
+      if (j.running || j.waiting) ('pause', l.commonPause, 'Space', () => store.pause(j)),
+      if (j.paused || j.failed) (j.failed ? 'retry' : 'resume', j.failed ? l.jobPageTryAgain : l.commonResume, 'Space', () => store.resume(j)),
+      if (!j.finished && !j.forced) ('force', l.jobPageForceStart, key('Mod+Enter'), () => store.forceStart(j)),
+      if (engine && !j.finished) ('speed', l.jobMenuSpeedLimit, key('Mod+L'), () => openLimits(context, store, j)),
+      if (j.finished && media && Platform.isIOS) ('play', l.jobPagePlay, key('Mod+P'), () => Native.play(j.path)),
+      if (j.finished && !Platform.isIOS) ('open', media ? l.jobMenuPlayOrOpen : l.commonOpen, key('Mod+O'), () => Native.open(j.path)),
+      if (j.finished) ('upload', l.commonSend, key('Mod+Shift+S'), () => Native.share(j.path)),
+      if (j.finished && media && !Platform.isIOS) ('tv', l.jobPageSendToTv, key('Mod+T'), () => go(context, TvPage(job: j))),
       if (j.url.isNotEmpty)
         (
           'link',
-          'Copy link',
+          l.jobMenuCopyLink,
           key('Mod+C'),
           () {
             Native.copy(j.url);
-            toast(context, 'Link copied');
+            toast(context, l.jobMenuLinkCopied);
           },
         ),
-      ('info', 'Details', 'Enter', () => go(context, JobPage(store: store, jobKey: j.key))),
-      ('trash', 'Remove', 'Delete', () => confirmRemove(context, store, j)),
+      ('info', l.jobMenuDetails, 'Enter', () => go(context, JobPage(store: store, jobKey: j.key))),
+      ('trash', l.commonRemove, 'Delete', () => confirmRemove(context, store, j)),
     ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
@@ -62,7 +64,7 @@ class _Menu extends StatelessWidget {
             title: j.name,
             subtitle: j.finished
                 ? f.size(j.total ?? j.done)
-                : '${f.percent(j.share)}  ·  ${j.total == null ? f.size(j.done) : '${f.size(j.done)} of ${f.size(j.total)}'}',
+                : '${f.percent(j.share)}  ·  ${j.total == null ? f.size(j.done) : l.jobPageDoneOfTotal(f.size(j.done), f.size(j.total))}',
           ),
           const SizedBox(height: 10),
           for (final (icon, label, shortcut, action) in items)
@@ -120,20 +122,20 @@ class _Limits extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SheetHead(title: 'Speed limit', subtitle: j.name),
+            SheetHead(title: context.l.jobMenuSpeedLimit, subtitle: j.name),
             const SizedBox(height: 12),
             WheelCard(
               icon: 'download',
-              title: 'Download limit',
-              note: 'How fast this download may come in',
+              title: context.l.jobPageDownloadLimit,
+              note: context.l.jobPageDownloadLimitNote,
               child: SpeedPicker(value: j.downLimit, onChanged: (v) => store.setLimits(j, down: v, up: j.upLimit)),
             ),
             if (j.source == 'torrent') ...[
               const SizedBox(height: 10),
               WheelCard(
                 icon: 'upload',
-                title: 'Upload limit',
-                note: 'While it downloads, the phone also sends pieces of this torrent to other people. This caps how fast it sends.',
+                title: context.l.jobPageUploadLimit,
+                note: context.l.jobPageUploadLimitNote,
                 child: SpeedPicker(value: j.upLimit, fallback: 500000, onChanged: (v) => store.setLimits(j, down: j.downLimit, up: v)),
               ),
             ],
@@ -153,24 +155,24 @@ Future<void> confirmRemove(BuildContext context, Store store, Job j, {bool leave
         borderRadius: BorderRadius.circular(14),
         side: BorderSide(color: Rc.lineStrong),
       ),
-      title: Text('Remove this download?', style: txt(16, weight: FontWeight.w600)),
+      title: Text(c.l.jobMenuRemoveTitle, style: txt(16, weight: FontWeight.w600)),
       content: Text(
-        j.finished ? 'Keep the file on the phone, or delete it too.' : 'The part downloaded so far is deleted.',
+        j.finished ? c.l.jobMenuRemoveKeepOrDelete : c.l.jobMenuRemovePartDeleted,
         style: txt(13, color: Rc.soft),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(c, 0),
-          child: Text('Cancel', style: txt(14, color: Rc.soft)),
+          child: Text(c.l.commonCancel, style: txt(14, color: Rc.soft)),
         ),
         if (j.finished)
           TextButton(
             onPressed: () => Navigator.pop(c, 1),
-            child: Text('Keep file', style: txt(14)),
+            child: Text(c.l.jobMenuKeepFile, style: txt(14)),
           ),
         TextButton(
           onPressed: () => Navigator.pop(c, 2),
-          child: Text(j.finished ? 'Delete file' : 'Remove', style: txt(14, color: Rc.red)),
+          child: Text(j.finished ? c.l.jobMenuDeleteFile : c.l.commonRemove, style: txt(14, color: Rc.red)),
         ),
       ],
     ),

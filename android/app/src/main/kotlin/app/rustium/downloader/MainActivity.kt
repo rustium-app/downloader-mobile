@@ -116,6 +116,11 @@ class MainActivity : FlutterActivity() {
                     shareImage(call.argument<ByteArray>("png") ?: ByteArray(0), call.argument<String>("name") ?: "rustium.png")
                     result.success(null)
                 }
+                "setLanguage" -> {
+                    Words.setLanguage(applicationContext, call.argument<String>("lang") ?: "")
+                    result.success(null)
+                }
+                "setWords" -> result.success(null)
                 "openWeb" -> {
                     val u = call.argument<String>("url") ?: ""
                     if (u.startsWith("https://")) runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }

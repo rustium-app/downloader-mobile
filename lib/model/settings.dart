@@ -29,6 +29,9 @@ class Settings {
   String limitMode = 'off';
   int limitValue = 5000000;
 
+  /// The app's language code ('' follows the phone).
+  String language = '';
+
   /// A random id made once per install, sent to a paired computer so it can tell phones apart.
   String phoneId = '';
 
@@ -55,6 +58,7 @@ class Settings {
       s.connections = (m['connections'] as num?)?.toInt() ?? 0;
       s.notifyDone = m['notifyDone'] as bool? ?? true;
       s.phoneId = m['phoneId'] as String? ?? '';
+      s.language = m['language'] as String? ?? '';
       s.maxActive = ((m['maxActive'] as num?)?.toInt() ?? 3).clamp(1, 10);
       s.connsPerNetwork = ((m['connsPerNetwork'] as num?)?.toInt() ?? 4).clamp(1, 16);
       s.limitMode = m['limitMode'] as String? ?? (s.overallDown > 0 ? 'all' : (s.defaultLimit > 0 ? 'each' : 'off'));
@@ -78,6 +82,7 @@ class Settings {
           'connections': connections,
           'notifyDone': notifyDone,
           'phoneId': phoneId,
+          'language': language,
           'maxActive': maxActive,
           'connsPerNetwork': connsPerNetwork,
           'limitMode': limitMode,

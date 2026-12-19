@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../format.dart' as f;
+import '../l10n/l10n.dart';
 import 'theme.dart';
 
 /// A speed history drawn as a bundle of thin glowing filaments (the flowing light of the
@@ -80,7 +81,7 @@ class FilamentPainter extends CustomPainter {
         )..layout();
         tp.paint(canvas, Offset(0, y - tp.height / 2));
       }
-      final (t0, t1, t2) = times ?? ('1 min ago', '30 s', 'Now');
+      final (t0, t1, t2) = times ?? (t.agoMinutes(1), t.durationSeconds(30), t.chartNow);
       for (final (label, x) in [(t0, area.left), (t1, area.left + area.width / 2), (t2, area.right)]) {
         final tp = TextPainter(
           text: TextSpan(
