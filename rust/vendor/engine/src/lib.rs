@@ -10,6 +10,7 @@ mod details;
 mod download;
 mod engine;
 mod limit;
+pub mod log;
 mod net;
 mod snapshot;
 mod speed;
@@ -36,6 +37,15 @@ macro_rules! debug {
     };
 }
 pub(crate) use debug;
+
+macro_rules! note {
+    ($($arg:tt)*) => {{
+        let text = format!($($arg)*);
+        $crate::debug!("{text}");
+        $crate::log::line(&text);
+    }};
+}
+pub(crate) use note;
 
 /// Locks a mutex, recovering the data if a panicking thread poisoned it.
 pub(crate) fn lock<T>(m: &std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {

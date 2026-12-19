@@ -258,7 +258,7 @@ class SpeedCard extends StatelessWidget {
                   logo,
                   const SizedBox(height: 12),
                   chip,
-                  Padding(padding: const EdgeInsets.only(top: 4), child: OverflowBox(maxWidth: format.width, child: light)),
+                  Padding(padding: const EdgeInsets.only(top: 4), child: SizedBox(height: 56, child: OverflowBox(minWidth: format.width, maxWidth: format.width, child: light))),
                   Text(label, style: const TextStyle(color: _soft, fontSize: 14)),
                   const SizedBox(height: 2),
                   figure,
@@ -275,7 +275,7 @@ class SpeedCard extends StatelessWidget {
                 logo,
                 const SizedBox(height: 8),
                 chip,
-                OverflowBox(maxWidth: format.width, child: light),
+                SizedBox(height: 64, child: OverflowBox(minWidth: format.width, maxWidth: format.width, child: light)),
                 Text(label, style: const TextStyle(color: _soft, fontSize: 12)),
                 figure,
                 if (rows.isNotEmpty) ...[

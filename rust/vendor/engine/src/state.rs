@@ -331,6 +331,12 @@ impl Shared {
 
     /// The URL to fetch and the download's settings, if this run is still current and the
     /// download is not already done.
+    pub(crate) fn received(&self, id: DownloadId) -> Option<u64> {
+        let list = lock(&self.list);
+        let e = list.entries.iter().find(|e| e.id == id)?;
+        e.live.as_ref().map(|l| lock(&l.state).downloaded())
+    }
+
     pub(crate) fn job(&self, id: DownloadId, gen: u64) -> Option<(String, Arc<Tuning>)> {
         let list = lock(&self.list);
         let e = list.entries.iter().find(|e| e.id == id && e.gen == gen)?;
@@ -355,35 +361,63 @@ impl Shared {
 
     /// Records what the probe found and, the first time, picks the final file name and a path
     /// no other file or download uses. Returns the target path.
-    pub(crate) fn settle(&self, id: DownloadId, gen: u64, probe: &Probe, resumable: bool) -> Option<PathBuf> {
-        let path = {
-            let mut list = lock(&self.list);
-            let idx = list.entries.iter().position(|e| e.id == id && e.gen == gen)?;
-            if !list.entries[idx].name_decided {
-                let original = Url::parse(&list.entries[idx].url).ok();
-                let raw = probe
-                    .name
-                    .clone()
-                    .or_else(|| naming::from_url(&probe.final_url))
-                    .or_else(|| original.as_ref().and_then(naming::from_url))
-                    .unwrap_or_else(|| FALLBACK_NAME.to_string());
-                let name = naming::sanitize(&raw);
-                let reserved: Vec<PathBuf> = list
-                    .entries
-                    .iter()
-                    .filter(|e| e.id != id && e.name_decided && e.state != DownloadState::Completed)
-                    .map(|e| e.path.clone())
-                    .collect();
-                let path = naming::unique_path(&self.config.download_dir, &name, |p| {
+    ///
+    /// The disk is checked with the download list unlocked: the window reads the list four
+    /// times a second, and a slow, sleeping or network drive must never hold it up.
+    pub(crate) async fn settle(self: &Arc<Self>, id: DownloadId, gen: u64, probe: &Probe, resumable: bool) -> Option<PathBuf> {
+        for attempt in 0..3 {
+            let wanted = {
+                let list = lock(&self.list);
+                let e = list.entries.iter().find(|e| e.id == id && e.gen == gen)?;
+                if e.name_decided {
+                    None
+                } else {
+                    let original = Url::parse(&e.url).ok();
+                    let raw = probe
+                        .name
+                        .clone()
+                        .or_else(|| naming::from_url(&probe.final_url))
+                        .or_else(|| original.as_ref().and_then(naming::from_url))
+                        .unwrap_or_else(|| FALLBACK_NAME.to_string());
+                    let reserved: Vec<PathBuf> = list
+                        .entries
+                        .iter()
+                        .filter(|e| e.id != id && e.name_decided && e.state != DownloadState::Completed)
+                        .map(|e| e.path.clone())
+                        .collect();
+                    Some((naming::sanitize(&raw), reserved))
+                }
+            };
+            let Some((name, reserved)) = wanted else { break };
+            let me = self.clone();
+            let path = tokio::task::spawn_blocking(move || {
+                naming::unique_path(&me.config.download_dir, &name, |p| {
                     naming::free_on_disk(p) && !reserved.iter().any(|r| same_path(r, p))
-                });
-                let e = &mut list.entries[idx];
-                e.file_name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or(name);
+                })
+            })
+            .await
+            .ok()?;
+            let mut list = lock(&self.list);
+            // Another download may have taken the same name meanwhile: look again (the last
+            // try keeps what it found; the disk check still holds).
+            let taken = list.entries.iter().any(|e| {
+                e.id != id && e.name_decided && e.state != DownloadState::Completed && same_path(&e.path, &path)
+            });
+            if taken && attempt < 2 {
+                continue;
+            }
+            let e = list.entries.iter_mut().find(|e| e.id == id && e.gen == gen)?;
+            if !e.name_decided {
+                e.file_name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
                 e.kind = naming::file_kind(&e.file_name);
                 e.path = path;
                 e.name_decided = true;
             }
-            let e = &mut list.entries[idx];
+            break;
+        }
+        let path = {
+            let mut list = lock(&self.list);
+            let e = list.entries.iter_mut().find(|e| e.id == id && e.gen == gen)?;
             e.total = probe.total;
             e.resumable = resumable;
             e.final_url = Some(probe.final_url.to_string());

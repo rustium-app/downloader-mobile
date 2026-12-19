@@ -15,7 +15,9 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio_util::sync::CancellationToken;
 
-/// A connection that receives nothing for this long is dropped and retried.
+/// A connection that receives nothing for this long is dropped and retried. Long enough for a
+/// server or network that pauses for a while and then carries on (a free connection takes
+/// over a stuck one's bytes much sooner; see sched.rs).
 const STALL_TIMEOUT: Duration = Duration::from_secs(20);
 /// How often an idle connection looks for work it could take over.
 const IDLE_POLL: Duration = Duration::from_millis(300);
@@ -23,7 +25,8 @@ const IDLE_POLL: Duration = Duration::from_millis(300);
 const WRITE_CHUNK: usize = 512 * 1024;
 /// ...or after this long, so a slow connection's bytes still reach the disk promptly.
 const MAX_BUFFER_AGE: Duration = Duration::from_millis(500);
-/// Failed requests in a row before a connection gives up (its network then rests a while).
+// Failed requests in a row before a connection gives up (its network then rests a while):
+// 8 on phones (the desktop lets the user choose).
 pub(crate) const MAX_FAILURES: u32 = 8;
 const BACKOFF_BASE: Duration = Duration::from_secs(1);
 const BACKOFF_MAX: Duration = Duration::from_secs(15);
@@ -42,6 +45,12 @@ pub(crate) enum Exit {
 
 /// Other connections received data this recently: the server is serving, just not this one.
 const OTHERS_SERVED_WITHIN: Duration = Duration::from_secs(3);
+/// This connection received data this recently itself: a "too many" answer is most likely about
+/// its own stream that just ended (servers free a slot only when they notice the close), so it
+/// waits once and asks again instead of closing.
+const OWN_STREAM_GRACE: Duration = Duration::from_secs(3);
+/// How long it waits then: long enough for the server to notice the close.
+const OWN_STREAM_WAIT: Duration = Duration::from_millis(400);
 /// Longest wait between retries when a busy server asks for longer.
 const MAX_BUSY_WAIT: Duration = Duration::from_secs(60);
 
@@ -90,18 +99,24 @@ impl Drop for FlowRecord<'_> {
     }
 }
 
+/// `retire`: finish the piece in hand, then close instead of taking more.
 pub(crate) async fn run(
     live: Arc<Live>,
     file: Arc<File>,
     net: NetHandle,
     worker: u64,
     cancel: CancellationToken,
+    retire: CancellationToken,
 ) -> Exit {
     let _flow = FlowRecord::new(&live, worker, &net);
     let mut meter = Meter::new();
     let mut failures = 0u32;
+    // When this connection last received data, and whether it already waited out a refusal
+    // since then.
+    let mut served_at: Option<Instant> = None;
+    let mut waited_busy = false;
     loop {
-        if cancel.is_cancelled() {
+        if cancel.is_cancelled() || retire.is_cancelled() {
             return Exit::Cancelled;
         }
         let claim = {
@@ -114,6 +129,7 @@ pub(crate) async fn run(
         let Some(a) = claim else {
             tokio::select! {
                 _ = cancel.cancelled() => return Exit::Cancelled,
+                _ = retire.cancelled() => return Exit::Cancelled,
                 _ = live.notify.notified() => {}
                 _ = tokio::time::sleep(IDLE_POLL) => {}
             }
@@ -135,11 +151,20 @@ pub(crate) async fn run(
 
         if got > 0 {
             failures = 0;
+            served_at = Some(Instant::now());
+            waited_busy = false;
         }
         match &result {
             Ok(()) => crate::debug!("w{worker} {} block {}..{} done, {got} bytes", net.id.0, a.start, a.end),
+            // The first error in a row, and every fourth after it, go to the local log.
+            Err(Fail::Net(e)) if failures.is_multiple_of(4) => crate::note!(
+                "connection {worker} on {}: {} after {}",
+                crate::log::net(&net.id),
+                e.message(),
+                crate::log::size(got)
+            ),
             Err(Fail::Net(e)) => crate::debug!("w{worker} {} error after {got} bytes: {}", net.id.0, e.message()),
-            Err(Fail::Disk(m)) => crate::debug!("w{worker} disk error: {m}"),
+            Err(Fail::Disk(m)) => crate::note!("connection {worker}: disk error: {m}"),
             Err(Fail::Cancelled) => {}
         }
         match result {
@@ -154,10 +179,15 @@ pub(crate) async fn run(
                         st.connections > 0
                             && st.last_data.is_some_and(|t| t.elapsed() < OTHERS_SERVED_WITHIN)
                     };
-                    if others_served {
+                    let own_stream = !waited_busy && served_at.is_some_and(|t| t.elapsed() < OWN_STREAM_GRACE);
+                    if own_stream {
+                        waited_busy = true;
+                        wait = OWN_STREAM_WAIT;
+                    } else if others_served {
                         return Exit::Refused;
+                    } else {
+                        wait = wait.max(after.unwrap_or_default()).min(MAX_BUSY_WAIT);
                     }
-                    wait = wait.max(after.unwrap_or_default()).min(MAX_BUSY_WAIT);
                 }
                 failures += 1;
                 if failures >= MAX_FAILURES {
@@ -172,36 +202,65 @@ pub(crate) async fn run(
     }
 }
 
-/// Received bytes waiting to be written at `off`.
+/// A write running on a blocking thread; it hands its buffer back for reuse.
+type WriteTask = tokio::task::JoinHandle<std::io::Result<Vec<u8>>>;
+
+/// Received bytes waiting to be written at `off`, and the batch before them being written.
+/// At most one write is in flight, so reading the next batch overlaps writing this one (a
+/// connection no longer waits for the disk between reads) while the disk still holds the pace.
 struct Pending {
     buf: Vec<u8>,
     off: u64,
     since: Instant,
+    /// The write under way: its task, offset and length.
+    writing: Option<(WriteTask, u64, u64)>,
+    /// An empty buffer to fill next (the one the last write gave back).
+    spare: Vec<u8>,
 }
 
 impl Pending {
-    async fn flush(&mut self, live: &Live, file: &Arc<File>) -> Result<(), Fail> {
+    fn new(off: u64) -> Self {
+        Self { buf: Vec::with_capacity(64 * 1024), off, since: Instant::now(), writing: None, spare: Vec::new() }
+    }
+
+    /// Starts writing what is buffered (after the write before it has finished).
+    async fn start(&mut self, live: &Live, file: &Arc<File>) -> Result<(), Fail> {
+        self.finish(live).await?;
         self.since = Instant::now();
         if self.buf.is_empty() {
             return Ok(());
         }
-        let data = std::mem::take(&mut self.buf);
+        let data = std::mem::replace(&mut self.buf, std::mem::take(&mut self.spare));
         let (len, off, f) = (data.len() as u64, self.off, file.clone());
-        // Always awaited to the end: a write must never outlive its connection.
-        let res = tokio::task::spawn_blocking(move || write_all_at(&f, &data, off).map(|()| data)).await;
+        self.off += len;
+        let task = tokio::task::spawn_blocking(move || write_all_at(&f, &data, off).map(|()| data));
+        self.writing = Some((task, off, len));
+        Ok(())
+    }
+
+    /// Waits for the write under way, if any, and books its bytes as done.
+    async fn finish(&mut self, live: &Live) -> Result<(), Fail> {
+        let Some((task, off, len)) = self.writing.take() else { return Ok(()) };
+        let res = task.await;
         let mut st = lock(&live.state);
         st.inflight = st.inflight.saturating_sub(len);
         match res {
             Ok(Ok(mut data)) => {
                 st.sched.record_written(off, off + len);
-                self.off += len;
                 data.clear();
-                self.buf = data;
+                self.spare = data;
                 Ok(())
             }
             Ok(Err(e)) => Err(Fail::Disk(format!("Cannot write the file: {e}"))),
             Err(e) => Err(Fail::Disk(format!("Write failed: {e}"))),
         }
+    }
+
+    /// Writes everything and waits for it. Always called before a connection lets go of its
+    /// work: a write must never outlive its connection.
+    async fn flush(&mut self, live: &Live, file: &Arc<File>) -> Result<(), Fail> {
+        self.start(live, file).await?;
+        self.finish(live).await
     }
 }
 
@@ -269,8 +328,9 @@ async fn fetch(
     };
     check_response(live, a, &fetched.resp)?;
 
+    let stall = STALL_TIMEOUT;
     let mut body = fetched.resp.into_body();
-    let mut pending = Pending { buf: Vec::with_capacity(64 * 1024), off: a.start, since: Instant::now() };
+    let mut pending = Pending::new(a.start);
     loop {
         let frame = tokio::select! {
             biased;
@@ -282,7 +342,7 @@ async fn fetch(
                 pending.flush(live, file).await?;
                 return Ok(());
             }
-            f = tokio::time::timeout(STALL_TIMEOUT, body.frame()) => f,
+            f = tokio::time::timeout(stall, body.frame()) => f,
         };
         let data = match frame {
             Err(_) => {
@@ -335,7 +395,7 @@ async fn fetch(
             return Ok(());
         }
         if pending.buf.len() >= WRITE_CHUNK || now.duration_since(pending.since) >= MAX_BUFFER_AGE {
-            pending.flush(live, file).await?;
+            pending.start(live, file).await?;
         }
         // Speed limits: hold off reading, and the server slows down to match.
         let wait = live.throttle(keep);

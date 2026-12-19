@@ -3,8 +3,9 @@
 
 use super::http::FetchError;
 use super::probe::{probe, Probe};
+use super::ramp::{self, NetNow, Ramp, Tick};
 use super::ranges::RangeSet;
-use super::sched::{segment_size, Sched};
+use super::sched::{segment_size, Sched, STUCK_AFTER};
 use super::sidecar::{self, Sidecar};
 use super::{file, naming, worker, Live};
 use crate::config::MAX_TOTAL_CONNECTIONS;
@@ -14,7 +15,6 @@ use crate::net::NetHandle;
 use crate::speed::jitter;
 use crate::state::Shared;
 use crate::types::{DownloadId, DownloadState, NetworkId};
-use std::collections::HashMap;
 use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -26,19 +26,18 @@ use url::Url;
 
 const TICK: Duration = Duration::from_millis(250);
 const SIDECAR_EVERY: Duration = Duration::from_secs(2);
-/// A network whose connection gave up gets no new ones for this long.
-const NETWORK_COOLDOWN: Duration = Duration::from_secs(20);
 /// Errors and no new byte for this long fail the download.
 const NO_PROGRESS_LIMIT: Duration = Duration::from_secs(120);
 /// Fatal answers (404, 403...) in a row that fail the download.
 const FATAL_STREAK_LIMIT: u32 = 3;
 const PROBE_ATTEMPTS: u32 = 5;
+/// The first question goes to the best network; each next network joins in this much later,
+/// so a network that leads nowhere costs this long, not a timeout.
+const PROBE_STAGGER: Duration = Duration::from_millis(700);
 const STOP_TIMEOUT: Duration = Duration::from_secs(10);
-/// After a server refused a network's extra connection, how long before it may try one more.
-const REFUSAL_RECOVER: Duration = Duration::from_secs(60);
-
-/// Connections each network runs: the configured count, within 16 in total. A count the
-/// user chose is for the whole download, shared out between the networks.
+/// Most connections each network may run: the configured count, within 16 in total. A count
+/// the user chose is for the whole download, shared out between the networks. How many run is
+/// the ramp's decision (see ramp.rs): one to start, more while they make it faster.
 fn per_network(shared: &Shared, tuning: &Tuning, networks: usize) -> usize {
     let networks = networks.max(1);
     match tuning.connections() {
@@ -66,8 +65,18 @@ enum End {
 struct Conn {
     net: NetworkId,
     epoch: u64,
+    worker: u64,
     cancel: CancellationToken,
+    /// Set: it finishes the piece in hand, then closes.
+    retire: CancellationToken,
     join: JoinHandle<worker::Exit>,
+}
+
+impl Conn {
+    /// Counts toward its network's connections (not closing, not on its way out).
+    fn counts(&self) -> bool {
+        !self.cancel.is_cancelled() && !self.retire.is_cancelled()
+    }
 }
 
 pub(crate) async fn run(
@@ -81,33 +90,67 @@ pub(crate) async fn run(
     if let Some(prev) = prev {
         let _ = prev.await;
     }
+    let started = Instant::now();
     let outcome = drive(&shared, id, gen, &cancel).await;
+    let secs = started.elapsed().as_secs_f64();
+    match &outcome {
+        Outcome::Completed(_) => {
+            let size = shared.received(id).unwrap_or(0);
+            crate::note!(
+                "download {} finished: {} in {secs:.1} s ({}/s)",
+                id.0,
+                crate::log::size(size),
+                crate::log::size((size as f64 / secs.max(0.001)) as u64)
+            );
+        }
+        Outcome::Failed(m) => crate::note!("download {} failed after {secs:.1} s: {m}", id.0),
+        Outcome::Cancelled => crate::note!("download {} stopped after {secs:.1} s", id.0),
+    }
     shared.finish_run(id, gen, &cancel, outcome);
 }
 
+/// Asks every usable network what the URL serves, the best one first and each next one
+/// PROBE_STAGGER later; the first answer wins, and the download starts on that network.
 async fn probe_with_retries(
     shared: &Shared,
     url: &Url,
     cancel: &CancellationToken,
-) -> Result<Probe, Outcome> {
+) -> Result<(Probe, NetworkId), Outcome> {
     let mut last = String::from("Could not reach the server");
     for attempt in 0..PROBE_ATTEMPTS {
-        // Rotate networks between attempts: one that cannot reach the server should not decide.
-        let nets = shared.usable_networks();
-        let Some(net) = nets.get(attempt as usize % nets.len().max(1)) else { break };
-        let res = tokio::select! {
-            _ = cancel.cancelled() => return Err(Outcome::Cancelled),
-            r = probe(&net.client, url) => r,
-        };
+        let mut nets = shared.usable_networks();
+        if nets.is_empty() {
+            break;
+        }
+        // Each round starts on another network: one that cannot reach the server should not decide.
+        let first = attempt as usize % nets.len();
+        nets.rotate_left(first);
+        let mut asks = tokio::task::JoinSet::new();
+        for (i, net) in nets.into_iter().enumerate() {
+            let url = url.clone();
+            asks.spawn(async move {
+                tokio::time::sleep(PROBE_STAGGER * i as u32).await;
+                (net.id, probe(&net.client, &url).await)
+            });
+        }
         let mut wait = jitter(worker::backoff(attempt + 1));
-        match res {
-            Ok(p) => return Ok(p),
-            Err(FetchError::Fatal(m)) => return Err(Outcome::Failed(m)),
-            Err(FetchError::Busy(m, after)) => {
-                wait = wait.max(after.unwrap_or_default());
-                last = m;
+        loop {
+            let next = tokio::select! {
+                _ = cancel.cancelled() => return Err(Outcome::Cancelled),
+                n = asks.join_next() => n,
+            };
+            match next {
+                // Dropping `asks` stops the questions still out.
+                Some(Ok((net, Ok(p)))) => return Ok((p, net)),
+                Some(Ok((_, Err(FetchError::Fatal(m))))) => return Err(Outcome::Failed(m)),
+                Some(Ok((_, Err(FetchError::Busy(m, after))))) => {
+                    wait = wait.max(after.unwrap_or_default());
+                    last = m;
+                }
+                Some(Ok((_, Err(FetchError::Transient(m))))) => last = m,
+                Some(Err(_)) => {}
+                None => break,
             }
-            Err(FetchError::Transient(m)) => last = m,
         }
         tokio::select! {
             _ = cancel.cancelled() => return Err(Outcome::Cancelled),
@@ -137,18 +180,25 @@ async fn drive(shared: &Arc<Shared>, id: DownloadId, gen: u64, cancel: &Cancella
         Ok(u) => u,
         Err(e) => return Outcome::Failed(format!("Invalid URL: {e}")),
     };
-    let probe = match probe_with_retries(shared, &url, cancel).await {
+    let (probe, answered) = match probe_with_retries(shared, &url, cancel).await {
         Ok(p) => p,
         Err(o) => return o,
     };
     let resumable = probe.ranges && probe.total.is_some();
-    let Some(target) = shared.settle(id, gen, &probe, resumable) else { return Outcome::Cancelled };
+    crate::note!(
+        "download {} from {}: {}, {}",
+        id.0,
+        crate::log::host(&url),
+        probe.total.map_or_else(|| "size unknown".to_string(), crate::log::size),
+        if resumable { "ranges" } else { "no ranges, one connection" }
+    );
+    let Some(target) = shared.settle(id, gen, &probe, resumable).await else { return Outcome::Cancelled };
     let part = naming::part_path(&target);
     let side = naming::sidecar_path(&target);
     let total = probe.total;
-    // One segment per connection the download starts with (IDM-style).
-    let networks = shared.usable_networks().len();
-    let conns = if resumable { per_network(shared, &tuning, networks) * networks } else { 1 };
+    // The download starts on one connection, so the file starts as one segment; connections
+    // that join later split it (IDM-style dynamic segmentation).
+    let conns = 1;
     let mut meta = Sidecar::new(
         probe.final_url.to_string(),
         total.unwrap_or(0),
@@ -178,10 +228,11 @@ async fn drive(shared: &Arc<Shared>, id: DownloadId, gen: u64, cancel: &Cancella
         write_sidecar(&live, &side, &mut meta).await;
     }
 
-    let end = supervise(shared, &live, &file, cancel, resumable, &side, &mut meta).await;
+    let end = supervise(shared, id, &live, &file, cancel, resumable, &side, &mut meta, answered).await;
     match end {
         End::Complete => {
             let total = lock(&live.state).sched.total().unwrap_or(0);
+            let writing = Instant::now();
             let done = tokio::task::spawn_blocking(move || -> std::io::Result<PathBuf> {
                 file.set_len(total)?;
                 file.sync_all()?;
@@ -191,6 +242,8 @@ async fn drive(shared: &Arc<Shared>, id: DownloadId, gen: u64, cancel: &Cancella
                 Ok(dest)
             })
             .await;
+            // Antivirus scanners and slow drives show here: the log says how long it took.
+            crate::note!("download {}: file written out and named in {} ms", id.0, writing.elapsed().as_millis());
             match done {
                 Ok(Ok(path)) => Outcome::Completed(path),
                 Ok(Err(e)) => Outcome::Failed(format!("Cannot finish the file: {e}")),
@@ -231,27 +284,110 @@ fn verdict(live: &Live) -> Option<End> {
     None
 }
 
+/// Writes a ramp decision to the log (network ids are adapter ids, not names or addresses).
+fn note_event(id: DownloadId, e: &ramp::Event) {
+    match e {
+        ramp::Event::Step { net, from, to } => {
+            crate::note!("download {}: network {}: trying {from} -> {to} connections", id.0, crate::log::net(net))
+        }
+        ramp::Event::Kept { net, conns, speed } => crate::note!(
+            "download {}: network {}: {conns} connections kept, {}/s",
+            id.0,
+            crate::log::net(net),
+            crate::log::size(*speed)
+        ),
+        ramp::Event::Undone { net, conns, hurt } => crate::note!(
+            "download {}: network {}: more {}, back to {conns}",
+            id.0,
+            crate::log::net(net),
+            if *hurt { "made it slower" } else { "did not help" }
+        ),
+        ramp::Event::Dropped { net, why, rest } => crate::note!(
+            "download {}: network {} left out for {} s: {why}",
+            id.0,
+            crate::log::net(net),
+            rest.as_secs()
+        ),
+    }
+}
+
 fn spawn_conn(live: &Arc<Live>, file: &Arc<File>, net: &NetHandle, parent: &CancellationToken) -> Conn {
     static NEXT_WORKER: AtomicU64 = AtomicU64::new(1);
     let id = NEXT_WORKER.fetch_add(1, Ordering::Relaxed);
-    let cancel = parent.child_token();
-    let join = tokio::spawn(worker::run(live.clone(), file.clone(), net.clone(), id, cancel.clone()));
-    Conn { net: net.id.clone(), epoch: net.epoch, cancel, join }
+    let (cancel, retire) = (parent.child_token(), CancellationToken::new());
+    let join =
+        tokio::spawn(worker::run(live.clone(), file.clone(), net.clone(), id, cancel.clone(), retire.clone()));
+    Conn { net: net.id.clone(), epoch: net.epoch, worker: id, cancel, retire, join }
 }
 
+fn alive_on(conns: &[Conn], net: &NetworkId) -> usize {
+    conns.iter().filter(|c| &c.net == net && c.counts()).count()
+}
+
+/// Closes `n` of `net`'s connections: those holding no work first, then the slowest (the
+/// fastest has the most of the line; one left alone would have to win it back). With `lazy`,
+/// busy ones finish their piece first instead of closing at once.
+fn close_some(conns: &[Conn], live: &Live, net: &NetworkId, n: usize, lazy: bool) {
+    let mut st = lock(&live.state);
+    let speeds: Vec<(u64, u64)> =
+        st.per_conn.iter_mut().filter(|c| c.open).map(|c| (c.worker, c.meter.rate())).collect();
+    let speed = |w: u64| speeds.iter().find(|(k, _)| *k == w).map_or(0, |(_, s)| *s);
+    let open: Vec<&Conn> = conns.iter().filter(|c| &c.net == net && c.counts()).collect();
+    let (free, mut busy): (Vec<&Conn>, Vec<&Conn>) = open.into_iter().partition(|c| !st.sched.holding(c.worker));
+    let mut left = n;
+    for c in free.iter().rev().take(left) {
+        c.cancel.cancel();
+        left -= 1;
+    }
+    if lazy {
+        // The slowest finish their piece and close; free faster ones take over what they
+        // have left.
+        busy.sort_by_key(|c| speed(c.worker));
+        for c in busy.iter().take(left) {
+            c.retire.cancel();
+        }
+    } else {
+        busy.sort_by_key(|c| speed(c.worker));
+        for c in busy.iter().take(left) {
+            c.cancel.cancel();
+        }
+    }
+}
+
+/// What the ramp needs from this tick: bytes and fresh connections per usable network, bytes
+/// left, and whether a connection is stuck with nobody free to take over.
+fn observe(live: &Live, usable: &[NetHandle], conns: &[Conn], now: Instant) -> (Vec<NetNow>, Option<u64>, bool) {
+    let st = lock(&live.state);
+    let nets = usable
+        .iter()
+        .map(|n| NetNow {
+            id: n.id.clone(),
+            bytes: st.per_net.iter().find(|s| s.id == n.id).map_or(0, |s| s.bytes),
+            fresh: st.per_conn.iter().filter(|c| c.open && c.net == n.id && c.bytes == 0).count(),
+        })
+        .collect();
+    let left = st.sched.total().map(|t| t.saturating_sub(st.sched.downloaded()));
+    let free = conns.iter().any(|c| c.counts() && !st.sched.holding(c.worker));
+    let stuck = !free && !st.sched.stuck_cursors(now, STUCK_AFTER).is_empty();
+    (nets, left, stuck)
+}
+
+#[allow(clippy::too_many_arguments)]
 async fn supervise(
     shared: &Shared,
+    id: DownloadId,
     live: &Arc<Live>,
     file: &Arc<File>,
     cancel: &CancellationToken,
     resumable: bool,
     side: &Path,
     meta: &mut Sidecar,
+    first: NetworkId,
 ) -> End {
+    // Spawn order is kept: the newest connections are the first to close.
     let mut conns: Vec<Conn> = Vec::new();
-    let mut cooldown: HashMap<NetworkId, Instant> = HashMap::new();
-    // Networks a server refused extra connections on: the most they may run now, and since when.
-    let mut limits: HashMap<NetworkId, (usize, Instant)> = HashMap::new();
+    let mut ramp = Ramp::new(first);
+    let mut most = 0usize;
     let mut last_flush = Instant::now();
     let mut tick = tokio::time::interval(TICK);
     tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
@@ -261,70 +397,82 @@ async fn supervise(
             _ = cancel.cancelled() => break End::Cancelled,
             _ = tick.tick() => {}
         }
+        let now = Instant::now();
 
-        // Reap connections that ended. A network whose connection gave up rests a while; one
-        // the server refused a connection on keeps the ones it has left (as Plexo does).
+        // Reap connections that ended. A network whose connection gave up rests; one the server
+        // refused a connection on keeps the ones it has left (as Plexo does).
         let mut i = 0;
         while i < conns.len() {
-            if conns[i].join.is_finished() {
-                let c = conns.swap_remove(i);
-                match c.join.await {
-                    Ok(worker::Exit::Exhausted) => {
-                        cooldown.insert(c.net, Instant::now() + NETWORK_COOLDOWN);
-                    }
-                    Ok(worker::Exit::Refused) => {
-                        let left = conns.iter().filter(|o| o.net == c.net && !o.cancel.is_cancelled()).count();
-                        crate::debug!("server refused a connection on {}: keeping {}", c.net.0, left.max(1));
-                        limits.insert(c.net, (left.max(1), Instant::now()));
-                    }
-                    _ => {}
-                }
-            } else {
+            if !conns[i].join.is_finished() {
                 i += 1;
+                continue;
+            }
+            let c = conns.remove(i);
+            match c.join.await {
+                Ok(worker::Exit::Exhausted) => {
+                    if let Some(e) = ramp.failed(&c.net, now) {
+                        note_event(id, &e);
+                    }
+                }
+                Ok(worker::Exit::Refused) => {
+                    let left = alive_on(&conns, &c.net);
+                    crate::note!("download {}: the server refused a connection: keeping {}", id.0, left.max(1));
+                    ramp.refused(&c.net, left, now);
+                }
+                _ => {}
             }
         }
         if let Some(end) = verdict(live) {
             break end;
         }
 
-        // Retire connections on networks that went away, were disabled or changed address.
+        // A connection on its way out that is stuck would hold its piece until it times out:
+        // it closes now, and its piece waits for the next free connection.
+        {
+            let st = lock(&live.state);
+            for c in conns.iter().filter(|c| c.retire.is_cancelled() && !c.cancel.is_cancelled()) {
+                if st.sched.stuck(c.worker, now, STUCK_AFTER) {
+                    c.cancel.cancel();
+                }
+            }
+        }
+
+        // Close connections on networks that went away, were disabled or changed address.
         let usable = shared.usable_networks();
         for c in &conns {
             if !usable.iter().any(|n| n.id == c.net && n.epoch == c.epoch) {
                 c.cancel.cancel();
             }
         }
-        let now = Instant::now();
-        let ready: Vec<&NetHandle> =
-            usable.iter().filter(|n| cooldown.get(&n.id).is_none_or(|t| *t <= now)).collect();
 
-        if live.ranges {
-            // Every network gets its share of connections; one plugged in mid-download joins here.
-            let per_net = per_network(shared, &live.tuning, usable.len());
-            // A refused network may try one more connection each REFUSAL_RECOVER.
-            limits.retain(|_, (limit, since)| {
-                if now.duration_since(*since) >= REFUSAL_RECOVER {
-                    *limit += 1;
-                    *since = now;
-                }
-                *limit < per_net
-            });
-            for n in ready {
-                let target = limits.get(&n.id).map_or(per_net, |(l, _)| (*l).min(per_net));
-                let alive = conns.iter().filter(|c| c.net == n.id && !c.cancel.is_cancelled()).count();
-                for _ in alive..target {
-                    conns.push(spawn_conn(live, file, n, cancel));
-                }
-                // Fewer wanted than are open (the user lowered the count): close the extra ones.
-                let open = conns.iter().filter(|c| c.net == n.id && !c.cancel.is_cancelled());
-                open.skip(target).for_each(|c| c.cancel.cancel());
+        // How many each network runs: the ramp's call. Without ranges, one in all.
+        let (nets, left, stuck) = observe(live, &usable, &conns, now);
+        let (per_net, max_total) = if live.ranges {
+            (per_network(shared, &live.tuning, usable.len()), MAX_TOTAL_CONNECTIONS)
+        } else {
+            (1, 1)
+        };
+        let t = Tick { now, nets: &nets, max_per_net: per_net, max_total, left, stuck };
+        // Networks where more connections only did not help: the extra ones finish their piece.
+        let mut lazy: Vec<NetworkId> = Vec::new();
+        for e in ramp.tick(&t) {
+            if let ramp::Event::Undone { net, hurt: false, .. } = &e {
+                lazy.push(net.clone());
             }
-        } else if !conns.iter().any(|c| !c.cancel.is_cancelled()) {
-            // No ranges: one connection, on the best network that is ready.
-            if let Some(n) = ready.first() {
+            note_event(id, &e);
+        }
+        for n in &usable {
+            let target = ramp.target(&n.id);
+            let alive = alive_on(&conns, &n.id);
+            for _ in alive..target {
                 conns.push(spawn_conn(live, file, n, cancel));
             }
+            if alive > target {
+                close_some(&conns, live, &n.id, alive - target, lazy.contains(&n.id));
+            }
         }
+
+        most = most.max(conns.iter().filter(|c| !c.cancel.is_cancelled()).count());
 
         if resumable && last_flush.elapsed() >= SIDECAR_EVERY {
             write_sidecar(live, side, meta).await;
@@ -332,6 +480,7 @@ async fn supervise(
         }
     };
 
+    crate::note!("download {}: at most {most} connections at once", id.0);
     // Stop every connection; each writes out what it holds before it exits.
     for c in &conns {
         c.cancel.cancel();

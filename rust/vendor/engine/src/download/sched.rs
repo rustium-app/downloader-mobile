@@ -29,7 +29,15 @@ const STEAL_AFTER: Duration = Duration::from_secs(3);
 const SPLIT_AFTER: Duration = Duration::from_secs(1);
 /// A holder that delivered nothing for this long counts as speed 0.
 const QUIET_AFTER: Duration = Duration::from_secs(2);
+/// A holder that delivered nothing for this long is stuck: a free connection takes over all
+/// it has left.
+pub(crate) const STUCK_AFTER: Duration = Duration::from_secs(3);
 const MAX_STEALS: u8 = 2;
+/// A connection reaching the end of its slot reads on through bytes already done, up to this
+/// much, to take over the waiting piece after them: cheaper than a new request (on a far
+/// server one costs a second or more, and some servers refuse the new one at first). More
+/// than this would cost as much as the request it saves.
+const CARRY_THROUGH: u64 = 256 << 10;
 /// Stands for "no end known" (a server that sends no length).
 pub(crate) const OPEN_END: u64 = u64::MAX;
 
@@ -41,6 +49,9 @@ pub(crate) fn segment_size(total: u64, conns: usize) -> u64 {
 #[derive(Debug)]
 struct Owner {
     worker: u64,
+    /// The end of the range its request asked for: its stream carries bytes up to here, even
+    /// after its slot was cut shorter by a split.
+    req_end: u64,
     since: Instant,
     last_data: Instant,
     speed: u64,
@@ -174,7 +185,7 @@ impl Sched {
     fn assign(&mut self, i: usize, worker: u64, now: Instant) -> Assignment {
         let abort = CancellationToken::new();
         let s = &mut self.slots[i];
-        s.owner = Some(Owner { worker, since: now, last_data: now, speed: 0, abort: abort.clone() });
+        s.owner = Some(Owner { worker, req_end: s.end, since: now, last_data: now, speed: 0, abort: abort.clone() });
         Assignment { slot: s.id, start: s.pos, end: s.end, abort }
     }
 
@@ -196,7 +207,61 @@ impl Sched {
         if !self.splittable {
             return None;
         }
-        self.split(worker, my_speed, now).or_else(|| self.steal(worker, my_speed, now))
+        self.rescue(worker, my_speed, now)
+            .or_else(|| self.split(worker, my_speed, now))
+            .or_else(|| self.steal(worker, my_speed, now))
+    }
+
+    /// A connection that has shown its speed takes over all that is left of a slot whose
+    /// holder has received nothing for STUCK_AFTER: splitting it would leave half of it with a
+    /// connection that is not moving. A brand-new connection splits instead (if the server
+    /// pauses every new request, handing it everything would only start the wait again).
+    fn rescue(&mut self, worker: u64, my_speed: u64, now: Instant) -> Option<Assignment> {
+        if my_speed == 0 {
+            return None;
+        }
+        let i = self
+            .slots
+            .iter()
+            .enumerate()
+            .filter(|(_, s)| s.pos < s.end && s.steals < MAX_STEALS)
+            .filter(|(_, s)| {
+                s.owner.as_ref().is_some_and(|o| {
+                    o.worker != worker
+                        && now.saturating_duration_since(o.since) >= STEAL_AFTER
+                        && now.saturating_duration_since(o.last_data) >= STUCK_AFTER
+                })
+            })
+            .max_by_key(|(_, s)| s.end - s.pos)
+            .map(|(i, _)| i)?;
+        Some(self.reissue(i, worker, now))
+    }
+
+    /// Gives the rest of slot `i` to `worker`; its holder is told to stop.
+    fn reissue(&mut self, i: usize, worker: u64, now: Instant) -> Assignment {
+        let s = &mut self.slots[i];
+        let (pos, old_end, steals) = (s.pos, s.end, s.steals);
+        s.end = pos;
+        if let Some(o) = &s.owner {
+            o.abort.cancel();
+        }
+        let j = self.push(pos, old_end, steals + 1);
+        self.assign(j, worker, now)
+    }
+
+    /// Whether `worker` holds a slot it has received nothing of for `after`.
+    pub(crate) fn stuck(&self, worker: u64, now: Instant, after: Duration) -> bool {
+        self.slots.iter().any(|s| {
+            s.pos < s.end
+                && s.owner
+                    .as_ref()
+                    .is_some_and(|o| o.worker == worker && now.saturating_duration_since(o.last_data) >= after)
+        })
+    }
+
+    /// Whether `worker` holds a slot (a connection without one is free to be closed).
+    pub(crate) fn holding(&self, worker: u64) -> bool {
+        self.slots.iter().any(|s| s.pos < s.end && s.owner.as_ref().is_some_and(|o| o.worker == worker))
     }
 
     fn holder_speed(o: &Owner, now: Instant) -> u64 {
@@ -267,18 +332,52 @@ impl Sched {
             }
         }
         let (i, _) = best?;
-        let s = &mut self.slots[i];
-        let (pos, old_end, steals) = (s.pos, s.end, s.steals);
-        s.end = pos;
-        if let Some(o) = &s.owner {
-            o.abort.cancel();
+        Some(self.reissue(i, worker, now))
+    }
+
+    /// Whether every byte in [a, b) is written.
+    fn done_between(&self, a: u64, b: u64) -> bool {
+        a >= b || self.done.ranges().iter().any(|&(s, e)| s <= a && e >= b)
+    }
+
+    /// Slot `i`'s holder is about to reach its end, and its request asked for more: while the
+    /// next piece is waiting for a connection, lies within that request and only written bytes
+    /// (CARRY_THROUGH at most) come before it, the holder takes it over and reads on.
+    fn carry_on(&mut self, mut i: usize) {
+        loop {
+            let s = &self.slots[i];
+            let Some(req_end) = s.owner.as_ref().filter(|o| !o.abort.is_cancelled()).map(|o| o.req_end) else { return };
+            let end = s.end;
+            if end >= req_end || end == OPEN_END {
+                return;
+            }
+            let next = self
+                .slots
+                .iter()
+                .enumerate()
+                .filter(|(k, n)| *k != i && n.pos < n.end && n.pos >= end)
+                .min_by_key(|(_, n)| n.pos)
+                .map(|(k, _)| k);
+            let Some(j) = next else { return };
+            let n = &self.slots[j];
+            if n.owner.is_some() || n.end > req_end || n.pos - end > CARRY_THROUGH || !self.done_between(end, n.pos) {
+                return;
+            }
+            self.slots[i].end = n.end;
+            self.slots.remove(j);
+            if j < i {
+                i -= 1;
+            }
         }
-        let j = self.push(pos, old_end, steals + 1);
-        Some(self.assign(j, worker, now))
     }
 
     /// Accounts `n` received bytes of `slot`; returns how many to keep (0: stop reading).
     pub(crate) fn take(&mut self, slot: u64, worker: u64, n: u64, speed: u64, now: Instant) -> u64 {
+        let Some(i) = self.index(slot) else { return 0 };
+        let mine = self.slots[i].owner.as_ref().is_some_and(|o| o.worker == worker);
+        if mine && self.slots[i].pos.saturating_add(n) >= self.slots[i].end {
+            self.carry_on(i);
+        }
         let Some(i) = self.index(slot) else { return 0 };
         let s = &mut self.slots[i];
         let Some(o) = s.owner.as_mut().filter(|o| o.worker == worker) else { return 0 };
@@ -321,6 +420,19 @@ impl Sched {
             // Without ranges a retry can only start over from byte 0.
             self.slots[i].pos = 0;
             self.done.clear();
+            return;
+        }
+        // Give the rest back to the connection whose stream still carries it (the holder this
+        // slot was split from, its request reaching past it): no new request, no cut.
+        let (pos, end) = (self.slots[i].pos, self.slots[i].end);
+        let back = self.slots.iter().position(|s| {
+            s.end == pos
+                && s.pos < s.end
+                && s.owner.as_ref().is_some_and(|o| o.req_end >= end && !o.abort.is_cancelled())
+        });
+        if let Some(h) = back {
+            self.slots[h].end = end;
+            self.slots.remove(i);
         }
     }
 
@@ -428,6 +540,74 @@ mod tests {
         assert_eq!(s.stuck_cursors(t1, Duration::from_secs(5)), vec![1000]);
         assert!(s.stuck_cursors(t1, Duration::from_secs(10)).is_empty());
         assert_eq!(s.cursors().len(), 2);
+    }
+
+    #[test]
+    fn a_stuck_holder_hands_over_all_it_has_left() {
+        let mut s = fresh(8 * MB, 1);
+        let t0 = Instant::now();
+        let a = s.claim(1, 0, t0).unwrap();
+        s.take(a.slot, 1, MB, MB, t0 + Duration::from_millis(500));
+        assert!(s.holding(1));
+        assert!(!s.holding(2));
+        // Quiet for longer than STUCK_AFTER: a connection with a known speed takes all of the
+        // rest, not half.
+        let t1 = t0 + Duration::from_millis(500) + STUCK_AFTER;
+        let b = s.claim(2, MB, t1).unwrap();
+        assert_eq!((b.start, b.end), (MB, 8 * MB));
+        assert!(a.abort.is_cancelled());
+        assert!(!s.holding(1), "the stuck holder has nothing left");
+    }
+
+    #[test]
+    fn an_undone_split_goes_back_to_the_stream_that_carries_it() {
+        let mut s = fresh(8 * MB, 1);
+        let t0 = Instant::now();
+        let a = s.claim(1, 0, t0).unwrap();
+        s.take(a.slot, 1, MB, MB, t0 + Duration::from_millis(500));
+        let t1 = t0 + SPLIT_AFTER;
+        let b = s.claim(2, 0, t1).unwrap();
+        assert!(b.start > MB && b.end == 8 * MB);
+        assert_eq!(s.left(a.slot), b.start - MB, "the holder was cut short");
+        // The newcomer is closed before it received anything: its part goes back.
+        s.release(b.slot, 2);
+        assert_eq!(s.left(a.slot), 7 * MB, "the holder's stream carries on to the end");
+        assert_eq!(s.slots.len(), 1, "no piece left waiting for a new request");
+    }
+
+    #[test]
+    fn a_holder_reads_on_through_written_bytes_to_a_waiting_piece() {
+        let mut s = fresh(8 * MB, 1);
+        let t0 = Instant::now();
+        let a = s.claim(1, 0, t0).unwrap();
+        let t1 = t0 + SPLIT_AFTER;
+        s.take(a.slot, 1, MB, MB, t1);
+        s.record_written(0, MB);
+        let b = s.claim(2, 0, t1).unwrap();
+        let cut = b.start;
+        // The newcomer brings 200 KB, then is closed: its rest waits for a connection.
+        let got = 200 << 10;
+        s.take(b.slot, 2, got, MB, t1);
+        s.record_written(cut, cut + got);
+        s.release(b.slot, 2);
+        // The holder reaches its cut and carries on to the end of the file, re-reading the
+        // newcomer's few bytes rather than asking again.
+        let before = s.left(a.slot);
+        assert_eq!(s.take(a.slot, 1, before + 1000, MB, t1), before + 1000);
+        assert_eq!(s.left(a.slot), 8 * MB - cut - 1000);
+        assert_eq!(s.slots.len(), 1);
+    }
+
+    #[test]
+    fn a_holder_stops_where_another_connection_works() {
+        let mut s = fresh(8 * MB, 1);
+        let t0 = Instant::now();
+        let a = s.claim(1, 0, t0).unwrap();
+        let t1 = t0 + SPLIT_AFTER;
+        let b = s.claim(2, 0, t1).unwrap();
+        let left = s.left(a.slot);
+        assert_eq!(s.take(a.slot, 1, left + 1000, MB, t1), left, "stops at the cut");
+        assert!(s.left(b.slot) > 0);
     }
 
     #[test]

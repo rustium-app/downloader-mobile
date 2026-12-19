@@ -4,6 +4,7 @@ pub(crate) mod file;
 pub(crate) mod http;
 pub(crate) mod naming;
 pub(crate) mod probe;
+pub(crate) mod ramp;
 pub(crate) mod ranges;
 pub(crate) mod runner;
 pub(crate) mod sched;
