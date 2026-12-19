@@ -41,6 +41,8 @@
   "commonMobileData": "Data seluler",
   "commonEthernet": "Ethernet",
   "commonDownload": "Unduh",
+  "addDownloadButton": "Unduh",
+  "percentValue": "{n}%",
   "commonUpload": "Unggah",
   "commonPing": "Ping",
   "settingsLanguage": "Bahasa",

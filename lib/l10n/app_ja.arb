@@ -41,6 +41,8 @@
   "commonMobileData": "モバイルデータ",
   "commonEthernet": "イーサネット",
   "commonDownload": "ダウンロード",
+  "addDownloadButton": "ダウンロード",
+  "percentValue": "{n}%",
   "commonUpload": "アップロード",
   "commonPing": "Ping",
   "settingsLanguage": "言語",

@@ -41,6 +41,8 @@
   "commonMobileData": "Dữ liệu di động",
   "commonEthernet": "Ethernet",
   "commonDownload": "Tải xuống",
+  "addDownloadButton": "Tải xuống",
+  "percentValue": "{n}%",
   "commonUpload": "Tải lên",
   "commonPing": "Ping",
   "settingsLanguage": "Ngôn ngữ",

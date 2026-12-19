@@ -41,6 +41,8 @@
   "commonMobileData": "Mobile Daten",
   "commonEthernet": "Ethernet",
   "commonDownload": "Download",
+  "addDownloadButton": "Herunterladen",
+  "percentValue": "{n} %",
   "commonUpload": "Upload",
   "commonPing": "Ping",
   "settingsLanguage": "Sprache",

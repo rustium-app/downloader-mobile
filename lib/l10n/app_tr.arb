@@ -41,6 +41,8 @@
   "commonMobileData": "Mobil veri",
   "commonEthernet": "Ethernet",
   "commonDownload": "İndirme",
+  "addDownloadButton": "İndir",
+  "percentValue": "%{n}",
   "commonUpload": "Yükleme",
   "commonPing": "Ping",
   "settingsLanguage": "Dil",

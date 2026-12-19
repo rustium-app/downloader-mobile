@@ -41,6 +41,8 @@
   "commonMobileData": "మొబైల్ డేటా",
   "commonEthernet": "ఈథర్‌నెట్",
   "commonDownload": "డౌన్‌లోడ్",
+  "addDownloadButton": "డౌన్‌లోడ్ చేయి",
+  "percentValue": "{n}%",
   "commonUpload": "అప్‌లోడ్",
   "commonPing": "పింగ్",
   "settingsLanguage": "భాష",

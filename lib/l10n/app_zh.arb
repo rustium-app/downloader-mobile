@@ -41,6 +41,8 @@
   "commonMobileData": "移动数据",
   "commonEthernet": "以太网",
   "commonDownload": "下载",
+  "addDownloadButton": "下载",
+  "percentValue": "{n}%",
   "commonUpload": "上传",
   "commonPing": "延迟",
   "settingsLanguage": "语言",

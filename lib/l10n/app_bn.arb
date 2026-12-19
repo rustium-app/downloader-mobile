@@ -41,6 +41,8 @@
   "commonMobileData": "মোবাইল ডেটা",
   "commonEthernet": "ইথারনেট",
   "commonDownload": "ডাউনলোড",
+  "addDownloadButton": "ডাউনলোড করুন",
+  "percentValue": "{n}%",
   "commonUpload": "আপলোড",
   "commonPing": "পিং",
   "settingsLanguage": "ভাষা",

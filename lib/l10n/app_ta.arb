@@ -41,6 +41,8 @@
   "commonMobileData": "மொபைல் டேட்டா",
   "commonEthernet": "ஈதர்நெட்",
   "commonDownload": "பதிவிறக்கம்",
+  "addDownloadButton": "பதிவிறக்கு",
+  "percentValue": "{n}%",
   "commonUpload": "பதிவேற்றம்",
   "commonPing": "பிங்",
   "settingsLanguage": "மொழி",

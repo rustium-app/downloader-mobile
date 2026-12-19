@@ -41,6 +41,8 @@
   "commonMobileData": "Мобильный интернет",
   "commonEthernet": "Ethernet",
   "commonDownload": "Загрузка",
+  "addDownloadButton": "Скачать",
+  "percentValue": "{n}%",
   "commonUpload": "Отдача",
   "commonPing": "Пинг",
   "settingsLanguage": "Язык",
