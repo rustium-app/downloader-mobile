@@ -80,7 +80,7 @@ class NetworksPage extends StatelessWidget {
                   Divider(height: 1, indent: 50, color: Rc.line),
                   _row(
                     context,
-                    'phone',
+                    'signal',
                     context.l.commonMobileData,
                     cell == null ? (store.mobileDataOn ? context.l.networksStarting : context.l.networksMobileOff) : null,
                     cell?.speed,

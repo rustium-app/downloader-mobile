@@ -136,12 +136,15 @@ String netName(BuildContext context, NetResult r) => switch (r.kind) {
 /// important part inside the middle of a story where social apps leave it uncovered. Always on
 /// black whatever the app's theme.
 class SpeedCard extends StatelessWidget {
-  const SpeedCard({super.key, required this.results, this.format = CardFormat.story, this.device = ''});
+  const SpeedCard({super.key, required this.results, this.format = CardFormat.story, this.device = '', this.date});
   final List<NetResult> results;
   final CardFormat format;
 
   /// The phone's model, for example "Google Pixel 9". Never its name, address or location.
   final String device;
+
+  /// The day on the card; today unless a sample picture sets one.
+  final DateTime? date;
 
   static const _text = Color(0xFFF5F5F7), _soft = Color(0xFFA1A1A8), _muted = Color(0xFF8A8A92), _row = Color(0xFF08080A), _line = Color(0x14FFFFFF);
 
@@ -149,7 +152,7 @@ class SpeedCard extends StatelessWidget {
 
   static String _icon(NetResult r) => switch (r.kind) {
     'all' => 'flow',
-    'cell' => 'phone',
+    'cell' => 'signal',
     'ethernet' => 'ethernet',
     _ => 'wifi',
   };
@@ -164,7 +167,7 @@ class SpeedCard extends StatelessWidget {
     final rows = results.length > 1 ? [...singles, ?all] : const <NetResult>[];
     final top = rows.fold<int>(1, (m, r) => math.max(m, r.down));
     final story = format == CardFormat.story;
-    final date = DateFormat.MMMMd(l.localeName).format(DateTime.now());
+    final day = DateFormat.MMMMd(l.localeName).format(date ?? DateTime.now());
 
     final logo = SvgPicture.asset('assets/brand/rustium-downloader-logo-on-dark.svg', height: story ? 30 : 20);
     final chip = Container(
@@ -187,10 +190,11 @@ class SpeedCard extends StatelessWidget {
       const SizedBox(width: 8),
       const Text('rustium.app', style: TextStyle(color: _text, fontSize: 15, fontWeight: FontWeight.w600)),
     ]);
-    final light = SizedBox(
-      height: story ? 50 : 64,
-      width: double.infinity,
-      child: CustomPaint(painter: _Streams([for (final r in singles) Rc.network(r.kind == 'cell' ? 'phone' : r.kind)])),
+    // The brand's light (rustium-brand/share-cards), black made transparent: one stream for each
+    // network joining into one. Two streams also stand in for a single network.
+    final light = OverflowBox(
+      maxHeight: double.infinity,
+      child: Image.asset(singles.length >= 3 ? 'assets/brand/light-three.png' : 'assets/brand/light-two.png', width: format.width, fit: BoxFit.fitWidth),
     );
 
     Widget storyRow(NetResult r) => Container(
@@ -240,7 +244,7 @@ class SpeedCard extends StatelessWidget {
       ]),
     );
 
-    final details = Text([if (device.isNotEmpty) device, date].join('  ·  '), style: const TextStyle(color: _muted, fontSize: 11));
+    final details = Text([if (device.isNotEmpty) device, day].join('  ·  '), style: const TextStyle(color: _muted, fontSize: 11));
 
     return Container(
       width: format.width,
@@ -299,39 +303,4 @@ class SpeedCard extends StatelessWidget {
             ),
     );
   }
-}
-
-/// One stream of light for each network, joining into one (the brand's drawing).
-class _Streams extends CustomPainter {
-  _Streams(this.colors);
-  final List<Color> colors;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final n = colors.isEmpty ? 1 : colors.length;
-    final mid = size.height / 2;
-    final join = size.width * 0.62;
-    final dot = Paint()..color = Colors.white.withValues(alpha: 0.85);
-    for (var i = 0; i < n; i++) {
-      final c = colors.isEmpty ? Rc.n2 : colors[i];
-      final start = n == 1 ? mid : size.height * (0.18 + 0.64 * i / (n - 1));
-      final path = Path()
-        ..moveTo(0, start)
-        ..cubicTo(size.width * 0.3, start, size.width * 0.45, mid, join, mid)
-        ..lineTo(size.width, mid);
-      canvas.drawPath(path, Paint()..style = PaintingStyle.stroke..strokeWidth = 6..color = c.withValues(alpha: 0.18)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6));
-      canvas.drawPath(path, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.6..color = c);
-      // Packets travelling along each stream.
-      for (final m in path.computeMetrics()) {
-        for (var k = 0; k < 6; k++) {
-          final p = m.getTangentForOffset(m.length * ((k * 0.17 + i * 0.07) % 1))?.position;
-          if (p != null) canvas.drawRect(Rect.fromCenter(center: p, width: 2.4, height: 2.4), dot);
-        }
-      }
-    }
-    canvas.drawCircle(Offset(join, mid), 22, Paint()..color = Rc.n3.withValues(alpha: 0.10)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18));
-  }
-
-  @override
-  bool shouldRepaint(_Streams old) => old.colors.length != colors.length;
 }

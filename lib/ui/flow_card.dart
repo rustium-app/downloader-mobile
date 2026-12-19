@@ -98,7 +98,7 @@ class _FlowCardState extends State<FlowCard> {
               _Fact(icon: 'connections', value: '${s.jobs.fold<int>(0, (a, j) => a + (j.running ? j.connections : 0))}', label: l.jobPageConnections),
               _Fact(icon: 'hourglass', value: f.size(s.leftBytes), label: l.flowCardLeftToGet),
               _Fact(
-                icon: nets.any((n) => n.kind == 'phone') ? 'phone' : 'wifi',
+                icon: nets.any((n) => n.kind == 'phone') ? 'signal' : 'wifi',
                 value: nets.isEmpty ? '1' : '${nets.length}',
                 label: l.flowCardNetworks(nets.isEmpty ? 1 : nets.length),
                 onTap: s.hasEngine ? () => go(context, NetworksPage(store: s)) : null,

@@ -1,6 +1,7 @@
 // Renders the share card (Story and Square) to PNG files with the real fonts, to look at the
 // layout without a phone. Run: flutter test test/share_card_render_test.dart
-// Pictures go to the folder in RUSTIUM_SHOTS (default: build/share-cards).
+// Pictures go to the folder in RUSTIUM_SHOTS (default: build/share-cards). The phone and date are
+// invented, like the brand's samples, so the pictures never show anyone's own phone.
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -50,7 +51,7 @@ void main() {
           useWords(AppLocalizations.of(context));
           return Material(
             color: Colors.black,
-            child: Center(child: RepaintBoundary(key: key, child: SpeedCard(results: results, format: format, device: 'Google Pixel 9'))),
+            child: Center(child: RepaintBoundary(key: key, child: SpeedCard(results: results, format: format, device: 'Pixel 9 Pro', date: DateTime(2026, 6, 14)))),
           );
         }),
       ));
@@ -64,7 +65,7 @@ void main() {
         final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
         final image = await boundary.toImage(pixelRatio: 3);
         final png = await image.toByteData(format: ui.ImageByteFormat.png);
-        File('$out/share-${format.name}-b12.png').writeAsBytesSync(png!.buffer.asUint8List());
+        File('$out/share-${format.name}-sample.png').writeAsBytesSync(png!.buffer.asUint8List());
       });
       expect(problem, isNull);
       expect(Rc.page, isNotNull);
