@@ -178,7 +178,7 @@ class SpeedCard extends StatelessWidget {
       ]),
     );
     final figure = Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-      NeonText(_mbps(hero?.down ?? 0), style: fig(story ? 76 : 56, weight: FontWeight.w700)),
+      NeonText(_mbps(hero?.down ?? 0), style: fig(story ? 76 : 56, weight: FontWeight.w700).copyWith(height: 1.0)),
       const SizedBox(width: 10),
       Text(l.unitMbps, style: TextStyle(color: _text, fontSize: story ? 20 : 16, fontWeight: FontWeight.w600)),
     ]);
@@ -280,15 +280,18 @@ class SpeedCard extends StatelessWidget {
                 figure,
                 if (rows.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  GridView.count(
-                    crossAxisCount: rows.length == 1 ? 1 : 2,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 6,
-                    crossAxisSpacing: 6,
-                    childAspectRatio: 4.6,
-                    children: [for (final r in rows) squareTile(r)],
-                  ),
+                  // Two tiles to a row; an odd last one (all together) takes the whole row.
+                  for (var i = 0; i < rows.length; i += 2)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: SizedBox(
+                        height: 38,
+                        child: Row(children: [
+                          Expanded(child: squareTile(rows[i])),
+                          if (i + 1 < rows.length) ...[const SizedBox(width: 6), Expanded(child: squareTile(rows[i + 1]))],
+                        ]),
+                      ),
+                    ),
                 ],
                 const Spacer(),
                 url,
