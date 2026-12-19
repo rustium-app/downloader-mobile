@@ -141,24 +141,40 @@ class _Fact extends StatelessWidget {
   );
 }
 
-/// Overall progress as a thin lit ring with the share in the middle.
-class _Ring extends StatelessWidget {
+/// Overall progress as a thin lit ring with the share in the middle. It eases forward as data
+/// arrives; when a new batch starts (the share drops) it jumps there at once rather than
+/// sliding backwards through numbers that are no longer true.
+class _Ring extends StatefulWidget {
   const _Ring({required this.value, required this.live});
   final double value;
   final bool live;
 
   @override
+  State<_Ring> createState() => _RingState();
+}
+
+class _RingState extends State<_Ring> {
+  int _epoch = 0;
+
+  @override
+  void didUpdateWidget(_Ring old) {
+    super.didUpdateWidget(old);
+    if (widget.value < old.value - 0.001) _epoch++;
+  }
+
+  @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(end: value),
+    key: ValueKey(_epoch),
+    tween: Tween(begin: widget.value, end: widget.value),
     duration: const Duration(milliseconds: 600),
     curve: Curves.easeOutCubic,
     builder: (_, v, _) => SizedBox(
       width: 40,
       height: 40,
       child: CustomPaint(
-        painter: _RingPainter(v, live, Rc.track),
+        painter: _RingPainter(v, widget.live, Rc.track),
         child: Center(
-          child: Text(f.percent(v), style: fig(10, color: live ? Rc.text : Rc.soft)),
+          child: Text(f.percent(v), style: fig(10, color: widget.live ? Rc.text : Rc.soft)),
         ),
       ),
     ),
