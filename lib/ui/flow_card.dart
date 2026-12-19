@@ -53,7 +53,7 @@ class _FlowCardState extends State<FlowCard> {
                 children: [
                   Row(
                     children: [
-                      const Glyph('speed', size: 16),
+                      const Glyph('flow', size: 16),
                       const SizedBox(width: 7),
                       Text('Speed', style: txt(13, weight: FontWeight.w600)),
                       const Spacer(),

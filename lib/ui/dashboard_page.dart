@@ -28,7 +28,7 @@ class DashboardPage extends StatelessWidget {
         AddCard(onAdd: onAdd, onPaste: onPaste),
         const SizedBox(height: 18),
         Row(children: [
-          Text(now.isEmpty ? 'Nothing running' : 'Running now', style: txt(15, weight: FontWeight.w600)),
+          Text(now.isEmpty ? 'Nothing running' : (now.any((j) => j.running) ? 'Running now' : 'Not finished yet'), style: txt(15, weight: FontWeight.w600)),
           const Spacer(),
           if (store.jobs.isNotEmpty)
             TextButton(
