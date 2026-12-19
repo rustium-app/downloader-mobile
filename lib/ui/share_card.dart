@@ -188,7 +188,7 @@ class SpeedCard extends StatelessWidget {
       const Text('rustium.app', style: TextStyle(color: _text, fontSize: 15, fontWeight: FontWeight.w600)),
     ]);
     final light = SizedBox(
-      height: story ? 56 : 64,
+      height: story ? 50 : 64,
       width: double.infinity,
       child: CustomPaint(painter: _Streams([for (final r in singles) Rc.network(r.kind == 'cell' ? 'phone' : r.kind)])),
     );
@@ -258,7 +258,7 @@ class SpeedCard extends StatelessWidget {
                   logo,
                   const SizedBox(height: 12),
                   chip,
-                  Padding(padding: const EdgeInsets.only(top: 4), child: SizedBox(height: 56, child: OverflowBox(minWidth: format.width, maxWidth: format.width, child: light))),
+                  Padding(padding: const EdgeInsets.only(top: 4), child: SizedBox(height: 50, child: OverflowBox(minWidth: format.width, maxWidth: format.width, child: light))),
                   Text(label, style: const TextStyle(color: _soft, fontSize: 14)),
                   const SizedBox(height: 2),
                   figure,

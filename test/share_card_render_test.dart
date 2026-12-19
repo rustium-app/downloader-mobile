@@ -59,13 +59,14 @@ void main() {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
         await tester.pump();
       }
-      expect(tester.takeException(), isNull);
+      final problem = tester.takeException();
       await tester.runAsync(() async {
         final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
         final image = await boundary.toImage(pixelRatio: 3);
         final png = await image.toByteData(format: ui.ImageByteFormat.png);
         File('$out/share-${format.name}-b12.png').writeAsBytesSync(png!.buffer.asUint8List());
       });
+      expect(problem, isNull);
       expect(Rc.page, isNotNull);
     });
   }
