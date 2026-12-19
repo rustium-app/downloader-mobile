@@ -156,6 +156,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonDownload => 'Download';
 
   @override
+  String get addDownloadButton => 'Download';
+
+  @override
+  String percentValue(int n) {
+    return '$n%';
+  }
+
+  @override
   String get commonUpload => 'Upload';
 
   @override
@@ -273,10 +281,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashToPeers => 'To torrent peers';
 
   @override
-  String get dashShareRatio => 'Share ratio';
+  String get dashShareRatio => 'Given back';
 
   @override
-  String get dashSentPerReceived => 'Sent per received';
+  String get dashSentPerReceived => 'Per 1 downloaded';
 
   @override
   String get dashBusiestHour => 'Busiest hour';
@@ -1110,7 +1118,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsFolderPrivateNote =>
-      'This phone keeps them in the app\'s own folder. Use Share on a finished download to move one elsewhere.';
+      'This phone keeps them in the app\'s own folder. Use Send on a finished download to move one elsewhere.';
 
   @override
   String get settingsNotifyProgress => 'Progress';

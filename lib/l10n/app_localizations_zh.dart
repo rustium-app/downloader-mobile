@@ -155,6 +155,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonDownload => '下载';
 
   @override
+  String get addDownloadButton => '下载';
+
+  @override
+  String percentValue(int n) {
+    return '$n%';
+  }
+
+  @override
   String get commonUpload => '上传';
 
   @override
@@ -268,10 +276,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashToPeers => '给种子用户';
 
   @override
-  String get dashShareRatio => '上传比率';
+  String get dashShareRatio => '回馈';
 
   @override
-  String get dashSentPerReceived => '上传量与下载量之比';
+  String get dashSentPerReceived => '每下载 1 份';
 
   @override
   String get dashBusiestHour => '高峰时段';

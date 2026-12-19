@@ -156,6 +156,14 @@ class AppLocalizationsTa extends AppLocalizations {
   String get commonDownload => 'பதிவிறக்கம்';
 
   @override
+  String get addDownloadButton => 'பதிவிறக்கு';
+
+  @override
+  String percentValue(int n) {
+    return '$n%';
+  }
+
+  @override
   String get commonUpload => 'பதிவேற்றம்';
 
   @override
@@ -273,10 +281,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get dashToPeers => 'டொரன்ட் பியர்களுக்கு';
 
   @override
-  String get dashShareRatio => 'டொரன்ட் விகிதம்';
+  String get dashShareRatio => 'கொடுத்தது';
 
   @override
-  String get dashSentPerReceived => 'அனுப்பியது / பெற்றது';
+  String get dashSentPerReceived => 'பெற்ற 1-க்கு';
 
   @override
   String get dashBusiestHour => 'உச்ச நேரம்';

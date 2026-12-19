@@ -156,6 +156,14 @@ class AppLocalizationsBn extends AppLocalizations {
   String get commonDownload => 'ডাউনলোড';
 
   @override
+  String get addDownloadButton => 'ডাউনলোড করুন';
+
+  @override
+  String percentValue(int n) {
+    return '$n%';
+  }
+
+  @override
   String get commonUpload => 'আপলোড';
 
   @override
@@ -273,10 +281,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get dashToPeers => 'টরেন্ট পিয়ারদের কাছে';
 
   @override
-  String get dashShareRatio => 'আপলোড রেশিও';
+  String get dashShareRatio => 'ফেরত দেওয়া';
 
   @override
-  String get dashSentPerReceived => 'পাওয়ার তুলনায় পাঠানো';
+  String get dashSentPerReceived => '1 ডাউনলোডে';
 
   @override
   String get dashBusiestHour => 'সবচেয়ে ব্যস্ত ঘণ্টা';

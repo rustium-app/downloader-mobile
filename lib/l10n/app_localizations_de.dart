@@ -156,6 +156,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get commonDownload => 'Download';
 
   @override
+  String get addDownloadButton => 'Herunterladen';
+
+  @override
+  String percentValue(int n) {
+    return '$n %';
+  }
+
+  @override
   String get commonUpload => 'Upload';
 
   @override
@@ -273,10 +281,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dashToPeers => 'An Torrent-Peers';
 
   @override
-  String get dashShareRatio => 'Verhältnis';
+  String get dashShareRatio => 'Rückgabe';
 
   @override
-  String get dashSentPerReceived => 'Upload zu Download';
+  String get dashSentPerReceived => 'Je 1 geladen';
 
   @override
   String get dashBusiestHour => 'Aktivste Stunde';

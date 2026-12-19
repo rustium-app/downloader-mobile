@@ -370,6 +370,18 @@ abstract class AppLocalizations {
   /// **'Download'**
   String get commonDownload;
 
+  /// Button on the Add screen that starts the download (a verb: download it now).
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get addDownloadButton;
+
+  /// A percentage, e.g. 42%. Write it the way your language does (%42, 42 %).
+  ///
+  /// In en, this message translates to:
+  /// **'{n}%'**
+  String percentValue(int n);
+
   /// Upload (a direction or a speed).
   ///
   /// In en, this message translates to:
@@ -532,16 +544,16 @@ abstract class AppLocalizations {
   /// **'To torrent peers'**
   String get dashToPeers;
 
-  /// Dashboard tile title: torrent bytes sent per byte received.
+  /// Dashboard tile title: torrent bytes given back to other people for each one downloaded (the same words as the computer app).
   ///
   /// In en, this message translates to:
-  /// **'Share ratio'**
+  /// **'Given back'**
   String get dashShareRatio;
 
-  /// Note under share ratio.
+  /// Note under 'Given back': the figure is per 1 byte downloaded.
   ///
   /// In en, this message translates to:
-  /// **'Sent per received'**
+  /// **'Per 1 downloaded'**
   String get dashSentPerReceived;
 
   /// Dashboard tile title.
@@ -1861,7 +1873,7 @@ abstract class AppLocalizations {
   /// Download folder page: note when files stay in the app's own folder. "Share" is the button on a download; use the same word.
   ///
   /// In en, this message translates to:
-  /// **'This phone keeps them in the app\'s own folder. Use Share on a finished download to move one elsewhere.'**
+  /// **'This phone keeps them in the app\'s own folder. Use Send on a finished download to move one elsewhere.'**
   String get settingsFolderPrivateNote;
 
   /// Notifications page: row title for the progress notification.

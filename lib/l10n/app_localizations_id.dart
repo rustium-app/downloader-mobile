@@ -155,6 +155,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get commonDownload => 'Unduh';
 
   @override
+  String get addDownloadButton => 'Unduh';
+
+  @override
+  String percentValue(int n) {
+    return '$n%';
+  }
+
+  @override
   String get commonUpload => 'Unggah';
 
   @override
@@ -268,10 +276,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get dashToPeers => 'Ke peer torrent';
 
   @override
-  String get dashShareRatio => 'Rasio unggah';
+  String get dashShareRatio => 'Dikembalikan';
 
   @override
-  String get dashSentPerReceived => 'Terkirim per diterima';
+  String get dashSentPerReceived => 'Per 1 diunduh';
 
   @override
   String get dashBusiestHour => 'Jam tersibuk';

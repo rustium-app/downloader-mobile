@@ -155,6 +155,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get commonDownload => 'Tải xuống';
 
   @override
+  String get addDownloadButton => 'Tải xuống';
+
+  @override
+  String percentValue(int n) {
+    return '$n%';
+  }
+
+  @override
   String get commonUpload => 'Tải lên';
 
   @override
@@ -268,10 +276,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get dashToPeers => 'Đến máy ngang hàng torrent';
 
   @override
-  String get dashShareRatio => 'Tỷ lệ tải lên';
+  String get dashShareRatio => 'Đã trả lại';
 
   @override
-  String get dashSentPerReceived => 'Gửi đi so với nhận về';
+  String get dashSentPerReceived => 'Trên mỗi 1 đã tải';
 
   @override
   String get dashBusiestHour => 'Giờ cao điểm';

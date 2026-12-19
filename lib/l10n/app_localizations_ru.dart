@@ -158,6 +158,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get commonDownload => 'Загрузка';
 
   @override
+  String get addDownloadButton => 'Скачать';
+
+  @override
+  String percentValue(int n) {
+    return '$n%';
+  }
+
+  @override
   String get commonUpload => 'Отдача';
 
   @override
@@ -283,10 +291,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dashToPeers => 'Пирам торрентов';
 
   @override
-  String get dashShareRatio => 'Рейтинг';
+  String get dashShareRatio => 'Отдано';
 
   @override
-  String get dashSentPerReceived => 'Отдано / получено';
+  String get dashSentPerReceived => 'На 1 скачанное';
 
   @override
   String get dashBusiestHour => 'Самый активный час';

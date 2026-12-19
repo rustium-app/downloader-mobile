@@ -155,6 +155,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get commonDownload => 'ダウンロード';
 
   @override
+  String get addDownloadButton => 'ダウンロード';
+
+  @override
+  String percentValue(int n) {
+    return '$n%';
+  }
+
+  @override
   String get commonUpload => 'アップロード';
 
   @override
@@ -268,10 +276,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashToPeers => 'トレントのピアへ';
 
   @override
-  String get dashShareRatio => '共有比';
+  String get dashShareRatio => '還元率';
 
   @override
-  String get dashSentPerReceived => '受信量に対する送信量';
+  String get dashSentPerReceived => 'ダウンロード1あたり';
 
   @override
   String get dashBusiestHour => 'ピーク時間帯';
