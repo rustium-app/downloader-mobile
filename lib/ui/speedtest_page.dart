@@ -172,7 +172,14 @@ class _SpeedTestBodyState extends State<SpeedTestBody> {
       for (final r in _results.values) _resultCard(r),
       if (!_running && _results.isNotEmpty) ...[
         const SizedBox(height: 4),
-        NeonButton(label: 'Share the result', icon: 'upload', expand: true, tip: 'Share as a picture', onTap: () => openShareCard(context, _results.values.toList())),
+        NeonButton(
+          label: 'Share the result',
+          icon: 'upload',
+          expand: true,
+          tip: 'Share as a picture',
+          // Only results that measured something go on the card.
+          onTap: _results.values.any((r) => r.down > 0) ? () => openShareCard(context, _results.values.where((r) => r.down > 0).toList()) : null,
+        ),
       ],
       const SizedBox(height: 12),
       Text('Measured against Cloudflare\'s speed test servers. Results depend on the phone, its storage and the time of day.', style: txt(11, color: Rc.faint)),
@@ -260,6 +267,7 @@ class _SpeedTestBodyState extends State<SpeedTestBody> {
             if (!isAll) _value('Ping', r.ping == 0 ? '...' : '${r.ping}', 'ms'),
             if (isAll) _value('For downloads', r.down == 0 ? '...' : f.speedParts(r.down).$1, f.speedParts(r.down).$2),
           ]),
+          if (!_running && r.down == 0) ...[const SizedBox(height: 6), Text('Could not reach the internet on this network.', style: txt(12, color: Rc.amber))],
           if (r.samples.length > 3) ...[const SizedBox(height: 8), SpeedChart(down: r.samples, height: 40, live: false)],
         ]),
       ),

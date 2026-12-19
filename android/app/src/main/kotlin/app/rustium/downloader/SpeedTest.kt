@@ -47,6 +47,10 @@ object SpeedTest {
     private fun kindOf(c: NetworkCapabilities?): String? = when {
         c == null -> null
         c.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> null
+        // Phones list extra mobile networks for calls and picture messages (IMS, MMS) that
+        // reach no internet: only one that carries the internet counts.
+        !c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) -> null
+        !c.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_RESTRICTED) -> null
         c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
         c.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "ethernet"
         c.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "cell"
