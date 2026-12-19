@@ -159,7 +159,7 @@ class _SpeedTestBodyState extends State<SpeedTestBody> {
           ],
           if (_usesCell) ...[
             const SizedBox(height: 8),
-            Text('Testing mobile data uses up to ${_together ? 250 : 150} MB of your plan.', style: txt(11.5, color: Rc.amber)),
+            Text('Testing mobile data uses up to ${_together ? 400 : 180} MB of your plan.', style: txt(11.5, color: Rc.amber)),
           ],
           const SizedBox(height: 14),
           _running
@@ -215,7 +215,7 @@ class _SpeedTestBodyState extends State<SpeedTestBody> {
     }
 
     return Row(children: [
-      half(true, 'connections', 'All together', 'Every network at once'),
+      half(true, 'connections', 'Every network', 'Each alone, then all together'),
       const SizedBox(width: 8),
       half(false, 'wifi', 'One network', 'Pick which one'),
     ]);
@@ -241,17 +241,24 @@ class _SpeedTestBodyState extends State<SpeedTestBody> {
 
   Widget _resultCard(NetResult r) {
     final isAll = r.id == 'all';
+    final singles = _results.values.where((x) => x.id != 'all');
+    final bestAlone = singles.fold<int>(0, (m, x) => x.down > m ? x.down : m);
+    final jump = isAll && bestAlone > 0 && r.down > 0 ? ((r.down - bestAlone) * 100 / bestAlone).round() : null;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Panel(
         glow: isAll ? Rc.n2 : null,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(r.name, style: txt(14.5, weight: FontWeight.w600)),
+          Row(children: [
+            Expanded(child: Text(isAll ? 'All together' : r.name, style: txt(14.5, weight: FontWeight.w600))),
+            if (jump != null && jump > 0) NeonText('+$jump% over the fastest alone', style: fig(12, weight: FontWeight.w700)),
+          ]),
           const SizedBox(height: 10),
           Row(children: [
             _value('Download', r.down == 0 ? '...' : (r.down * 8 / 1e6).toStringAsFixed(1), 'Mbps'),
-            _value('Upload', r.up == 0 ? '...' : (r.up * 8 / 1e6).toStringAsFixed(1), 'Mbps'),
-            _value('Ping', r.ping == 0 ? '...' : '${r.ping}', 'ms'),
+            if (!isAll) _value('Upload', r.up == 0 ? '...' : (r.up * 8 / 1e6).toStringAsFixed(1), 'Mbps'),
+            if (!isAll) _value('Ping', r.ping == 0 ? '...' : '${r.ping}', 'ms'),
+            if (isAll) _value('For downloads', r.down == 0 ? '...' : f.speedParts(r.down).$1, f.speedParts(r.down).$2),
           ]),
           if (r.samples.length > 3) ...[const SizedBox(height: 8), SpeedChart(down: r.samples, height: 40, live: false)],
         ]),

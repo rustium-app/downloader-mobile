@@ -31,7 +31,7 @@ pub struct Item {
     /// Unix seconds.
     pub added_at: i64,
     pub forced: bool,
-    /// Connections the user picked (2, 4, 6 or 8); None: the default.
+    /// Connections the user picked for this download (1 to 16); None: the default.
     pub connections_limit: Option<u32>,
     pub down_limit: i64,
     pub up_limit: i64,
@@ -257,7 +257,7 @@ pub fn resume_all() {
 pub fn set_connections(id: i64, connections: u32) {
     #[cfg(not(target_os = "ios"))]
     if let Some(e) = crate::backend::try_engine() {
-        let pick = (connections > 0).then_some(connections.min(8) as u8);
+        let pick = (connections > 0).then_some(connections.min(16) as u8);
         e.set_connections(rustium_engine::DownloadId(id as u64), pick);
     }
     let _ = (id, connections);

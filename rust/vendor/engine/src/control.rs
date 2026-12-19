@@ -4,7 +4,7 @@
 use crate::limit::{split, torrent_bps};
 use crate::lock;
 use crate::state::{Entry, Run, Shared};
-use crate::types::{DownloadId, DownloadState, Source, SpeedLimits, CONNECTION_CHOICES};
+use crate::types::{DownloadId, DownloadState, Source, SpeedLimits};
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
@@ -90,7 +90,8 @@ impl Shared {
     /// Sets how many connections one web download uses: 2, 4, 6 or 8, or None for the
     /// default. A running download adjusts within a second.
     pub(crate) fn set_connections(self: &Arc<Self>, id: DownloadId, connections: Option<u8>) {
-        let n = connections.filter(|n| CONNECTION_CHOICES.contains(n)).unwrap_or(0);
+        // Phones: any count from 1 to 16 (the wheel), 0 for automatic.
+        let n = connections.filter(|n| (1..=16).contains(n)).unwrap_or(0);
         self.with_entry(id, |e| e.tuning.conns.store(n, Ordering::Relaxed));
     }
 

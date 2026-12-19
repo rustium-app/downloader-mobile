@@ -263,7 +263,7 @@ class Item {
   final PlatformInt64 addedAt;
   final bool forced;
 
-  /// Connections the user picked (2, 4, 6 or 8); None: the default.
+  /// Connections the user picked for this download (1 to 16); None: the default.
   final int? connectionsLimit;
   final PlatformInt64 downLimit;
   final PlatformInt64 upLimit;

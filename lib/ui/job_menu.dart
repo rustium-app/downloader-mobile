@@ -6,8 +6,10 @@ import '../format.dart' as f;
 import '../model/store.dart';
 import '../platform/native.dart';
 import 'job_page.dart';
+import 'speed_picker.dart';
 import 'theme.dart';
 import 'tv_page.dart';
+import 'wheel.dart';
 import 'widgets.dart';
 
 /// Hold a download: every action for it in one place.
@@ -35,7 +37,7 @@ class _Menu extends StatelessWidget {
       if (engine && !j.finished) ('speed', 'Speed limit', key('Mod+L'), () => openLimits(context, store, j)),
       if (j.finished && media && Platform.isIOS) ('play', 'Play', key('Mod+P'), () => Native.play(j.path)),
       if (j.finished && !Platform.isIOS) ('open', media ? 'Play or open' : 'Open', key('Mod+O'), () => Native.open(j.path)),
-      if (j.finished) ('upload', 'Share', key('Mod+Shift+S'), () => Native.share(j.path)),
+      if (j.finished) ('upload', 'Send', key('Mod+Shift+S'), () => Native.share(j.path)),
       if (j.finished && media && !Platform.isIOS) ('tv', 'Send to TV or computer', key('Mod+T'), () => go(context, TvPage(job: j))),
       if (j.url.isNotEmpty)
         (
@@ -100,7 +102,6 @@ class _Menu extends StatelessWidget {
 /// Download and upload limits for one download.
 Future<void> openLimits(BuildContext context, Store store, Job job) => showSheet(context, (_) => _Limits(store: store, jobKey: job.key));
 
-const limitSteps = [0, 250000, 500000, 1000000, 2000000, 5000000, 10000000, 25000000];
 
 class _Limits extends StatelessWidget {
   const _Limits({required this.store, required this.jobKey});
@@ -113,44 +114,27 @@ class _Limits extends StatelessWidget {
     builder: (context, _) {
       final j = store.byKey(jobKey);
       if (j == null) return const SizedBox(height: 80);
-      String label(int v) => v == 0 ? 'No limit' : f.speed(v);
-      return Padding(
+      return SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(18, 0, 18, 22),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SheetHead(title: 'Speed limit', subtitle: j.name),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                const Glyph('download', size: 16),
-                const SizedBox(width: 8),
-                Text('Download', style: txt(13.5, weight: FontWeight.w600)),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Choices<int>(
-              values: limitSteps,
-              selected: j.downLimit,
-              label: label,
-              onPick: (v) => store.setLimits(j, down: v, up: j.upLimit),
+            const SizedBox(height: 12),
+            WheelCard(
+              icon: 'download',
+              title: 'Download limit',
+              note: 'How fast this download may come in',
+              child: SpeedPicker(value: j.downLimit, onChanged: (v) => store.setLimits(j, down: v, up: j.upLimit)),
             ),
             if (j.source == 'torrent') ...[
-              const SizedBox(height: 18),
-              Row(
-                children: [
-                  const Glyph('upload', size: 16),
-                  const SizedBox(width: 8),
-                  Text('Upload to other people', style: txt(13.5, weight: FontWeight.w600)),
-                ],
-              ),
               const SizedBox(height: 10),
-              Choices<int>(
-                values: limitSteps,
-                selected: j.upLimit,
-                label: label,
-                onPick: (v) => store.setLimits(j, down: j.downLimit, up: v),
+              WheelCard(
+                icon: 'upload',
+                title: 'Upload limit',
+                note: 'While it downloads, the phone also sends pieces of this torrent to other people. This caps how fast it sends.',
+                child: SpeedPicker(value: j.upLimit, fallback: 500000, onChanged: (v) => store.setLimits(j, down: j.downLimit, up: v)),
               ),
             ],
           ],

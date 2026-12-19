@@ -27,6 +27,9 @@ object SpeedTest {
     private const val UP_SECONDS = 6.0
     /** Mobile data plans are not free: stop a network's download test after this much. */
     private const val CELL_CAP = 120L * 1000 * 1000
+    // Mobile data spent on uploading, and on the all-at-once download: about 400 MB at most in all.
+    private const val CELL_UP_CAP = 60L * 1000 * 1000
+    private const val ALL_CAP = 200L * 1000 * 1000
 
     private val main = Handler(Looper.getMainLooper())
     private val stop = AtomicBoolean(false)
@@ -97,20 +100,17 @@ object SpeedTest {
                     emit(mapOf("phase" to "error", "message" to "No network to test"))
                     return@thread
                 }
-                if (together && chosen.size > 1) {
-                    // Every chosen network at once, measured as one, the way Rustium downloads.
-                    val first = chosen.first().second
-                    ping("all", first)
-                    if (!stop.get()) download("all", chosen.map { it.second }, if (chosen.any { it.first == "cell" }) CELL_CAP * 2 else Long.MAX_VALUE)
-                    if (upload && !stop.get()) upload("all", first)
-                } else {
-                    for ((id, n) in chosen) {
-                        if (stop.get()) break
-                        ping(id, n)
-                        if (stop.get()) break
-                        download(id, listOf(n), if (id == "cell") CELL_CAP else Long.MAX_VALUE)
-                        if (upload && !stop.get()) upload(id, n)
-                    }
+                // Each network alone first (Wi-Fi, Ethernet, then mobile data, the order the list
+                // comes in), then all of them at once, the way Rustium downloads.
+                for ((id, n) in chosen) {
+                    if (stop.get()) break
+                    ping(id, n)
+                    if (stop.get()) break
+                    download(id, listOf(n), if (id == "cell") CELL_CAP else Long.MAX_VALUE)
+                    if (upload && !stop.get()) upload(id, n, if (id == "cell") CELL_UP_CAP else Long.MAX_VALUE)
+                }
+                if (together && chosen.size > 1 && !stop.get()) {
+                    download("all", chosen.map { it.second }, if (chosen.any { it.first == "cell" }) ALL_CAP else Long.MAX_VALUE)
                 }
             } catch (e: Exception) {
                 emit(mapOf("phase" to "error", "message" to (e.message ?: "The test stopped")))
@@ -171,13 +171,13 @@ object SpeedTest {
         report(id, "down", bytes, deadline, workers)
     }
 
-    private fun upload(id: String, n: Network) {
+    private fun upload(id: String, n: Network, cap: Long) {
         val bytes = AtomicLong(0)
         val deadline = System.nanoTime() + (UP_SECONDS * 1e9).toLong()
         val chunk = Random.nextBytes(1024 * 1024)
         val workers = (0 until 4).map {
             thread(name = "speed-up") {
-                while (!stop.get() && System.nanoTime() < deadline) {
+                while (!stop.get() && System.nanoTime() < deadline && bytes.get() < cap) {
                     runCatching {
                         val c = open(n, UP)
                         c.requestMethod = "POST"
@@ -186,7 +186,7 @@ object SpeedTest {
                         c.setRequestProperty("Content-Type", "application/octet-stream")
                         c.outputStream.use { out ->
                             repeat(4) {
-                                if (stop.get() || System.nanoTime() >= deadline) return@runCatching
+                                if (stop.get() || System.nanoTime() >= deadline || bytes.get() >= cap) return@runCatching
                                 var off = 0
                                 while (off < chunk.size) {
                                     val len = minOf(64 * 1024, chunk.size - off)

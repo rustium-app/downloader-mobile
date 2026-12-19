@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../format.dart' as f;
 import '../model/store.dart';
+import 'speed_picker.dart';
 import 'theme.dart';
 import 'wheel.dart';
 import 'widgets.dart';
 
-/// Speeds the wheels offer, bytes per second.
-const limitWheel = [100000, 250000, 500000, 1000000, 2000000, 3000000, 5000000, 8000000, 10000000, 15000000, 20000000, 30000000, 50000000, 100000000];
-const uploadWheel = [0, 50000, 100000, 250000, 500000, 1000000, 2000000, 5000000];
 
 /// Speed limit: none, the same limit on each download, or one limit all downloads share.
 class LimitsPage extends StatelessWidget {
@@ -21,7 +18,7 @@ class LimitsPage extends StatelessWidget {
     listenable: store,
     builder: (context, _) {
       final st = store.settings;
-      final value = limitWheel.contains(st.limitValue) ? st.limitValue : 5000000;
+      final value = st.limitValue > 0 ? st.limitValue : 5000000;
       Widget mode(String id, String icon, String title, String sub) {
         final on = st.limitMode == id;
         return Padding(
@@ -69,25 +66,19 @@ class LimitsPage extends StatelessWidget {
           mode('all', 'kinds', 'All downloads together', 'One limit that every download shares'),
           if (st.limitMode != 'off') ...[
             const SizedBox(height: 8),
-            WheelCard<int>(
+            WheelCard(
               icon: 'speed',
               title: st.limitMode == 'each' ? 'Limit for each download' : 'Limit for all downloads',
-              note: 'Turn the wheel',
-              values: limitWheel,
-              value: value,
-              label: f.speed,
-              onChanged: (v) => store.setLimit(mode: st.limitMode, value: v),
+              note: 'KB/s or MB/s, the same units as the speeds you see',
+              child: SpeedPicker(value: value, allowOff: false, onChanged: (v) => store.setLimit(mode: st.limitMode, value: v)),
             ),
           ],
           const SizedBox(height: 12),
-          WheelCard<int>(
+          WheelCard(
             icon: 'upload',
-            title: 'Upload for torrents',
-            note: 'How much the phone shares back while torrents download',
-            values: uploadWheel,
-            value: uploadWheel.contains(st.overallUp) ? st.overallUp : 0,
-            label: (v) => v == 0 ? 'No limit' : f.speed(v),
-            onChanged: (v) => store.setOverallLimits(up: v),
+            title: 'Upload limit for torrents',
+            note: 'While a torrent downloads, the phone also sends pieces of it to other people. This caps how fast it sends.',
+            child: SpeedPicker(value: st.overallUp, fallback: 500000, onChanged: (v) => store.setOverallLimits(up: v)),
           ),
         ]),
       );
@@ -110,14 +101,14 @@ class ConnectionsPage extends StatelessWidget {
         style: txt(13, color: Rc.soft),
       ),
       const SizedBox(height: 14),
-      WheelCard<int>(
-        icon: 'connections',
-        title: 'On each network',
-        note: '16 in all at most. Running downloads use it when they next reconnect.',
-        values: [for (var i = 1; i <= 16; i++) i],
-        value: store.settings.connsPerNetwork,
-        label: (v) => '$v',
-        onChanged: store.setConnsPerNetwork,
+      ListenableBuilder(
+        listenable: store,
+        builder: (context, _) => WheelCard(
+          icon: 'connections',
+          title: 'On each network',
+          note: '16 in all at most. Running downloads use it when they next reconnect.',
+          child: IntWheel(min: 1, max: 16, value: store.settings.connsPerNetwork, title: 'Connections on each network', onChanged: store.setConnsPerNetwork),
+        ),
       ),
       const SizedBox(height: 10),
       Text('4 is the starting value.', style: txt(12, color: Rc.muted)),
@@ -137,14 +128,14 @@ class AtOncePage extends StatelessWidget {
     child: ListView(padding: const EdgeInsets.all(16), children: [
       Text('Downloads past this number wait in line and start as others finish. Hold a download and choose Force start to skip the line.', style: txt(13, color: Rc.soft)),
       const SizedBox(height: 14),
-      WheelCard<int>(
-        icon: 'hourglass',
-        title: 'Run at the same time',
-        note: 'Changes straight away',
-        values: [for (var i = 1; i <= 10; i++) i],
-        value: store.settings.maxActive,
-        label: (v) => '$v',
-        onChanged: store.setMaxActive,
+      ListenableBuilder(
+        listenable: store,
+        builder: (context, _) => WheelCard(
+          icon: 'hourglass',
+          title: 'Run at the same time',
+          note: 'Changes straight away. Tap the number to type one.',
+          child: IntWheel(min: 1, max: 10, value: store.settings.maxActive, title: 'Downloads at once', onChanged: store.setMaxActive),
+        ),
       ),
     ]),
   );

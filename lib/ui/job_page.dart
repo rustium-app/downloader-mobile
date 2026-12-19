@@ -15,8 +15,10 @@ import 'history.dart';
 import 'job_menu.dart';
 import 'job_parts.dart';
 import 'speed_chart.dart';
+import 'speed_picker.dart';
 import 'theme.dart';
 import 'tv_page.dart';
+import 'wheel.dart';
 import 'widgets.dart';
 
 /// One download on its own screen: progress, live speed (tap it for the big graph), limits,
@@ -280,7 +282,7 @@ class _JobPageState extends State<JobPage> {
               size: 40,
               onTap: () => go(context, TvPage(job: j)),
             ),
-          IconPill(icon: 'upload', label: 'Share', tip: 'Share  ${key('Mod+Shift+S')}', size: 40, onTap: () => Native.share(j.path)),
+          IconPill(icon: 'upload', label: 'Send', tip: 'Send the file to an app or a person  ${key('Mod+Shift+S')}', size: 40, onTap: () => Native.share(j.path)),
         ] else ...[
           if (j.running || j.waiting)
             IconPill(icon: 'pause', label: 'Pause', tip: 'Pause  Space', size: 40, tint: Rc.amber, filled: true, onTap: () => s.pause(j))
@@ -316,46 +318,37 @@ class _JobPageState extends State<JobPage> {
     );
   }
 
-  Widget _limits(Job j) {
-    String label(int v) => v == 0 ? 'None' : f.speed(v);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _heading('speed', 'Speed limit for this download'),
+  Widget _limits(Job j) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _heading('speed', 'Speed limit for this download'),
+      const SizedBox(height: 10),
+      WheelCard(
+        icon: 'download',
+        title: 'Download limit',
+        note: 'How fast this download may come in',
+        child: SpeedPicker(value: j.downLimit, onChanged: (v) => widget.store.setLimits(j, down: v, up: j.upLimit)),
+      ),
+      if (j.source == 'torrent') ...[
         const SizedBox(height: 10),
-        Text('Download', style: txt(12, color: Rc.soft)),
-        const SizedBox(height: 6),
-        Choices<int>(
-          values: limitSteps,
-          selected: j.downLimit,
-          label: label,
-          onPick: (v) => widget.store.setLimits(j, down: v, up: j.upLimit),
+        WheelCard(
+          icon: 'upload',
+          title: 'Upload limit',
+          note: 'While it downloads, the phone also sends pieces of this torrent to other people. This caps how fast it sends.',
+          child: SpeedPicker(value: j.upLimit, fallback: 500000, onChanged: (v) => widget.store.setLimits(j, down: j.downLimit, up: v)),
         ),
-        if (j.source == 'torrent') ...[
-          const SizedBox(height: 12),
-          Text('Upload to other people', style: txt(12, color: Rc.soft)),
-          const SizedBox(height: 6),
-          Choices<int>(
-            values: limitSteps,
-            selected: j.upLimit,
-            label: label,
-            onPick: (v) => widget.store.setLimits(j, down: j.downLimit, up: v),
-          ),
-        ],
-        if (j.source == 'web') ...[
-          const SizedBox(height: 12),
-          Text('Connections', style: txt(12, color: Rc.soft)),
-          const SizedBox(height: 6),
-          Choices<int>(
-            values: const [0, 2, 4, 6, 8],
-            selected: j.connectionsLimit ?? 0,
-            label: (v) => v == 0 ? 'Auto' : '$v',
-            onPick: (v) => widget.store.setConnections(j, v),
-          ),
-        ],
       ],
-    );
-  }
+      if (j.source == 'web') ...[
+        const SizedBox(height: 10),
+        WheelCard(
+          icon: 'connections',
+          title: 'Connections',
+          note: 'For this download, shared across your networks. Auto uses the number in Settings.',
+          child: IntWheel(min: 1, max: 16, auto: 'Auto', value: j.connectionsLimit ?? 0, title: 'Connections for this download', onChanged: (v) => widget.store.setConnections(j, v)),
+        ),
+      ],
+    ],
+  );
 
   Widget _heading(String icon, String text) => Row(
     children: [
