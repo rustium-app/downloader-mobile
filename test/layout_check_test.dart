@@ -93,8 +93,9 @@ void main() {
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
       final extent = 108 + 64 * (scale - 1).clamp(0.0, 2.0);
+      final shot = GlobalKey();
       await tester.pumpWidget(_app(
-        ListView(padding: const EdgeInsets.all(16), children: [
+        RepaintBoundary(key: shot, child: ColoredBox(color: Colors.black, child: ListView(padding: const EdgeInsets.all(16), children: [
           Wrap(spacing: 6, runSpacing: 6, children: [
             IconPill(icon: 'play', label: 'Open', tip: 'Open', onTap: () {}),
             IconPill(icon: 'upload', label: 'Send', tip: 'Send', onTap: () {}),
@@ -121,7 +122,7 @@ void main() {
                 ),
               ),
           ]),
-        ]),
+        ]))),
         scale,
       ));
       for (var i = 0; i < 4; i++) {
@@ -132,7 +133,7 @@ void main() {
       final out = Platform.environment['RUSTIUM_SHOTS'];
       if (out != null) {
         await tester.runAsync(() async {
-          final image = await tester.binding.renderView.layer!.toImage(Offset.zero & const Size(411, 900));
+          final image = await (shot.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 3);
           final png = await image.toByteData(format: ui.ImageByteFormat.png);
           File('$out/phone-flat-buttons-text-${(scale * 100).round()}-b17.png').writeAsBytesSync(png!.buffer.asUint8List());
         });
