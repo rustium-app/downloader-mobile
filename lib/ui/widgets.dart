@@ -19,7 +19,7 @@ class Glyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final icon = SvgPicture.asset('assets/icons/$name.svg', width: size, height: size);
+    final icon = SvgPicture.asset('assets/icons/$name.svg', width: size, height: size, clipBehavior: Clip.none);
     return dim ? Opacity(opacity: 0.45, child: icon) : icon;
   }
 }
@@ -229,6 +229,8 @@ class FileTile extends StatelessWidget {
     Widget inner = Center(
       child: Text(
         _ext(context),
+        // Part of the tile's picture: it keeps its size at any text size the phone uses.
+        textScaler: TextScaler.noScaling,
         style: fig(s * 0.24, color: tint, weight: FontWeight.w700),
       ),
     );
@@ -241,6 +243,7 @@ class FileTile extends StatelessWidget {
             return Center(
               child: Text(
                 _ext(context),
+                textScaler: TextScaler.noScaling,
                 style: fig(s * 0.24, color: tint, weight: FontWeight.w700),
               ),
             );
@@ -294,41 +297,44 @@ class FileTile extends StatelessWidget {
   }
 }
 
-/// A small round or pill button with an icon and an optional label. Every one has a tooltip.
+/// An action: its icon and its word, flat on the page with nothing behind them (the same as the
+/// computer's flat buttons); a soft ripple shows only while pressed. It grows with the phone's
+/// text size instead of clipping. Every one has a tooltip.
 class IconPill extends StatelessWidget {
   const IconPill({super.key, required this.icon, required this.tip, required this.onTap, this.label, this.tint, this.size = 36, this.filled = false});
   final String icon, tip;
   final String? label;
   final VoidCallback? onTap;
   final Color? tint;
+
+  /// The least height; at least 40, the size a finger needs.
   final double size;
+
+  /// Colours the word with [tint] (an action that stands out, such as Pause all).
   final bool filled;
 
   @override
   Widget build(BuildContext context) {
-    final c = tint ?? Rc.text;
+    final off = onTap == null;
+    final wordColor = off ? Rc.faint : (filled && tint != null ? tint! : Rc.text);
     return Tooltip(
       message: tip,
       child: Material(
-        color: filled ? c.withValues(alpha: 0.12) : Rc.raised,
-        shape: StadiumBorder(side: BorderSide(color: filled ? c.withValues(alpha: 0.4) : Rc.line)),
+        type: MaterialType.transparency,
         child: InkWell(
-          customBorder: const StadiumBorder(),
+          borderRadius: BorderRadius.circular(10),
           onTap: onTap,
-          child: SizedBox(
-            height: size,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: size < 40 ? 40 : size, minWidth: 40),
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: label == null ? (size - 18) / 2 : 13),
+              padding: EdgeInsets.symmetric(horizontal: label == null ? 8 : 6, vertical: 4),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Glyph(icon, size: 18, dim: onTap == null),
+                  Glyph(icon, size: 18, dim: off),
                   if (label != null) ...[
-                    const SizedBox(width: 7),
-                    Text(
-                      label!,
-                      style: txt(13, weight: FontWeight.w500, color: onTap == null ? Rc.faint : Rc.text),
-                    ),
+                    const SizedBox(width: 6),
+                    Flexible(child: Text(label!, style: txt(13, weight: FontWeight.w500, color: wordColor))),
                   ],
                 ],
               ),
@@ -353,11 +359,11 @@ class NeonButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final body = Container(
-      height: height,
+      constraints: BoxConstraints(minHeight: height),
       padding: const EdgeInsets.all(1.2),
       decoration: BoxDecoration(
         gradient: Rc.rampGradient(),
-        borderRadius: BorderRadius.circular(height / 2),
+        borderRadius: BorderRadius.circular(999),
         boxShadow: onTap == null ? null : [BoxShadow(color: Rc.n3.withValues(alpha: 0.22), blurRadius: 18, offset: const Offset(0, 4))],
       ),
       child: Material(
@@ -367,14 +373,14 @@ class NeonButton extends StatelessWidget {
           customBorder: const StadiumBorder(),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: (height - 2.4 - 20) / 2),
             child: Row(
               mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Glyph(icon, size: 18),
                 const SizedBox(width: 8),
-                Text(label, style: txt(14.5, weight: FontWeight.w600)),
+                Flexible(child: Text(label, textAlign: TextAlign.center, style: txt(14.5, weight: FontWeight.w600))),
               ],
             ),
           ),

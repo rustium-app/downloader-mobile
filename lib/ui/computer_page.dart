@@ -319,6 +319,7 @@ class _ComputerPageState extends State<ComputerPage> {
                   if (i.state == 'downloading' || i.state == 'queued')
                     IconPill(
                       icon: 'pause',
+                      label: l.commonPause,
                       tip: l.computerPauseTip,
                       size: 32,
                       onTap: () => pc.computerPause(computer: _pc!, id: i.id).then((_) => _refresh()),
@@ -326,6 +327,7 @@ class _ComputerPageState extends State<ComputerPage> {
                   else if (i.state == 'paused' || i.state == 'failed')
                     IconPill(
                       icon: 'resume',
+                      label: l.commonResume,
                       tip: l.computerResumeTip,
                       size: 32,
                       onTap: () => pc.computerResume(computer: _pc!, id: i.id).then((_) => _refresh()),

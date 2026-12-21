@@ -64,7 +64,13 @@ class DashboardPage extends StatelessWidget {
         // The same cards as the computer's dashboard, one under the other.
         if (store.dash case final d?) ...[
           GridView(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 8, crossAxisSpacing: 8, mainAxisExtent: 108),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              // Grows with the phone's text size, so no tile is cut off.
+              mainAxisExtent: 108 + 64 * (MediaQuery.textScalerOf(context).scale(100) / 100 - 1).clamp(0.0, 2.0),
+            ),
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             padding: EdgeInsets.zero,

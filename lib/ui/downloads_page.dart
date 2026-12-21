@@ -59,18 +59,24 @@ class DownloadsPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              NeonButton(label: l.commonAdd, tip: '${l.downloadsAddTip}  ${key('Mod+N')}', onTap: onAdd, height: 48),
+              // A flat page button, as on the computer (no pill behind it).
+              IconPill(icon: 'plus', label: l.commonAdd, tip: '${l.downloadsAddTip}  ${key('Mod+N')}', onTap: onAdd, size: 48, tint: Rc.n2, filled: true),
             ]),
           ),
         ),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-          sliver: SliverGrid.count(
-            crossAxisCount: 3,
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-            childAspectRatio: 1.75,
-            children: [for (final (flt, icon, label) in filters) _FilterTile(icon: icon, label: label, count: s.count(flt), on: s.filter == flt, onTap: () => s.setFilter(flt))],
+          // The tiles grow with the phone's text size, so nothing in them is cut off.
+          sliver: SliverGrid(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              mainAxisExtent: 70 + 30 * (MediaQuery.textScalerOf(context).scale(100) / 100 - 1).clamp(0.0, 2.0),
+            ),
+            delegate: SliverChildListDelegate([
+              for (final (flt, icon, label) in filters) _FilterTile(icon: icon, label: label, count: s.count(flt), on: s.filter == flt, onTap: () => s.setFilter(flt)),
+            ]),
           ),
         ),
         if (anyRunning || anyPaused)

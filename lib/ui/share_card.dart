@@ -98,7 +98,11 @@ class _ShareState extends State<_Share> {
           child: SizedBox(
             height: 380,
             child: FittedBox(
-              child: RepaintBoundary(key: _key, child: SpeedCard(results: _shown, format: _format, device: _device)),
+              child: RepaintBoundary(
+                key: _key,
+                // The picture is the same at any text size the phone uses.
+                child: MediaQuery.withNoTextScaling(child: SpeedCard(results: _shown, format: _format, device: _device)),
+              ),
             ),
           ),
         ),
