@@ -1,1 +1,5 @@
 #include "Generated.xcconfig"
+
+// The Dart side finds the Rust core's functions by name when the app starts
+// (flutter_rust_bridge), so a release build must keep global symbols: strip only the rest.
+STRIP_STYLE = non-global
