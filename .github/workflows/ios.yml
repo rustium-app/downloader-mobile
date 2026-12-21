@@ -103,6 +103,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: rustium-downloader-ios-unsigned
+          name: rustium-downloader-ios-unsigned-${{ github.sha }}
           path: out/rustium-downloader-ios-unsigned.ipa
           retention-days: 14
