@@ -67,13 +67,18 @@ jobs:
             ~/Library/Developer/Xcode/DerivedData/*/Build/Intermediates.noindex/Pods.build/Release-iphoneos/rustium_core.build
           key: ios-rust-${{ hashFiles('rust/Cargo.lock', 'rust/src/**', 'rust/vendor/**') }}-${{ github.run_id }}
 
+      # CocoaPods builds the Rust core as its own framework inside the app, and the Dart side
+      # (flutter_rust_bridge) opens rustium_core.framework/rustium_core by name at start-up.
       - name: Check the app holds the arm64 Rust core
         run: |
           app=build/ios/iphoneos/Runner.app
-          lipo -archs "$app/Runner"
-          lipo -archs "$app/Runner" | grep -q arm64
-          n=$(nm -gU "$app/Runner" | grep -c "frb_" || true)
-          echo "Rust bridge symbols: $n"
+          ls "$app/Frameworks"
+          core="$app/Frameworks/rustium_core.framework/rustium_core"
+          test -f "$core" || { echo "::error::rustium_core.framework is missing from the app"; exit 1; }
+          lipo -archs "$core"
+          lipo -archs "$core" | grep -q arm64
+          n=$(nm -gU "$core" | grep -c "frb" || true)
+          echo "Rust bridge functions in the core: $n"
           test "$n" -gt 0
 
       # Each permission text the app needs must be in Info.plist, or iOS refuses the request
