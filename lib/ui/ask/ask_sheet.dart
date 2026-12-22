@@ -263,6 +263,8 @@ class _AskSheetState extends State<AskSheet> {
                       style: txt(14.5),
                       decoration: InputDecoration(border: InputBorder.none, hintText: 'Ask, like "pause all"', hintStyle: txt(14.5, color: Rc.muted)),
                       onSubmitted: (_) => _submit(),
+                      // Stay ready for the next command after one runs.
+                      onEditingComplete: () {},
                     ),
                   ),
                   if (_text.text.isNotEmpty) IconButton(tooltip: 'Clear', icon: const Glyph('close', size: 14), onPressed: _text.clear),
