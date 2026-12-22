@@ -2498,6 +2498,55 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustium-cast"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "bytes",
+ "http-body-util",
+ "httpdate",
+ "hyper",
+ "hyper-util",
+ "if-addrs",
+ "log",
+ "mime_guess",
+ "percent-encoding",
+ "quick-xml",
+ "socket2",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
+name = "rustium-engine"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "bytes",
+ "dirs",
+ "http",
+ "http-body-util",
+ "hyper",
+ "hyper-rustls",
+ "hyper-util",
+ "libc",
+ "librqbit",
+ "librqbit-core",
+ "librqbit-sha1-wrapper",
+ "percent-encoding",
+ "reqwest",
+ "rustls",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tokio-util",
+ "tower-service",
+ "url",
+ "webpki-roots",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "rustium_core"
 version = "0.1.0"
 dependencies = [
@@ -2505,11 +2554,11 @@ dependencies = [
  "flutter_rust_bridge",
  "jni 0.21.1",
  "log",
+ "rustium-cast",
+ "rustium-engine",
  "serde",
  "serde_json",
  "strsim",
- "rustium-cast",
- "rustium-engine",
 ]
 
 [[package]]
@@ -2910,55 +2959,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
-]
-
-[[package]]
-name = "rustium-cast"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "bytes",
- "http-body-util",
- "httpdate",
- "hyper",
- "hyper-util",
- "if-addrs",
- "log",
- "mime_guess",
- "percent-encoding",
- "quick-xml",
- "socket2",
- "tokio",
- "uuid",
-]
-
-[[package]]
-name = "rustium-engine"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "bytes",
- "dirs",
- "http",
- "http-body-util",
- "hyper",
- "hyper-rustls",
- "hyper-util",
- "libc",
- "librqbit",
- "librqbit-core",
- "librqbit-sha1-wrapper",
- "percent-encoding",
- "reqwest",
- "rustls",
- "serde",
- "serde_json",
- "tokio",
- "tokio-util",
- "tower-service",
- "url",
- "webpki-roots",
- "windows-sys 0.61.2",
 ]
 
 [[package]]

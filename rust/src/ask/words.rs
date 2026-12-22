@@ -2,7 +2,7 @@
 //! case words, numbers read from digits or words, speeds read with their
 //! units, and a forgiving word match for typos and misheard words.
 //!
-//! Copied unchanged from the computer app (rustium crates/app/src/ask/words.rs, feat/ask 9e24901).
+//! Copied unchanged from the computer app (crates/app/src/ask/words.rs in the desktop repository).
 
 /// Words that carry no meaning for a command. Left out when looking for the
 /// name of a download.

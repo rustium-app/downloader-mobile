@@ -44,7 +44,7 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Rustium: never commit signing keys or their passwords (the release key lives in ../keys).
+# Rustium: never commit signing keys or their passwords (the release key lives outside the repository).
 *.jks
 *.keystore
 key.properties

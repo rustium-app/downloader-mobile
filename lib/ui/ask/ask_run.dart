@@ -10,7 +10,7 @@ import '../rows.dart';
 import '../tv_page.dart';
 
 // Just ask speaks English, as on the computer: its commands are English words. Its replies
-// follow the computer's (rustium crates/app/src/ask/run.rs), worded for a phone.
+// follow the computer's (crates/app/src/ask/run.rs in the desktop repository), worded for a phone.
 
 /// What running a command did.
 class AskDone {

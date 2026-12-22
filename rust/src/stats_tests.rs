@@ -6,7 +6,7 @@ use rustium_engine::FileKind;
 /// 17 December 2026, 10:00 UTC.
 const T0: u64 = 1_797_501_600;
 /// UTC+05:30, a zone half an hour off the whole hours.
-const IST: i64 = 19_800;
+const UTC_0530: i64 = 19_800;
 
 pub(crate) fn snapshot(id: u64, state: DownloadState) -> DownloadSnapshot {
     DownloadSnapshot {
@@ -45,7 +45,7 @@ struct Feed {
 impl Feed {
     fn new() -> Self {
         let start = Instant::now();
-        Self { stats: Stats::new(start, T0, IST, None), start, ticks: 0 }
+        Self { stats: Stats::new(start, T0, UTC_0530, None), start, ticks: 0 }
     }
 
     fn now(&self) -> Instant {

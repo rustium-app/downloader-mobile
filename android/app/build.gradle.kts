@@ -9,10 +9,11 @@ plugins {
 
 // The release key lives outside the repository. Point RUSTIUM_KEY_PROPERTIES (or the Gradle
 // property rustium.keyProperties) at a key.properties with storeFile, storePassword, keyAlias
-// and keyPassword. Without it, release builds fall back to the debug key.
+// and keyPassword, or keep it in a keys folder beside the repository. Without one, release
+// builds fall back to the debug key.
 val keyPropsPath: String = (System.getenv("RUSTIUM_KEY_PROPERTIES")
     ?: (project.findProperty("rustium.keyProperties") as String?)
-    ?: "../keys/key.properties")
+    ?: rootProject.file("../../keys/key.properties").path)
 val keyProps = Properties().apply {
     val f = file(keyPropsPath)
     if (f.exists()) FileInputStream(f).use { load(it) }

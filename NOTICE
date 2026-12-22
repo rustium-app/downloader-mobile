@@ -1,0 +1,32 @@
+Rustium Downloader for Android and iPhone
+Copyright 2026 The Rustium Downloader authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The names "Rustium" and "Rustium Downloader", the Rustium logos and the
+Rustium Block font are not covered by that licence. They may be shared
+unchanged as part of Rustium Downloader; see TRADEMARKS.md for what else is
+allowed.
+
+Third-party software and data
+-----------------------------
+
+The app is built with open-source Flutter packages and Rust crates, each under
+its own licence. Notable parts:
+
+- Flutter and the Dart packages it uses, BSD-3-Clause.
+- flutter_rust_bridge, MIT.
+- librqbit (BitTorrent), Apache-2.0.
+- rustls and ring (secure connections). ring is Apache-2.0 AND ISC and
+  includes code from BoringSSL.
+- tokio, hyper and the wider Rust async stack, MIT.
+- youtubedl-android, GPL-3.0, which brings yt-dlp and FFmpeg (full Android
+  edition only; the Google Play and iPhone editions do not contain it).
+- Inter, SIL Open Font License 1.1, Copyright 2016 The Inter Project
+  Authors; the licence is in assets/fonts/OFL.txt.
+- "IP to Country Lite" by DB-IP (https://db-ip.com) and Google's canonical
+  countries table, both CC BY 4.0, in assets/geo/ip-country.bin; see
+  assets/geo/SOURCES.txt.
+
+Rust is a trademark of the Rust Foundation. Rustium is an independent
+project, not affiliated with or endorsed by the Rust Foundation.

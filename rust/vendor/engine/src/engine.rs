@@ -67,7 +67,7 @@ impl Engine {
 
         let mut stored = store::load(&config.data_dir.join(store::FILE_NAME));
         // Saved torrent details are recorded by full path. If the data folder
-        // moved (a portable copy taken elsewhere, say), find them in the new place.
+        // moved (a backup restored elsewhere, say), find them in the new place.
         for d in &mut stored.downloads {
             if d.metainfo.as_ref().is_some_and(|p| !p.exists()) {
                 let here = crate::torrent::metainfo_path(&config.data_dir, d.id);

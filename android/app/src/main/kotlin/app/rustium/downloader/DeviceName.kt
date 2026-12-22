@@ -2,7 +2,7 @@ package app.rustium.downloader
 
 import android.os.Build
 
-/** The phone's everyday name ("Galaxy S23 Ultra", "Pixel 9 Pro"), never the name its owner gave it. */
+/** The phone's everyday name ("Galaxy S25", "Pixel 9 Pro"), never the name its owner gave it. */
 object DeviceName {
     private val galaxy = mapOf(
         "S901" to "Galaxy S22", "S906" to "Galaxy S22+", "S908" to "Galaxy S22 Ultra",

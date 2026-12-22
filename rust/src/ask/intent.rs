@@ -3,7 +3,7 @@
 //! "stream"...) and the download is found by its name, its kind ("the
 //! movie") or its place ("the last one"). Pure, so every phrase is tested.
 //!
-//! Copied from the computer app (rustium crates/app/src/ask/intent.rs, feat/ask 9e24901) so the
+//! Copied from the computer app (crates/app/src/ask/intent.rs in the desktop repository) so the
 //! phone follows the same rules; only the engine types and the network list differ.
 
 use crate::snap::{DownloadId, DownloadSnapshot, DownloadState, FileKind, Source};

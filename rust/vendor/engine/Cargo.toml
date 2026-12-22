@@ -3,7 +3,7 @@ name = "rustium-engine"
 version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"
-description = "Multi-network segmented download engine for Rustium Downloader (mobile copy of rustium crates/engine at 8376b88, with Android network binding)"
+description = "Multi-network segmented download engine for Rustium Downloader (phone copy of the desktop engine, with Android network binding)"
 
 [dependencies]
 anyhow = "1"
