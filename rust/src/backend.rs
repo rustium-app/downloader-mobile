@@ -35,6 +35,11 @@ pub(crate) fn start(data_dir: &str, download_dir: &str, max_active: u32, connect
     Ok(())
 }
 
+/// The engine's data folder, once it has started.
+pub(crate) fn data_dir() -> Option<PathBuf> {
+    DATA_DIR.get().cloned()
+}
+
 pub(crate) fn engine() -> anyhow::Result<&'static Engine> {
     ENGINE.get().ok_or_else(|| anyhow!("The download engine has not started yet"))
 }

@@ -2507,6 +2507,7 @@ dependencies = [
  "log",
  "serde",
  "serde_json",
+ "strsim",
  "rustium-cast",
  "rustium-engine",
 ]

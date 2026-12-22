@@ -92,7 +92,6 @@ void main() {
       tester.view.physicalSize = const Size(411 * 3, 900 * 3);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
-      final extent = 108 + 64 * (scale - 1).clamp(0.0, 2.0);
       final shot = GlobalKey();
       await tester.pumpWidget(_app(
         RepaintBoundary(key: shot, child: ColoredBox(color: Colors.black, child: ListView(padding: const EdgeInsets.all(16), children: [
@@ -110,17 +109,12 @@ void main() {
             SettingRow(icon: 'speed', title: 'Speed limit', value: '5 MB/s for all downloads', onTap: () {}),
           ]),
           const SizedBox(height: 8),
-          Row(children: [
-            for (final (icon, label, value) in [('today', 'Today', '1.21 GB'), ('peak', 'Peak speed', '63.0 MB/s')])
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(4),
-                  child: SizedBox(
-                    height: extent,
-                    child: DashTile(icon: icon, label: label, value: value, note: 'Fastest today', color: Rc.n2, trend: const [1, 3, 2, 5, 4]),
-                  ),
-                ),
-              ),
+          // One row with history (both tiles draw their line) and one before any (no line, no gap).
+          DashGrid(tiles: [
+            DashTile(icon: 'today', label: 'Today', value: '1.21 GB', note: 'In 2 min', color: Rc.n1, trend: const [1, 3, 2, 5, 4]),
+            DashTile(icon: 'peak', label: 'Peak speed', value: '63.0 MB/s', note: 'Fastest today', color: Rc.n4, trend: const [0, 0, 0, 0, 0]),
+            DashTile(icon: 'left', label: 'Time left', value: 'None', note: 'Nothing running', color: Rc.n5),
+            DashTile(icon: 'pieces', label: 'Connections', value: '0', note: 'None open', color: Rc.n2),
           ]),
         ]))),
         scale,
@@ -135,7 +129,7 @@ void main() {
         await tester.runAsync(() async {
           final image = await (shot.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 3);
           final png = await image.toByteData(format: ui.ImageByteFormat.png);
-          File('$out/phone-flat-buttons-text-${(scale * 100).round()}-b17.png').writeAsBytesSync(png!.buffer.asUint8List());
+          File('$out/phone-flat-buttons-text-${(scale * 100).round()}-b18.png').writeAsBytesSync(png!.buffer.asUint8List());
         });
       }
     });

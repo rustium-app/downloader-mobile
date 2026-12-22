@@ -232,6 +232,7 @@ pub fn remove(id: i64, delete_file: bool) {
     #[cfg(not(target_os = "ios"))]
     if let Some(e) = crate::backend::try_engine() {
         e.remove(rustium_engine::DownloadId(id as u64), delete_file);
+        crate::kept::forget(id as u64);
     }
     let _ = (id, delete_file);
 }
@@ -362,7 +363,12 @@ pub fn totals() -> Totals {
 pub fn details(id: i64) -> Option<Details> {
     #[cfg(not(target_os = "ios"))]
     if let Some(e) = crate::backend::try_engine() {
-        return e.details(rustium_engine::DownloadId(id as u64)).map(crate::convert::details);
+        let mut d = crate::convert::details(e.details(rustium_engine::DownloadId(id as u64))?);
+        let done = e.snapshot().iter().any(|x| x.id.0 == id as u64 && x.state == rustium_engine::DownloadState::Completed);
+        if done {
+            crate::kept::finished(id as u64, &mut d.connections);
+        }
+        return Some(d);
     }
     let _ = id;
     None

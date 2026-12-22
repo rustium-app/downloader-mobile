@@ -1,5 +1,6 @@
 //! The dashboard's numbers, worked out by the same code as the desktop app (`crate::stats`) so
-//! both show the same thing. Hourly totals are kept in `<data>/dash-hours.txt`, on the phone only.
+//! both show the same thing, on Android and on the iPhone. Hourly totals are kept in
+//! `<data>/dash-hours.txt`, on the phone only.
 
 use flutter_rust_bridge::frb;
 
@@ -83,27 +84,45 @@ pub struct Dash {
     pub biggest: Vec<DashShare>,
 }
 
+/// A download the engine does not run, for the dashboard: on the iPhone every download (iOS
+/// runs them), on Android the video-site ones.
+#[derive(Debug, Clone)]
+pub struct DashJob {
+    /// The app's own key for it; stays the same while the download lasts.
+    pub key: String,
+    pub name: String,
+    pub url: String,
+    /// video, music, document, archive, program, image or other.
+    pub kind: String,
+    /// queued, connecting, downloading, paused, done or failed.
+    pub state: String,
+    pub total: Option<i64>,
+    pub done: i64,
+    pub speed: i64,
+    /// Unix seconds.
+    pub added_at: i64,
+}
+
 /// Starts keeping the dashboard's history. `offset_secs`: the phone's time zone offset.
 #[frb(sync)]
 pub fn dash_start(data_dir: String, offset_secs: i64) {
-    #[cfg(not(target_os = "ios"))]
     crate::dash_imp::start(data_dir, offset_secs);
-    #[cfg(target_os = "ios")]
-    let _ = (data_dir, offset_secs);
+}
+
+/// The downloads the engine does not run, as they are now; call before `dash_sample`.
+#[frb(sync)]
+pub fn dash_jobs(jobs: Vec<DashJob>) {
+    crate::dash_imp::set_jobs(jobs);
 }
 
 /// Takes in one look at the downloads; call about once a second.
 #[frb(sync)]
 pub fn dash_sample() {
-    #[cfg(not(target_os = "ios"))]
     crate::dash_imp::sample();
 }
 
 /// Everything the dashboard shows.
 #[frb(sync)]
 pub fn dash() -> Dash {
-    #[cfg(not(target_os = "ios"))]
-    return crate::dash_imp::dash();
-    #[cfg(target_os = "ios")]
-    Dash::default()
+    crate::dash_imp::dash()
 }

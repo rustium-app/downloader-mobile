@@ -37,6 +37,10 @@
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Rustium Downloader talks to your computer on this Wi-Fi to send it links and show its downloads.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Rustium Downloader uses the microphone only while you say a command to Just ask, such as "pause all". What you say is turned into words on this iPhone and never leaves it.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Just ask turns your spoken command into words on this iPhone, with Apple's on-device speech recognition. Nothing you say is sent anywhere or kept.</string>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>

@@ -3,6 +3,7 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/ask.dart';
 import 'api/computer.dart';
 import 'api/dash.dart';
 import 'api/engine.dart';
@@ -28,7 +29,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String dco_decode_String(dynamic raw);
 
   @protected
+  AskCommand dco_decode_ask_command(dynamic raw);
+
+  @protected
+  AskReply dco_decode_ask_reply(dynamic raw);
+
+  @protected
   bool dco_decode_bool(dynamic raw);
+
+  @protected
+  AskCommand dco_decode_box_autoadd_ask_command(dynamic raw);
+
+  @protected
+  AskReply dco_decode_box_autoadd_ask_reply(dynamic raw);
 
   @protected
   Computer dco_decode_box_autoadd_computer(dynamic raw);
@@ -64,6 +77,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DashBar dco_decode_dash_bar(dynamic raw);
 
   @protected
+  DashJob dco_decode_dash_job(dynamic raw);
+
+  @protected
   DashShare dco_decode_dash_share(dynamic raw);
 
   @protected
@@ -88,6 +104,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<String> dco_decode_list_String(dynamic raw);
 
   @protected
+  List<AskCommand> dco_decode_list_ask_command(dynamic raw);
+
+  @protected
   List<Cell> dco_decode_list_cell(dynamic raw);
 
   @protected
@@ -98,6 +117,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<DashBar> dco_decode_list_dash_bar(dynamic raw);
+
+  @protected
+  List<DashJob> dco_decode_list_dash_job(dynamic raw);
 
   @protected
   List<DashShare> dco_decode_list_dash_share(dynamic raw);
@@ -140,6 +162,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   String? dco_decode_opt_String(dynamic raw);
+
+  @protected
+  AskCommand? dco_decode_opt_box_autoadd_ask_command(dynamic raw);
+
+  @protected
+  AskReply? dco_decode_opt_box_autoadd_ask_reply(dynamic raw);
 
   @protected
   Details? dco_decode_opt_box_autoadd_details(dynamic raw);
@@ -193,7 +221,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
+  AskCommand sse_decode_ask_command(SseDeserializer deserializer);
+
+  @protected
+  AskReply sse_decode_ask_reply(SseDeserializer deserializer);
+
+  @protected
   bool sse_decode_bool(SseDeserializer deserializer);
+
+  @protected
+  AskCommand sse_decode_box_autoadd_ask_command(SseDeserializer deserializer);
+
+  @protected
+  AskReply sse_decode_box_autoadd_ask_reply(SseDeserializer deserializer);
 
   @protected
   Computer sse_decode_box_autoadd_computer(SseDeserializer deserializer);
@@ -229,6 +269,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DashBar sse_decode_dash_bar(SseDeserializer deserializer);
 
   @protected
+  DashJob sse_decode_dash_job(SseDeserializer deserializer);
+
+  @protected
   DashShare sse_decode_dash_share(SseDeserializer deserializer);
 
   @protected
@@ -253,6 +296,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<String> sse_decode_list_String(SseDeserializer deserializer);
 
   @protected
+  List<AskCommand> sse_decode_list_ask_command(SseDeserializer deserializer);
+
+  @protected
   List<Cell> sse_decode_list_cell(SseDeserializer deserializer);
 
   @protected
@@ -263,6 +309,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<DashBar> sse_decode_list_dash_bar(SseDeserializer deserializer);
+
+  @protected
+  List<DashJob> sse_decode_list_dash_job(SseDeserializer deserializer);
 
   @protected
   List<DashShare> sse_decode_list_dash_share(SseDeserializer deserializer);
@@ -307,6 +356,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
+
+  @protected
+  AskCommand? sse_decode_opt_box_autoadd_ask_command(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  AskReply? sse_decode_opt_box_autoadd_ask_reply(SseDeserializer deserializer);
 
   @protected
   Details? sse_decode_opt_box_autoadd_details(SseDeserializer deserializer);
@@ -366,7 +423,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
+  void sse_encode_ask_command(AskCommand self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ask_reply(AskReply self, SseSerializer serializer);
+
+  @protected
   void sse_encode_bool(bool self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_ask_command(
+    AskCommand self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_ask_reply(
+    AskReply self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_computer(Computer self, SseSerializer serializer);
@@ -405,6 +480,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_dash_bar(DashBar self, SseSerializer serializer);
 
   @protected
+  void sse_encode_dash_job(DashJob self, SseSerializer serializer);
+
+  @protected
   void sse_encode_dash_share(DashShare self, SseSerializer serializer);
 
   @protected
@@ -429,6 +507,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_String(List<String> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_ask_command(
+    List<AskCommand> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_cell(List<Cell> self, SseSerializer serializer);
 
   @protected
@@ -442,6 +526,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_dash_bar(List<DashBar> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_dash_job(List<DashJob> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_dash_share(
@@ -505,6 +592,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_ask_command(
+    AskCommand? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_ask_reply(
+    AskReply? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_details(

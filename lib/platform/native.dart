@@ -100,9 +100,10 @@ class Native {
   static Future<void> copy(String text) => Clipboard.setData(ClipboardData(text: text));
 
   /// Android: whether to post "Downloads finished".
-  static Future<void> setNotifyDone(bool on) async {
-    if (Platform.isAndroid) await _ch.invokeMethod('setNotifyDone', {'on': on});
-  }
+  static Future<void> setNotifyDone(bool on) => _ch.invokeMethod('setNotifyDone', {'on': on});
+
+  /// The iPhone's "downloads finished" notice, in the app's language.
+  static Future<void> doneWords({required String title, required String body}) => _ch.invokeMethod('doneWords', {'title': title, 'body': body});
 
   /// Hands the phone side the notification texts in the app's language.
   /// The app's language, so the download notification speaks it too ('' follows the phone).
@@ -168,4 +169,36 @@ class SpeedTest {
       _ch.invokeMethod('start', {'networks': networks, 'upload': upload, 'together': together});
 
   static Future<void> stop() => _ch.invokeMethod('stop');
+}
+
+/// Just ask's voice: the phone's own on-device speech recogniser (Android 12 and later, or the
+/// iPhone's), so nothing said leaves the phone. Off where there is none.
+class Voice {
+  static const _ch = MethodChannel('rustium/voice');
+  static const _events = EventChannel('rustium/voice/events');
+
+  static Future<bool> available() async {
+    try {
+      return await _ch.invokeMethod<bool>('available') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// ok (listening), permission (the phone is asking for the microphone) or off.
+  static Future<String> listen() async {
+    try {
+      return await _ch.invokeMethod<String>('listen') ?? 'off';
+    } catch (_) {
+      return 'off';
+    }
+  }
+
+  /// Stop listening; what was heard still arrives as a final event.
+  static Future<void> stop() => _ch.invokeMethod('stop');
+
+  static Future<void> cancel() => _ch.invokeMethod('cancel');
+
+  /// {type: ready | level (value 0 to 1) | partial (text) | final (text) | end | error (code) | denied}
+  static Stream<Map<String, dynamic>> events() => _events.receiveBroadcastStream().map((e) => Map<String, dynamic>.from(e as Map));
 }

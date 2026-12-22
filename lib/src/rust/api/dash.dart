@@ -6,7 +6,7 @@
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 /// Starts keeping the dashboard's history. `offset_secs`: the phone's time zone offset.
 void dashStart({required String dataDir, required PlatformInt64 offsetSecs}) =>
@@ -14,6 +14,10 @@ void dashStart({required String dataDir, required PlatformInt64 offsetSecs}) =>
       dataDir: dataDir,
       offsetSecs: offsetSecs,
     );
+
+/// The downloads the engine does not run, as they are now; call before `dash_sample`.
+void dashJobs({required List<DashJob> jobs}) =>
+    RustLib.instance.api.crateApiDashDashJobs(jobs: jobs);
 
 /// Takes in one look at the downloads; call about once a second.
 void dashSample() => RustLib.instance.api.crateApiDashDashSample();
@@ -231,6 +235,66 @@ class DashBar {
           runtimeType == other.runtimeType &&
           at == other.at &&
           totals == other.totals;
+}
+
+/// A download the engine does not run, for the dashboard: on the iPhone every download (iOS
+/// runs them), on Android the video-site ones.
+class DashJob {
+  /// The app's own key for it; stays the same while the download lasts.
+  final String key;
+  final String name;
+  final String url;
+
+  /// video, music, document, archive, program, image or other.
+  final String kind;
+
+  /// queued, connecting, downloading, paused, done or failed.
+  final String state;
+  final PlatformInt64? total;
+  final PlatformInt64 done;
+  final PlatformInt64 speed;
+
+  /// Unix seconds.
+  final PlatformInt64 addedAt;
+
+  const DashJob({
+    required this.key,
+    required this.name,
+    required this.url,
+    required this.kind,
+    required this.state,
+    this.total,
+    required this.done,
+    required this.speed,
+    required this.addedAt,
+  });
+
+  @override
+  int get hashCode =>
+      key.hashCode ^
+      name.hashCode ^
+      url.hashCode ^
+      kind.hashCode ^
+      state.hashCode ^
+      total.hashCode ^
+      done.hashCode ^
+      speed.hashCode ^
+      addedAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DashJob &&
+          runtimeType == other.runtimeType &&
+          key == other.key &&
+          name == other.name &&
+          url == other.url &&
+          kind == other.kind &&
+          state == other.state &&
+          total == other.total &&
+          done == other.done &&
+          speed == other.speed &&
+          addedAt == other.addedAt;
 }
 
 /// Bytes from one site or one network.

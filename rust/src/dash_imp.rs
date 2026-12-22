@@ -3,9 +3,45 @@ use crate::api::dash::*;
 use crate::stats::{Stats, Totals};
 use std::sync::Mutex;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
-use rustium_engine::{DownloadState, FileKind, Source};
+use crate::snap::{DownloadSnapshot, DownloadState, FileKind, Source};
 
 static STATS: Mutex<Option<Stats>> = Mutex::new(None);
+/// Downloads the engine does not run: the iPhone's own, and video sites on Android.
+/// Each with the app's key for it.
+static OTHERS: Mutex<Vec<(String, DownloadSnapshot)>> = Mutex::new(Vec::new());
+
+pub fn set_jobs(jobs: Vec<DashJob>) {
+    if let Ok(mut o) = OTHERS.lock() {
+        *o = jobs.iter().map(|j| (j.key.clone(), crate::snap::from_job(j))).collect();
+    }
+}
+
+/// Every download with the app's key for it ("e12" for the engine's twelfth): the engine's,
+/// then the others.
+pub fn keyed() -> Vec<(String, DownloadSnapshot)> {
+    #[cfg(not(target_os = "ios"))]
+    let mut v: Vec<(String, DownloadSnapshot)> =
+        crate::backend::try_engine().map(|e| e.snapshot()).unwrap_or_default().into_iter().map(|d| (format!("e{}", d.id.0), d)).collect();
+    #[cfg(target_os = "ios")]
+    let mut v = Vec::new();
+    if let Ok(o) = OTHERS.lock() {
+        v.extend(o.iter().cloned());
+    }
+    v
+}
+
+fn list() -> Vec<DownloadSnapshot> {
+    keyed().into_iter().map(|(_, d)| d).collect()
+}
+
+/// Network ids and names, to name each network's share.
+fn network_names() -> Vec<(String, String)> {
+    #[cfg(not(target_os = "ios"))]
+    if let Some(e) = crate::backend::try_engine() {
+        return e.networks().into_iter().map(|n| (n.id.0, n.name)).collect();
+    }
+    Vec::new()
+}
 
 fn unix() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
@@ -21,8 +57,7 @@ pub fn start(data_dir: String, offset_secs: i64) {
 }
 
 pub fn sample() {
-    let Some(e) = crate::backend::try_engine() else { return };
-    let list = e.snapshot();
+    let list = list();
     let (down, up) = list.iter().fold((0u64, 0u64), |(d, u), x| (d + x.speed_bps, u + x.upload_bps));
     if let Ok(mut s) = STATS.lock() {
         if let Some(s) = s.as_mut() {
@@ -53,9 +88,8 @@ fn host(url: &str) -> Option<String> {
 }
 
 pub fn dash() -> Dash {
-    let Some(e) = crate::backend::try_engine() else { return Dash::default() };
-    let list = e.snapshot();
-    let nets = e.networks();
+    let list = list();
+    let nets = network_names();
     let guard = STATS.lock();
     let Ok(guard) = guard else { return Dash::default() };
     let Some(s) = guard.as_ref() else { return Dash::default() };
@@ -124,7 +158,7 @@ pub fn dash() -> Dash {
             }
         }
         for share in &x.per_network {
-            let name = nets.iter().find(|n| n.id == share.network).map(|n| n.name.clone()).unwrap_or_else(|| "Phone".into());
+            let name = nets.iter().find(|(id, _)| *id == share.network.0).map(|(_, name)| name.clone()).unwrap_or_else(|| "Phone".into());
             *by_net.entry(name).or_default() += share.bytes;
         }
     }

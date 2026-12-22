@@ -37,6 +37,7 @@ final class RustiumNative: NSObject, FlutterStreamHandler, FlutterSceneLifeCycle
   private var pending: [String] = []
   private var jobs: JobEvents?
   private var speed: SpeedTestIOS?
+  private var voice: VoiceIOS?
 
   func attach(_ registrar: FlutterPluginRegistrar) {
     let messenger = registrar.messenger()
@@ -57,6 +58,12 @@ final class RustiumNative: NSObject, FlutterStreamHandler, FlutterSceneLifeCycle
     FlutterEventChannel(name: "rustium/speed/events", binaryMessenger: messenger).setStreamHandler(speed)
     FlutterMethodChannel(name: "rustium/speed", binaryMessenger: messenger).setMethodCallHandler { call, result in
       speed.handle(call, result)
+    }
+    let voice = VoiceIOS()
+    self.voice = voice
+    FlutterEventChannel(name: "rustium/voice/events", binaryMessenger: messenger).setStreamHandler(voice)
+    FlutterMethodChannel(name: "rustium/voice", binaryMessenger: messenger).setMethodCallHandler { call, result in
+      voice.handle(call, result)
     }
   }
 
@@ -129,6 +136,13 @@ final class RustiumNative: NSObject, FlutterStreamHandler, FlutterSceneLifeCycle
       if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
       result(nil)
     case "notificationsAllowed": result(true)
+    case "setNotifyDone":
+      UserDefaults.standard.set(args["on"] as? Bool ?? true, forKey: "notifyDone")
+      result(nil)
+    case "doneWords":
+      UserDefaults.standard.set(args["title"] as? String, forKey: "doneTitle")
+      UserDefaults.standard.set(args["body"] as? String, forKey: "doneBody")
+      result(nil)
     case "mobileData": result(["available": false, "on": false])
     default: result(nil)
     }

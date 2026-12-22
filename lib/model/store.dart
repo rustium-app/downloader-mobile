@@ -68,11 +68,12 @@ class Store extends ChangeNotifier {
       settings = await Settings.load(p.data);
       speedLog = SpeedLog(p.data);
       await speedLog.load();
+      // The dashboard keeps its own hourly history, with or without the engine (the iPhone has none).
+      rd.dashStart(dataDir: p.data, offsetSecs: DateTime.now().timeZoneOffset.inSeconds);
       await _identify();
       if (hasEngine) {
         await rust.start(dataDir: p.data, downloadDir: p.downloads, maxActive: settings.maxActive, connections: settings.connsPerNetwork, torrents: torrents);
         await Native.engineStarted();
-        rd.dashStart(dataDir: p.data, offsetSecs: DateTime.now().timeZoneOffset.inSeconds);
         rust.setSpeedLimit(down: settings.overallDown, up: settings.overallUp);
         _carryOn();
       }
@@ -143,10 +144,13 @@ class Store extends ChangeNotifier {
         });
       }
       speedLog.save();
-      if (hasEngine) {
-        rd.dashSample();
-        dash = rd.dash();
-      }
+      // Downloads the engine does not run (all of them on the iPhone) count on the dashboard too.
+      rd.dashJobs(jobs: [
+        for (final j in _native.values)
+          rd.DashJob(key: j.key, name: j.name, url: j.url, kind: j.kind, state: j.state, total: j.total, done: j.done, speed: j.running ? j.speed : 0, addedAt: j.addedAt),
+      ]);
+      rd.dashSample();
+      dash = rd.dash();
     }
     final anyRunning = all.any((j) => j.running || j.waiting);
     if (anyRunning && !_kept) {
@@ -382,6 +386,8 @@ class Store extends ChangeNotifier {
     _wordsFor = now;
     // The notification reads Android strings made from the same translations, in this language.
     if (Platform.isAndroid) Native.setLanguage(now);
+    // The iPhone's "downloads finished" notice gets its words handed over.
+    if (Platform.isIOS) Native.doneWords(title: t.notificationFinished, body: t.notificationTapToOpen);
   }
 
   void setConnsPerNetwork(int n) {

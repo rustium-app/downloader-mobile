@@ -1,5 +1,6 @@
 import Flutter
 import UIKit
+import UserNotifications
 
 /// Plain web downloads through a background URLSession: iOS keeps them going while the app is
 /// closed and wakes it when they finish. No torrents and no video sites on the iPhone.
@@ -94,7 +95,21 @@ final class Downloads: NSObject, URLSessionDownloadDelegate {
     task.resume()
     emit(id)
     save()
+    // Asks once, at the first download, whether a finished download may say so.
+    UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
     return id
+  }
+
+  /// "Downloads finished", as on Android: once the last running download is done, when the app
+  /// is not open in front, and only if the switch in Settings is on.
+  private func tellDone() {
+    let d = UserDefaults.standard
+    guard d.object(forKey: "notifyDone") as? Bool ?? true, !jobs.values.contains(where: { $0.state == "downloading" }) else { return }
+    let c = UNMutableNotificationContent()
+    c.title = d.string(forKey: "doneTitle") ?? "Downloads finished"
+    c.body = d.string(forKey: "doneBody") ?? "Tap to open them"
+    c.sound = .default
+    UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "rustium-done", content: c, trigger: nil))
   }
 
   private func pause(_ id: String) {
@@ -213,6 +228,7 @@ final class Downloads: NSObject, URLSessionDownloadDelegate {
     }
     emit(id)
     save()
+    if jobs[id]?.state == "done" { tellDone() }
   }
 
   func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {

@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -63,19 +65,7 @@ class DashboardPage extends StatelessWidget {
         const SizedBox(height: 14),
         // The same cards as the computer's dashboard, one under the other.
         if (store.dash case final d?) ...[
-          GridView(
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
-              // Grows with the phone's text size, so no tile is cut off.
-              mainAxisExtent: 108 + 64 * (MediaQuery.textScalerOf(context).scale(100) / 100 - 1).clamp(0.0, 2.0),
-            ),
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            padding: EdgeInsets.zero,
-            children: dashTiles(context, d, store.jobs.length),
-          ),
+          DashGrid(tiles: dashTiles(context, d, store.jobs.length)),
           const SizedBox(height: 12),
           OverTimeCard(dash: d),
           const SizedBox(height: 12),
@@ -95,7 +85,11 @@ class DashboardPage extends StatelessWidget {
           const SizedBox(height: 12),
           SharesCard(title: context.l.dashWhereFrom, items: d.sites, empty: context.l.dashSitesEmpty),
           const SizedBox(height: 12),
-          SharesCard(title: context.l.dashByNetwork, items: [for (final n in d.networks) DashShare(name: netLabel(n.name), bytes: n.bytes)], empty: context.l.dashNoNetwork, more: d.biggest, moreTitle: context.l.dashBiggest),
+          // iOS does not say which network each byte came over, so the iPhone shows only the biggest files.
+          if (Platform.isIOS)
+            SharesCard(title: context.l.dashBiggest, items: d.biggest, empty: context.l.dashboardEmptyNoDownloads)
+          else
+            SharesCard(title: context.l.dashByNetwork, items: [for (final n in d.networks) DashShare(name: netLabel(n.name), bytes: n.bytes)], empty: context.l.dashNoNetwork, more: d.biggest, moreTitle: context.l.dashBiggest),
           const SizedBox(height: 12),
         ],
         HistoryCard(store: store),

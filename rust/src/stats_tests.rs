@@ -25,7 +25,6 @@ pub(crate) fn snapshot(id: u64, state: DownloadState) -> DownloadSnapshot {
         per_network: Vec::new(),
         added_at: 0,
         source: Source::Http,
-        preview: None,
         peers: 0,
         upload_bps: 0,
         checking: false,

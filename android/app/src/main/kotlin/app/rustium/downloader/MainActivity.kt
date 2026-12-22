@@ -27,6 +27,7 @@ class MainActivity : FlutterActivity() {
     private var jobSink: EventChannel.EventSink? = null
     private var pickResult: MethodChannel.Result? = null
     private var multicast: WifiManager.MulticastLock? = null
+    private var voice: Voice? = null
 
     companion object {
         private const val PICK_TORRENT = 41
@@ -63,6 +64,8 @@ class MainActivity : FlutterActivity() {
                 jobSink = null
             }
         })
+
+        voice = Voice(this, messenger)
 
         MethodChannel(messenger, "rustium/native").setMethodCallHandler { call, result ->
             when (call.method) {
@@ -317,8 +320,14 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == Voice.ASK_MIC) voice?.permissionResult(grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED)
+    }
+
     override fun onDestroy() {
         tvListening(false)
+        voice?.close()
         super.onDestroy()
     }
 }

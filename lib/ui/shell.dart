@@ -10,6 +10,7 @@ import '../l10n/l10n.dart';
 import '../model/store.dart';
 import '../platform/native.dart';
 import 'add_page.dart';
+import 'ask/ask_sheet.dart';
 import 'computer_page.dart';
 import 'dashboard_page.dart';
 import 'downloads_page.dart';
@@ -108,6 +109,9 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     await openAdd(link);
   }
 
+  /// Just ask: type or say a command.
+  void _ask() => openAsk(context, s, showDownloads: () => _select(1), openAdd: openAdd);
+
   void _select(int i) {
     if (i == _tab) return;
     HapticFeedback.selectionClick();
@@ -129,6 +133,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         SingleActivator(LogicalKeyboardKey.keyP, control: mod, meta: !mod, shift: true): s.pauseAll,
         SingleActivator(LogicalKeyboardKey.keyR, control: mod, meta: !mod, shift: true): s.resumeAll,
         SingleActivator(LogicalKeyboardKey.comma, control: mod, meta: !mod): () => go(context, SettingsPage(store: s)),
+        SingleActivator(LogicalKeyboardKey.keyK, control: mod, meta: !mod): _ask,
         SingleActivator(LogicalKeyboardKey.digit1, control: mod, meta: !mod): () => _select(0),
         SingleActivator(LogicalKeyboardKey.digit2, control: mod, meta: !mod): () => _select(1),
         SingleActivator(LogicalKeyboardKey.digit3, control: mod, meta: !mod): () => _select(2),
@@ -187,6 +192,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
               )
             : Text(_tab == 1 ? context.l.shellTabDownloads : context.l.shellTabSpeedTest, style: txt(24, weight: FontWeight.w700)),
       ),
+      AskButton(onTap: _ask),
       TopIcon(icon: 'control', tip: '${context.l.commonSettings}  ${key('Mod+,')}', onTap: () => go(context, SettingsPage(store: s))),
     ]),
   );

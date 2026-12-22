@@ -14,10 +14,12 @@ void useWords(AppLocalizations words) => _current = words;
 
 /// A network's name in the app's language. The phone side names them in English ("Wi-Fi",
 /// "Mobile data", "Ethernet"); any other name (a computer's adapter) stays as it is.
+/// A network's id ("wifi", "cell") names it too: that is all that is left of a network that
+/// is not up right now.
 String netLabel(String? name) => switch (name) {
-  'Wi-Fi' => t.commonWifi,
-  'Mobile data' => t.commonMobileData,
-  'Ethernet' => t.commonEthernet,
+  'Wi-Fi' || 'wifi' => t.commonWifi,
+  'Mobile data' || 'cell' => t.commonMobileData,
+  'Ethernet' || 'ethernet' => t.commonEthernet,
   _ => name ?? '',
 };
 

@@ -10,7 +10,7 @@ use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
-use rustium_engine::{DownloadId, DownloadSnapshot, DownloadState, Source};
+use crate::snap::{DownloadId, DownloadSnapshot, DownloadState, Source};
 
 /// Seconds of speed history kept for the live charts.
 pub const HISTORY: usize = 600;
