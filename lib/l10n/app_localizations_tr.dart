@@ -1698,4 +1698,40 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get tvSendLinkTip => 'Linki başka bir cihaza gönder';
+
+  @override
+  String get addLookForVideo => 'Bu sayfada video ara';
+
+  @override
+  String get addLookForVideoTip =>
+      'yt-dlp\'ye bu sayfada indirebileceği bir video olup olmadığını sor';
+
+  @override
+  String get addSubtitles => 'Altyazılar';
+
+  @override
+  String get addSubtitlesOff => 'Kapalı';
+
+  @override
+  String get addSubtitlesOffTip => 'Altyazı yok';
+
+  @override
+  String get addSubtitlesAutoTip =>
+      'Sitenin konuşma tanıma özelliğiyle oluşturuldu';
+
+  @override
+  String get addSubtitlesFileTip => 'Video dosyasına eklenir';
+
+  @override
+  String get addFormatMp3Tip => 'Yalnızca ses, mp3 dosyası olarak';
+
+  @override
+  String get addFormatM4aTip =>
+      'Yalnızca ses, m4a dosyası olarak (kalite kaybı yok)';
+
+  @override
+  String get settingsJustAsk => 'Sor yeter';
+
+  @override
+  String get settingsJustAskValue => 'Yalnızca İngilizce komutlar desteklenir';
 }

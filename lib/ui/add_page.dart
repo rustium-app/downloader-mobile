@@ -32,6 +32,9 @@ class _AddPageState extends State<AddPage> {
   Map<String, dynamic>? _video;
   String _format = 'best';
 
+  /// The subtitle chosen to put into the video: its language and whether it is speech-made.
+  (String, bool)? _sub;
+
   Store get s => widget.store;
 
   @override
@@ -55,6 +58,7 @@ class _AddPageState extends State<AddPage> {
         _kind = k;
         _video = null;
         _error = null;
+        _sub = null;
       });
       if (k == f.LinkKind.video && s.videoSites) _lookUp();
     }
@@ -93,8 +97,16 @@ class _AddPageState extends State<AddPage> {
       _error = null;
     });
     try {
-      if (_kind == f.LinkKind.video && s.videoSites) {
-        await s.addVideo(url: url, format: _format, title: (_video?['title'] as String?) ?? context.l.addVideoTitle, audioOnly: _format == 'audio');
+      if (_video != null && s.videoSites) {
+        final audio = _format == 'audio' || _format == 'mp3';
+        await s.addVideo(
+          url: url,
+          format: _format,
+          title: (_video?['title'] as String?) ?? context.l.addVideoTitle,
+          audioOnly: audio,
+          subLang: audio ? null : _sub?.$1,
+          subAuto: _sub?.$2 ?? false,
+        );
       } else {
         await s.add(url);
       }
@@ -203,7 +215,7 @@ class _AddPageState extends State<AddPage> {
     final (icon, text, color) = magnet
         ? (_kind == f.LinkKind.magnet ? ('peers', l.addHintTorrent, Rc.soft) : ('info', l.addHintMagnet, Rc.muted))
         : switch (_kind) {
-            f.LinkKind.web => ('connections', l.addHintWebFile, Rc.soft),
+            f.LinkKind.web => _busy && _video == null ? ('stream', l.addReadingVideo, Rc.soft) : ('connections', l.addHintWebFile, Rc.soft),
             f.LinkKind.video =>
               s.videoSites
                   ? ('stream', _busy && _video == null ? l.addReadingVideo : l.addHintVideoPage, Rc.soft)
@@ -258,6 +270,12 @@ class _AddPageState extends State<AddPage> {
               const SizedBox(width: 60, child: FlowBar(value: 0, indeterminate: true, height: 2)),
           ],
         ),
+        // Any other page may hold a video: look for one on request, as on the computer.
+        if (!magnet && _kind == f.LinkKind.web && s.videoSites && _video == null && f.mayHoldVideo(_text.text))
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: IconPill(icon: 'search', label: l.addLookForVideo, tip: l.addLookForVideoTip, size: 36, onTap: _busy ? null : _lookUp),
+          ),
         if (_video != null && !magnet) ...[const SizedBox(height: 14), _videoPanel()],
         const SizedBox(height: 22),
         NeonButton(label: _busy ? l.addWorking : l.addDownloadButton, icon: 'download', tip: '${l.addDownloadButton}  Enter', expand: true, onTap: _canGo ? _go : null),
@@ -291,12 +309,16 @@ class _AddPageState extends State<AddPage> {
   Widget _videoPanel() {
     final v = _video!;
     final formats = (v['formats'] as List? ?? const []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+    final subs = (v['subtitles'] as List? ?? const []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
     final l = context.l;
-    final choices = <(String, String, String)>[
-      ('best', l.addFormatBest, l.addFormatBestSub),
-      for (final fm in formats) (fm['id'] as String, fm['label'] as String, (fm['size'] as num?) != null ? f.size(fm['size'] as num) : ''),
-      ('audio', l.addFormatAudio, l.addFormatAudioSub),
+    // Sound only comes as m4a (as the site has it) or mp3, as on the computer.
+    final choices = <(String, String, String, String?)>[
+      ('best', l.addFormatBest, l.addFormatBestSub, null),
+      for (final fm in formats) (fm['id'] as String, fm['label'] as String, (fm['size'] as num?) != null ? f.size(fm['size'] as num) : '', null),
+      ('audio', l.addFormatAudio, 'M4A', l.addFormatM4aTip),
+      ('mp3', l.addFormatAudio, 'MP3', l.addFormatMp3Tip),
     ];
+    final audio = _format == 'audio' || _format == 'mp3';
     return Panel(
       padding: const EdgeInsets.all(14),
       child: Column(
@@ -318,31 +340,55 @@ class _AddPageState extends State<AddPage> {
             spacing: 6,
             runSpacing: 6,
             children: [
-              for (final c in choices)
-                GestureDetector(
-                  onTap: () => setState(() => _format = c.$1),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: _format == c.$1 ? Rc.n2.withValues(alpha: 0.10) : Rc.raised,
-                      borderRadius: BorderRadius.circular(9),
-                      border: Border.all(color: _format == c.$1 ? Rc.n2.withValues(alpha: 0.6) : Rc.line),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(c.$2, style: fig(12.5, color: _format == c.$1 ? Rc.text : Rc.soft)),
-                        if (c.$3.isNotEmpty) Text(c.$3, style: txt(10, color: Rc.muted)),
-                      ],
-                    ),
-                  ),
-                ),
+              for (final c in choices) _chip(on: _format == c.$1, label: c.$2, sub: c.$3, tip: c.$4, onTap: () => setState(() => _format = c.$1)),
             ],
           ),
+          // The video's own subtitles, put into the file.
+          if (subs.isNotEmpty && !audio) ...[
+            const SizedBox(height: 14),
+            Text(l.addSubtitles, style: txt(12, color: Rc.soft)),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                _chip(on: _sub == null, label: l.addSubtitlesOff, tip: l.addSubtitlesOffTip, onTap: () => setState(() => _sub = null)),
+                for (final t in subs)
+                  _chip(
+                    on: _sub?.$1 == t['lang'],
+                    label: (t['name'] as String?) ?? (t['lang'] as String),
+                    tip: t['auto'] == true ? l.addSubtitlesAutoTip : l.addSubtitlesFileTip,
+                    onTap: () => setState(() => _sub = (t['lang'] as String, t['auto'] == true)),
+                  ),
+              ],
+            ),
+          ],
         ],
       ),
     );
+  }
+
+  Widget _chip({required bool on, required String label, String sub = '', String? tip, required VoidCallback onTap}) {
+    final chip = GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+        decoration: BoxDecoration(
+          color: on ? Rc.n2.withValues(alpha: 0.10) : Rc.raised,
+          borderRadius: BorderRadius.circular(9),
+          border: Border.all(color: on ? Rc.n2.withValues(alpha: 0.6) : Rc.line),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(label, style: fig(12.5, color: on ? Rc.text : Rc.soft)),
+            if (sub.isNotEmpty) Text(sub, style: txt(10, color: Rc.muted)),
+          ],
+        ),
+      ),
+    );
+    return tip == null ? chip : Tooltip(message: tip, child: chip);
   }
 }

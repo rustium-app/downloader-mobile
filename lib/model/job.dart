@@ -112,6 +112,8 @@ class Job {
       connections: runner == Runner.ios ? 1 : 0,
       resumable: m['resumable'] != false,
       addedAt: n('addedAt') ?? 0,
+      // The iPhone says which network carried a finished download (wifi, cell or ethernet).
+      shares: [if (m['network'] case final String net) rust.Share(network: net, bytes: n('done') ?? 0, speed: 0)],
       nativeId: m['id'] as String?,
     );
   }

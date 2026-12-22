@@ -288,8 +288,8 @@ class _AskSheetState extends State<AskSheet> {
           padding: const EdgeInsets.only(right: 8),
           child: Text(
             _voice
-                ? 'Voice is heard by this phone alone and never leaves it. Commands are in English, as on the computer.'
-                : 'This phone has no on-device speech recognition, so Just ask is typed here. Commands are in English, as on the computer.',
+                ? 'Only English commands are supported, typed or spoken. Your voice is heard by this phone alone and never leaves it.'
+                : 'Only English commands are supported. This phone has no on-device speech recognition, so Just ask is typed here.',
             style: txt(11, color: Rc.muted),
           ),
         ),

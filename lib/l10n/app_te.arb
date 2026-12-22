@@ -453,5 +453,16 @@
   "tvCopyLink": "లింక్‌ను కాపీ చేయి",
   "tvLinkCopied": "లింక్ కాపీ అయింది",
   "tvSendLink": "లింక్‌ను పంపు",
-  "tvSendLinkTip": "లింక్‌ను మరో పరికరానికి పంపు"
+  "tvSendLinkTip": "లింక్‌ను మరో పరికరానికి పంపు",
+  "addLookForVideo": "ఈ పేజీలో వీడియో కోసం వెతుకు",
+  "addLookForVideoTip": "ఈ పేజీలో డౌన్‌లోడ్ చేయగల వీడియో ఉందేమో yt-dlpను అడుగు",
+  "addSubtitles": "సబ్‌టైటిల్‌లు",
+  "addSubtitlesOff": "ఆఫ్",
+  "addSubtitlesOffTip": "సబ్‌టైటిల్‌లు వద్దు",
+  "addSubtitlesAutoTip": "సైట్ స్పీచ్ రికగ్నిషన్ ద్వారా తయారైనవి",
+  "addSubtitlesFileTip": "వీడియో ఫైల్‌లోనే చేర్చబడతాయి",
+  "addFormatMp3Tip": "ఆడియో మాత్రమే, mp3 ఫైల్‌గా",
+  "addFormatM4aTip": "ఆడియో మాత్రమే, m4a ఫైల్‌గా (క్వాలిటీ తగ్గదు)",
+  "settingsJustAsk": "అడగండి",
+  "settingsJustAskValue": "ఇంగ్లీష్ ఆదేశాలకు మాత్రమే మద్దతు ఉంది"
 }

@@ -27,6 +27,14 @@ Stream<LicenseEntry> _licences() async* {
   yield LicenseEntryWithLineBreaks(['Rustium Block font', 'Inter font'], ofl);
   final geo = await rootBundle.loadString('assets/geo/SOURCES.txt');
   yield LicenseEntryWithLineBreaks(['DB-IP IP to Country Lite', 'Country centre points'], geo);
+  // The Rust core's crates, each with its own licence files (made by mobile-tools/rust_licences.py).
+  final crates = await rootBundle.loadString('assets/licences/rust-crates.txt');
+  yield LicenseEntryWithLineBreaks(['Rust crates'], crates);
+  // Video sites: only the full Android edition holds these.
+  if (await Native.edition() == 'full') {
+    final video = await rootBundle.loadString('assets/licences/video-tools.txt');
+    yield LicenseEntryWithLineBreaks(['youtubedl-android', 'yt-dlp', 'FFmpeg', 'Python', 'QuickJS'], video);
+  }
 }
 
 class RustiumApp extends StatelessWidget {

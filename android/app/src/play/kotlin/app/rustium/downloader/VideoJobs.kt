@@ -8,7 +8,7 @@ object VideoJobs {
     fun list(): List<Map<String, Any?>> = emptyList()
     fun summary() = JobsSummary(0, 0, 0, 0, null)
     fun info(url: String, done: (Result<Map<String, Any?>>) -> Unit) = done(Result.failure(UnsupportedOperationException("Not in this edition")))
-    fun add(url: String, format: String, title: String, audioOnly: Boolean): String = throw UnsupportedOperationException("Not in this edition")
+    fun add(url: String, format: String, title: String, audioOnly: Boolean, subLang: String?, subAuto: Boolean): String = throw UnsupportedOperationException("Not in this edition")
     fun pause(id: String) {}
     fun resume(id: String) {}
     fun remove(id: String, deleteFile: Boolean) {}

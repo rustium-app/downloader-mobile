@@ -2847,6 +2847,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send the link to another device'**
   String get tvSendLinkTip;
+
+  /// Add page: button under a web page link that asks yt-dlp whether the page holds a video.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for a video on this page'**
+  String get addLookForVideo;
+
+  /// Tooltip of addLookForVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask yt-dlp whether this page holds a video it can download'**
+  String get addLookForVideoTip;
+
+  /// Add page: label in front of the subtitle choices of a video.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitles'**
+  String get addSubtitles;
+
+  /// Subtitle choice: none.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get addSubtitlesOff;
+
+  /// Tooltip of addSubtitlesOff.
+  ///
+  /// In en, this message translates to:
+  /// **'No subtitles'**
+  String get addSubtitlesOffTip;
+
+  /// Tooltip of a subtitle made by speech recognition.
+  ///
+  /// In en, this message translates to:
+  /// **'Made by the site\'s speech recognition'**
+  String get addSubtitlesAutoTip;
+
+  /// Tooltip of a subtitle the site made: it is put into the video file.
+  ///
+  /// In en, this message translates to:
+  /// **'Put into the video file'**
+  String get addSubtitlesFileTip;
+
+  /// Tooltip of the sound-only MP3 choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound only, as an mp3 file'**
+  String get addFormatMp3Tip;
+
+  /// Tooltip of the sound-only M4A choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound only, as an m4a file (no quality lost)'**
+  String get addFormatM4aTip;
+
+  /// Settings: the name of Just ask, the command sheet behind the orb.
+  ///
+  /// In en, this message translates to:
+  /// **'Just ask'**
+  String get settingsJustAsk;
+
+  /// Settings: under Just ask. Only English commands work, typed or spoken.
+  ///
+  /// In en, this message translates to:
+  /// **'Only English commands are supported'**
+  String get settingsJustAskValue;
 }
 
 class _AppLocalizationsDelegate

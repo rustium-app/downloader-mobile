@@ -1674,4 +1674,41 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tvSendLinkTip => 'Kirim link ke perangkat lain';
+
+  @override
+  String get addLookForVideo => 'Cari video di halaman ini';
+
+  @override
+  String get addLookForVideoTip =>
+      'Tanya yt-dlp apakah halaman ini punya video yang bisa diunduh';
+
+  @override
+  String get addSubtitles => 'Subtitel';
+
+  @override
+  String get addSubtitlesOff => 'Nonaktif';
+
+  @override
+  String get addSubtitlesOffTip => 'Tanpa subtitel';
+
+  @override
+  String get addSubtitlesAutoTip =>
+      'Dibuat otomatis oleh pengenalan ucapan situs';
+
+  @override
+  String get addSubtitlesFileTip => 'Dimasukkan ke file video';
+
+  @override
+  String get addFormatMp3Tip => 'Audio saja, sebagai file mp3';
+
+  @override
+  String get addFormatM4aTip =>
+      'Audio saja, sebagai file m4a (kualitas tidak berkurang)';
+
+  @override
+  String get settingsJustAsk => 'Tanya saja';
+
+  @override
+  String get settingsJustAskValue =>
+      'Hanya perintah bahasa Inggris yang didukung';
 }

@@ -1715,4 +1715,41 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tvSendLinkTip => 'Envoyer le lien à un autre appareil';
+
+  @override
+  String get addLookForVideo => 'Chercher une vidéo sur cette page';
+
+  @override
+  String get addLookForVideoTip =>
+      'Demander à yt-dlp si cette page contient une vidéo qu\'il peut télécharger';
+
+  @override
+  String get addSubtitles => 'Sous-titres';
+
+  @override
+  String get addSubtitlesOff => 'Désactivés';
+
+  @override
+  String get addSubtitlesOffTip => 'Pas de sous-titres';
+
+  @override
+  String get addSubtitlesAutoTip =>
+      'Générés par la reconnaissance vocale du site';
+
+  @override
+  String get addSubtitlesFileTip => 'Intégrés au fichier vidéo';
+
+  @override
+  String get addFormatMp3Tip => 'Son uniquement, en fichier mp3';
+
+  @override
+  String get addFormatM4aTip =>
+      'Son uniquement, en fichier m4a (sans perte de qualité)';
+
+  @override
+  String get settingsJustAsk => 'Demandez';
+
+  @override
+  String get settingsJustAskValue =>
+      'Seules les commandes en anglais sont prises en charge';
 }

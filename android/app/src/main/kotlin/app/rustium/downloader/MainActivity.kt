@@ -158,7 +158,10 @@ class MainActivity : FlutterActivity() {
                     r.fold({ result.success(it) }, { result.error("video", it.message, null) })
                 }
                 "addVideo" -> runCatching {
-                    VideoJobs.add(call.argument("url")!!, call.argument("format") ?: "best", call.argument("title") ?: "Video", call.argument("audioOnly") ?: false)
+                    VideoJobs.add(
+                        call.argument("url")!!, call.argument("format") ?: "best", call.argument("title") ?: "Video", call.argument("audioOnly") ?: false,
+                        call.argument<String>("subLang"), call.argument<Boolean>("subAuto") ?: false,
+                    )
                 }.fold({ result.success(it) }, { result.error("video", it.message, null) })
                 "pause" -> {
                     VideoJobs.pause(call.argument("id")!!)

@@ -453,5 +453,16 @@
   "tvCopyLink": "リンクをコピー",
   "tvLinkCopied": "リンクをコピーしました",
   "tvSendLink": "リンクを送信",
-  "tvSendLinkTip": "リンクを他のデバイスに送信"
+  "tvSendLinkTip": "リンクを他のデバイスに送信",
+  "addLookForVideo": "このページの動画を探す",
+  "addLookForVideoTip": "このページにダウンロードできる動画があるか yt-dlp で確認",
+  "addSubtitles": "字幕",
+  "addSubtitlesOff": "オフ",
+  "addSubtitlesOffTip": "字幕なし",
+  "addSubtitlesAutoTip": "サイトの音声認識で作成された字幕",
+  "addSubtitlesFileTip": "動画ファイルに埋め込み",
+  "addFormatMp3Tip": "音声のみ、mp3 ファイルとして保存",
+  "addFormatM4aTip": "音声のみ、m4a ファイルとして保存（音質の劣化なし）",
+  "settingsJustAsk": "質問する",
+  "settingsJustAskValue": "英語のコマンドのみ対応しています"
 }

@@ -1754,4 +1754,39 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tvSendLinkTip => 'Отправить ссылку на другое устройство';
+
+  @override
+  String get addLookForVideo => 'Найти видео на этой странице';
+
+  @override
+  String get addLookForVideoTip =>
+      'Спросить yt-dlp, есть ли на странице видео, которое можно скачать';
+
+  @override
+  String get addSubtitles => 'Субтитры';
+
+  @override
+  String get addSubtitlesOff => 'Выкл.';
+
+  @override
+  String get addSubtitlesOffTip => 'Без субтитров';
+
+  @override
+  String get addSubtitlesAutoTip => 'Созданы распознаванием речи на сайте';
+
+  @override
+  String get addSubtitlesFileTip => 'Встроить в видеофайл';
+
+  @override
+  String get addFormatMp3Tip => 'Только звук, файл mp3';
+
+  @override
+  String get addFormatM4aTip => 'Только звук, файл m4a (без потери качества)';
+
+  @override
+  String get settingsJustAsk => 'Просто спросите';
+
+  @override
+  String get settingsJustAskValue =>
+      'Поддерживаются только команды на английском';
 }

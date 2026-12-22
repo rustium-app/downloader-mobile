@@ -453,5 +453,16 @@
   "tvCopyLink": "Копировать ссылку",
   "tvLinkCopied": "Ссылка скопирована",
   "tvSendLink": "Отправить ссылку",
-  "tvSendLinkTip": "Отправить ссылку на другое устройство"
+  "tvSendLinkTip": "Отправить ссылку на другое устройство",
+  "addLookForVideo": "Найти видео на этой странице",
+  "addLookForVideoTip": "Спросить yt-dlp, есть ли на странице видео, которое можно скачать",
+  "addSubtitles": "Субтитры",
+  "addSubtitlesOff": "Выкл.",
+  "addSubtitlesOffTip": "Без субтитров",
+  "addSubtitlesAutoTip": "Созданы распознаванием речи на сайте",
+  "addSubtitlesFileTip": "Встроить в видеофайл",
+  "addFormatMp3Tip": "Только звук, файл mp3",
+  "addFormatM4aTip": "Только звук, файл m4a (без потери качества)",
+  "settingsJustAsk": "Просто спросите",
+  "settingsJustAskValue": "Поддерживаются только команды на английском"
 }

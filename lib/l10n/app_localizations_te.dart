@@ -1702,4 +1702,38 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get tvSendLinkTip => 'లింక్‌ను మరో పరికరానికి పంపు';
+
+  @override
+  String get addLookForVideo => 'ఈ పేజీలో వీడియో కోసం వెతుకు';
+
+  @override
+  String get addLookForVideoTip =>
+      'ఈ పేజీలో డౌన్‌లోడ్ చేయగల వీడియో ఉందేమో yt-dlpను అడుగు';
+
+  @override
+  String get addSubtitles => 'సబ్‌టైటిల్‌లు';
+
+  @override
+  String get addSubtitlesOff => 'ఆఫ్';
+
+  @override
+  String get addSubtitlesOffTip => 'సబ్‌టైటిల్‌లు వద్దు';
+
+  @override
+  String get addSubtitlesAutoTip => 'సైట్ స్పీచ్ రికగ్నిషన్ ద్వారా తయారైనవి';
+
+  @override
+  String get addSubtitlesFileTip => 'వీడియో ఫైల్‌లోనే చేర్చబడతాయి';
+
+  @override
+  String get addFormatMp3Tip => 'ఆడియో మాత్రమే, mp3 ఫైల్‌గా';
+
+  @override
+  String get addFormatM4aTip => 'ఆడియో మాత్రమే, m4a ఫైల్‌గా (క్వాలిటీ తగ్గదు)';
+
+  @override
+  String get settingsJustAsk => 'అడగండి';
+
+  @override
+  String get settingsJustAskValue => 'ఇంగ్లీష్ ఆదేశాలకు మాత్రమే మద్దతు ఉంది';
 }

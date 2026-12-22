@@ -453,5 +453,16 @@
   "tvCopyLink": "Salin link",
   "tvLinkCopied": "Link disalin",
   "tvSendLink": "Kirim link",
-  "tvSendLinkTip": "Kirim link ke perangkat lain"
+  "tvSendLinkTip": "Kirim link ke perangkat lain",
+  "addLookForVideo": "Cari video di halaman ini",
+  "addLookForVideoTip": "Tanya yt-dlp apakah halaman ini punya video yang bisa diunduh",
+  "addSubtitles": "Subtitel",
+  "addSubtitlesOff": "Nonaktif",
+  "addSubtitlesOffTip": "Tanpa subtitel",
+  "addSubtitlesAutoTip": "Dibuat otomatis oleh pengenalan ucapan situs",
+  "addSubtitlesFileTip": "Dimasukkan ke file video",
+  "addFormatMp3Tip": "Audio saja, sebagai file mp3",
+  "addFormatM4aTip": "Audio saja, sebagai file m4a (kualitas tidak berkurang)",
+  "settingsJustAsk": "Tanya saja",
+  "settingsJustAskValue": "Hanya perintah bahasa Inggris yang didukung"
 }

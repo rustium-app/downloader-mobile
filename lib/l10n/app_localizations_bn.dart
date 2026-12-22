@@ -1698,4 +1698,38 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get tvSendLinkTip => 'লিঙ্কটি অন্য ডিভাইসে পাঠান';
+
+  @override
+  String get addLookForVideo => 'এই পেজে ভিডিও খুঁজুন';
+
+  @override
+  String get addLookForVideoTip =>
+      'yt-dlp-কে জিজ্ঞেস করুন, এই পেজে ডাউনলোড করার মতো ভিডিও আছে কি না';
+
+  @override
+  String get addSubtitles => 'সাবটাইটেল';
+
+  @override
+  String get addSubtitlesOff => 'বন্ধ';
+
+  @override
+  String get addSubtitlesOffTip => 'কোনো সাবটাইটেল নয়';
+
+  @override
+  String get addSubtitlesAutoTip => 'সাইট নিজে কথা শুনে তৈরি করেছে';
+
+  @override
+  String get addSubtitlesFileTip => 'ভিডিও ফাইলের ভেতরে রাখা হয়';
+
+  @override
+  String get addFormatMp3Tip => 'শুধু অডিও, mp3 ফাইল হিসেবে';
+
+  @override
+  String get addFormatM4aTip => 'শুধু অডিও, m4a ফাইল হিসেবে (কোয়ালিটি কমে না)';
+
+  @override
+  String get settingsJustAsk => 'জিজ্ঞেস করুন';
+
+  @override
+  String get settingsJustAskValue => 'শুধু ইংরেজি কমান্ড সমর্থিত';
 }

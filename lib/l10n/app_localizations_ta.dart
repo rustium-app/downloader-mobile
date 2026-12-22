@@ -1710,4 +1710,40 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get tvSendLinkTip => 'லிங்கை மற்றொரு சாதனத்திற்கு அனுப்பு';
+
+  @override
+  String get addLookForVideo => 'இந்தப் பக்கத்தில் வீடியோவைத் தேடு';
+
+  @override
+  String get addLookForVideoTip =>
+      'இந்தப் பக்கத்தில் பதிவிறக்கக்கூடிய வீடியோ உள்ளதா என்று yt-dlp-இடம் கேள்';
+
+  @override
+  String get addSubtitles => 'வசனங்கள்';
+
+  @override
+  String get addSubtitlesOff => 'ஆஃப்';
+
+  @override
+  String get addSubtitlesOffTip => 'வசனங்கள் வேண்டாம்';
+
+  @override
+  String get addSubtitlesAutoTip =>
+      'தளத்தின் பேச்சு அறிதல் மூலம் உருவாக்கப்பட்டது';
+
+  @override
+  String get addSubtitlesFileTip => 'வீடியோ கோப்பிலேயே சேர்க்கப்படும்';
+
+  @override
+  String get addFormatMp3Tip => 'ஒலி மட்டும், mp3 கோப்பாக';
+
+  @override
+  String get addFormatM4aTip => 'ஒலி மட்டும், m4a கோப்பாக (தரம் குறையாது)';
+
+  @override
+  String get settingsJustAsk => 'கேளுங்கள்';
+
+  @override
+  String get settingsJustAskValue =>
+      'ஆங்கிலக் கட்டளைகள் மட்டுமே ஆதரிக்கப்படும்';
 }

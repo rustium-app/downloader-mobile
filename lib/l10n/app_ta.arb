@@ -453,5 +453,16 @@
   "tvCopyLink": "லிங்கை நகலெடு",
   "tvLinkCopied": "லிங்க் நகலெடுக்கப்பட்டது",
   "tvSendLink": "லிங்கை அனுப்பு",
-  "tvSendLinkTip": "லிங்கை மற்றொரு சாதனத்திற்கு அனுப்பு"
+  "tvSendLinkTip": "லிங்கை மற்றொரு சாதனத்திற்கு அனுப்பு",
+  "addLookForVideo": "இந்தப் பக்கத்தில் வீடியோவைத் தேடு",
+  "addLookForVideoTip": "இந்தப் பக்கத்தில் பதிவிறக்கக்கூடிய வீடியோ உள்ளதா என்று yt-dlp-இடம் கேள்",
+  "addSubtitles": "வசனங்கள்",
+  "addSubtitlesOff": "ஆஃப்",
+  "addSubtitlesOffTip": "வசனங்கள் வேண்டாம்",
+  "addSubtitlesAutoTip": "தளத்தின் பேச்சு அறிதல் மூலம் உருவாக்கப்பட்டது",
+  "addSubtitlesFileTip": "வீடியோ கோப்பிலேயே சேர்க்கப்படும்",
+  "addFormatMp3Tip": "ஒலி மட்டும், mp3 கோப்பாக",
+  "addFormatM4aTip": "ஒலி மட்டும், m4a கோப்பாக (தரம் குறையாது)",
+  "settingsJustAsk": "கேளுங்கள்",
+  "settingsJustAskValue": "ஆங்கிலக் கட்டளைகள் மட்டுமே ஆதரிக்கப்படும்"
 }

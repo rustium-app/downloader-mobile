@@ -2222,5 +2222,27 @@
   "tvSendLinkTip": "Send the link to another device",
   "@tvSendLinkTip": {
     "description": "Send to a screen: tooltip of the Send link button."
-  }
+  },
+  "addLookForVideo": "Look for a video on this page",
+  "@addLookForVideo": {"description": "Add page: button under a web page link that asks yt-dlp whether the page holds a video."},
+  "addLookForVideoTip": "Ask yt-dlp whether this page holds a video it can download",
+  "@addLookForVideoTip": {"description": "Tooltip of addLookForVideo."},
+  "addSubtitles": "Subtitles",
+  "@addSubtitles": {"description": "Add page: label in front of the subtitle choices of a video."},
+  "addSubtitlesOff": "Off",
+  "@addSubtitlesOff": {"description": "Subtitle choice: none."},
+  "addSubtitlesOffTip": "No subtitles",
+  "@addSubtitlesOffTip": {"description": "Tooltip of addSubtitlesOff."},
+  "addSubtitlesAutoTip": "Made by the site's speech recognition",
+  "@addSubtitlesAutoTip": {"description": "Tooltip of a subtitle made by speech recognition."},
+  "addSubtitlesFileTip": "Put into the video file",
+  "@addSubtitlesFileTip": {"description": "Tooltip of a subtitle the site made: it is put into the video file."},
+  "addFormatMp3Tip": "Sound only, as an mp3 file",
+  "@addFormatMp3Tip": {"description": "Tooltip of the sound-only MP3 choice."},
+  "addFormatM4aTip": "Sound only, as an m4a file (no quality lost)",
+  "@addFormatM4aTip": {"description": "Tooltip of the sound-only M4A choice."},
+  "settingsJustAsk": "Just ask",
+  "@settingsJustAsk": {"description": "Settings: the name of Just ask, the command sheet behind the orb."},
+  "settingsJustAskValue": "Only English commands are supported",
+  "@settingsJustAskValue": {"description": "Settings: under Just ask. Only English commands work, typed or spoken."}
 }

@@ -1,4 +1,5 @@
 import Flutter
+import Network
 import UIKit
 import UserNotifications
 
@@ -18,6 +19,8 @@ final class Downloads: NSObject, URLSessionDownloadDelegate {
     var done: Int64
     var addedAt: Int64
     var task: Int?
+    /// The network that carried it, as iOS reports it: wifi, cell or ethernet. Older entries have none.
+    var network: String?
   }
 
   var sink: FlutterEventSink?
@@ -25,6 +28,12 @@ final class Downloads: NSObject, URLSessionDownloadDelegate {
   private var jobs: [String: Job] = [:]
   private var speeds: [String: (Int64, Date, Int64)] = [:]
   private let lock = NSLock()
+  /// Tells a wired iPad apart from Wi-Fi when a download that used no mobile data finishes.
+  private let path: NWPathMonitor = {
+    let m = NWPathMonitor()
+    m.start(queue: DispatchQueue(label: "app.rustium.downloader.path"))
+    return m
+  }()
   private lazy var session: URLSession = {
     let c = URLSessionConfiguration.background(withIdentifier: "app.rustium.downloader.downloads")
     c.sessionSendsLaunchEvents = true
@@ -160,7 +169,7 @@ final class Downloads: NSObject, URLSessionDownloadDelegate {
     var eta: Int64? = nil
     if speed > 0, let t = j.total { eta = max(0, (t - j.done) / speed) }
     return ["id": j.id, "url": j.url, "name": j.name, "path": j.path, "kind": kind(j.name), "state": j.state,
-            "error": j.error, "total": j.total, "done": j.done, "speed": speed, "eta": eta, "addedAt": j.addedAt, "resumable": true]
+            "error": j.error, "total": j.total, "done": j.done, "speed": speed, "eta": eta, "addedAt": j.addedAt, "resumable": true, "network": j.network]
   }
 
   private func kind(_ name: String) -> String {
@@ -229,6 +238,17 @@ final class Downloads: NSObject, URLSessionDownloadDelegate {
     emit(id)
     save()
     if jobs[id]?.state == "done" { tellDone() }
+  }
+
+  /// Which network carried the download, for the file's card. iOS says whether it used mobile
+  /// data; otherwise it was Wi-Fi, or a cable on an iPad.
+  func urlSession(_ session: URLSession, task: URLSessionTask, didFinishCollecting metrics: URLSessionTaskMetrics) {
+    guard let id = task.taskDescription, jobs[id] != nil else { return }
+    let fetched = metrics.transactionMetrics.filter { $0.resourceFetchType == .networkLoad }
+    guard !fetched.isEmpty else { return }
+    jobs[id]?.network = fetched.contains { $0.isCellular } ? "cell" : (path.currentPath.usesInterfaceType(.wiredEthernet) ? "ethernet" : "wifi")
+    emit(id)
+    save()
   }
 
   func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {

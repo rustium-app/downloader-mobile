@@ -1699,4 +1699,39 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tvSendLinkTip => 'लिंक दूसरे डिवाइस पर भेजें';
+
+  @override
+  String get addLookForVideo => 'इस पेज पर वीडियो ढूंढें';
+
+  @override
+  String get addLookForVideoTip =>
+      'yt-dlp से पूछें कि क्या इस पेज पर कोई ऐसा वीडियो है, जिसे वह डाउनलोड कर सके';
+
+  @override
+  String get addSubtitles => 'सबटाइटल';
+
+  @override
+  String get addSubtitlesOff => 'बंद';
+
+  @override
+  String get addSubtitlesOffTip => 'कोई सबटाइटल नहीं';
+
+  @override
+  String get addSubtitlesAutoTip => 'साइट ने आवाज़ पहचानकर बनाए';
+
+  @override
+  String get addSubtitlesFileTip => 'वीडियो फ़ाइल में जोड़े जाते हैं';
+
+  @override
+  String get addFormatMp3Tip => 'सिर्फ़ आवाज़, mp3 फ़ाइल के रूप में';
+
+  @override
+  String get addFormatM4aTip =>
+      'सिर्फ़ आवाज़, m4a फ़ाइल के रूप में (क्वालिटी में कोई कमी नहीं)';
+
+  @override
+  String get settingsJustAsk => 'बस पूछें';
+
+  @override
+  String get settingsJustAskValue => 'केवल अंग्रेज़ी कमांड समर्थित हैं';
 }

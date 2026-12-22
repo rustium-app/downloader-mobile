@@ -453,5 +453,16 @@
   "tvCopyLink": "लिंक कॉपी करें",
   "tvLinkCopied": "लिंक कॉपी हो गया",
   "tvSendLink": "लिंक भेजें",
-  "tvSendLinkTip": "लिंक दूसरे डिवाइस पर भेजें"
+  "tvSendLinkTip": "लिंक दूसरे डिवाइस पर भेजें",
+  "addLookForVideo": "इस पेज पर वीडियो ढूंढें",
+  "addLookForVideoTip": "yt-dlp से पूछें कि क्या इस पेज पर कोई ऐसा वीडियो है, जिसे वह डाउनलोड कर सके",
+  "addSubtitles": "सबटाइटल",
+  "addSubtitlesOff": "बंद",
+  "addSubtitlesOffTip": "कोई सबटाइटल नहीं",
+  "addSubtitlesAutoTip": "साइट ने आवाज़ पहचानकर बनाए",
+  "addSubtitlesFileTip": "वीडियो फ़ाइल में जोड़े जाते हैं",
+  "addFormatMp3Tip": "सिर्फ़ आवाज़, mp3 फ़ाइल के रूप में",
+  "addFormatM4aTip": "सिर्फ़ आवाज़, m4a फ़ाइल के रूप में (क्वालिटी में कोई कमी नहीं)",
+  "settingsJustAsk": "बस पूछें",
+  "settingsJustAskValue": "केवल अंग्रेज़ी कमांड समर्थित हैं"
 }

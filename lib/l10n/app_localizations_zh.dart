@@ -1633,4 +1633,37 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get tvSendLinkTip => '将链接发送到其他设备';
+
+  @override
+  String get addLookForVideo => '在此页面上查找视频';
+
+  @override
+  String get addLookForVideoTip => '让 yt-dlp 检查此页面是否有可下载的视频';
+
+  @override
+  String get addSubtitles => '字幕';
+
+  @override
+  String get addSubtitlesOff => '关';
+
+  @override
+  String get addSubtitlesOffTip => '无字幕';
+
+  @override
+  String get addSubtitlesAutoTip => '由网站的语音识别生成';
+
+  @override
+  String get addSubtitlesFileTip => '嵌入视频文件中';
+
+  @override
+  String get addFormatMp3Tip => '仅音频，保存为 mp3 文件';
+
+  @override
+  String get addFormatM4aTip => '仅音频，保存为 m4a 文件（不损失音质）';
+
+  @override
+  String get settingsJustAsk => '直接问';
+
+  @override
+  String get settingsJustAskValue => '仅支持英文命令';
 }

@@ -67,23 +67,43 @@ String percent(double share) => t.percentValue((share * 100).clamp(0, 100).floor
 /// What a link is, from its text alone.
 enum LinkKind { web, magnet, video, none }
 
+/// Sites whose links are videos or posts with video, looked up as soon as they are pasted: the
+/// computer's list (rustium-engine video/mod.rs). Other pages can still be looked up on request.
 const _videoHosts = [
   'youtube.com',
   'youtu.be',
-  'm.youtube.com',
-  'music.youtube.com',
+  'youtube-nocookie.com',
   'instagram.com',
   'facebook.com',
   'fb.watch',
+  'fb.com',
   'tiktok.com',
   'x.com',
   'twitter.com',
   'vimeo.com',
   'dailymotion.com',
-  'reddit.com',
-  'v.redd.it',
+  'dai.ly',
   'twitch.tv',
+  'reddit.com',
+  'redd.it',
   'soundcloud.com',
+  'bilibili.com',
+  'bsky.app',
+  'threads.net',
+  'threads.com',
+  'pinterest.com',
+  'pin.it',
+  'rumble.com',
+  'streamable.com',
+  'kick.com',
+  'bandcamp.com',
+  'mixcloud.com',
+  'ted.com',
+  'vk.com',
+  'ok.ru',
+  'nicovideo.jp',
+  'linkedin.com',
+  'snapchat.com',
 ];
 
 LinkKind linkKind(String text) {
@@ -94,6 +114,17 @@ LinkKind linkKind(String text) {
   final host = uri.host.toLowerCase();
   if (_videoHosts.any((h) => host == h || host.endsWith('.$h'))) return LinkKind.video;
   return LinkKind.web;
+}
+
+/// Whether a web link points at a page rather than a file (no file ending such as .zip or
+/// .mp4), so it may hold a video to look for, as on the computer.
+bool mayHoldVideo(String text) {
+  final uri = Uri.tryParse(text.trim());
+  if (uri == null || !(uri.scheme == 'http' || uri.scheme == 'https') || uri.host.isEmpty) return false;
+  final last = uri.pathSegments.where((p) => p.isNotEmpty).lastOrNull ?? '';
+  final dot = last.lastIndexOf('.');
+  if (dot < 0) return true;
+  return const {'html', 'htm', 'php', 'aspx', 'asp'}.contains(last.substring(dot + 1).toLowerCase());
 }
 
 /// The first link in shared text ("Look at this https://...").

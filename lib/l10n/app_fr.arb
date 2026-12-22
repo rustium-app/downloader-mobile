@@ -453,5 +453,16 @@
   "tvCopyLink": "Copier le lien",
   "tvLinkCopied": "Lien copié",
   "tvSendLink": "Envoyer le lien",
-  "tvSendLinkTip": "Envoyer le lien à un autre appareil"
+  "tvSendLinkTip": "Envoyer le lien à un autre appareil",
+  "addLookForVideo": "Chercher une vidéo sur cette page",
+  "addLookForVideoTip": "Demander à yt-dlp si cette page contient une vidéo qu'il peut télécharger",
+  "addSubtitles": "Sous-titres",
+  "addSubtitlesOff": "Désactivés",
+  "addSubtitlesOffTip": "Pas de sous-titres",
+  "addSubtitlesAutoTip": "Générés par la reconnaissance vocale du site",
+  "addSubtitlesFileTip": "Intégrés au fichier vidéo",
+  "addFormatMp3Tip": "Son uniquement, en fichier mp3",
+  "addFormatM4aTip": "Son uniquement, en fichier m4a (sans perte de qualité)",
+  "settingsJustAsk": "Demandez",
+  "settingsJustAskValue": "Seules les commandes en anglais sont prises en charge"
 }

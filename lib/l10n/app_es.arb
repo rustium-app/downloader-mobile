@@ -453,5 +453,16 @@
   "tvCopyLink": "Copiar enlace",
   "tvLinkCopied": "Enlace copiado",
   "tvSendLink": "Enviar enlace",
-  "tvSendLinkTip": "Enviar el enlace a otro dispositivo"
+  "tvSendLinkTip": "Enviar el enlace a otro dispositivo",
+  "addLookForVideo": "Buscar un video en esta página",
+  "addLookForVideoTip": "Preguntar a yt-dlp si esta página tiene un video que pueda descargar",
+  "addSubtitles": "Subtítulos",
+  "addSubtitlesOff": "Desactivados",
+  "addSubtitlesOffTip": "Sin subtítulos",
+  "addSubtitlesAutoTip": "Creados por el reconocimiento de voz del sitio",
+  "addSubtitlesFileTip": "Incluidos en el archivo de video",
+  "addFormatMp3Tip": "Solo sonido, como archivo mp3",
+  "addFormatM4aTip": "Solo sonido, como archivo m4a (sin pérdida de calidad)",
+  "settingsJustAsk": "Solo pregunta",
+  "settingsJustAskValue": "Solo se admiten comandos en inglés"
 }

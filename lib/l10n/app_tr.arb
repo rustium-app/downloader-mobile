@@ -453,5 +453,16 @@
   "tvCopyLink": "Linki kopyala",
   "tvLinkCopied": "Link kopyalandı",
   "tvSendLink": "Linki gönder",
-  "tvSendLinkTip": "Linki başka bir cihaza gönder"
+  "tvSendLinkTip": "Linki başka bir cihaza gönder",
+  "addLookForVideo": "Bu sayfada video ara",
+  "addLookForVideoTip": "yt-dlp'ye bu sayfada indirebileceği bir video olup olmadığını sor",
+  "addSubtitles": "Altyazılar",
+  "addSubtitlesOff": "Kapalı",
+  "addSubtitlesOffTip": "Altyazı yok",
+  "addSubtitlesAutoTip": "Sitenin konuşma tanıma özelliğiyle oluşturuldu",
+  "addSubtitlesFileTip": "Video dosyasına eklenir",
+  "addFormatMp3Tip": "Yalnızca ses, mp3 dosyası olarak",
+  "addFormatM4aTip": "Yalnızca ses, m4a dosyası olarak (kalite kaybı yok)",
+  "settingsJustAsk": "Sor yeter",
+  "settingsJustAskValue": "Yalnızca İngilizce komutlar desteklenir"
 }

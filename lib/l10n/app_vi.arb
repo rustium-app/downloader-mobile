@@ -453,5 +453,16 @@
   "tvCopyLink": "Sao chép liên kết",
   "tvLinkCopied": "Đã sao chép liên kết",
   "tvSendLink": "Gửi liên kết",
-  "tvSendLinkTip": "Gửi liên kết tới thiết bị khác"
+  "tvSendLinkTip": "Gửi liên kết tới thiết bị khác",
+  "addLookForVideo": "Tìm video trên trang này",
+  "addLookForVideoTip": "Hỏi yt-dlp xem trang này có video nào tải được không",
+  "addSubtitles": "Phụ đề",
+  "addSubtitlesOff": "Tắt",
+  "addSubtitlesOffTip": "Không có phụ đề",
+  "addSubtitlesAutoTip": "Do tính năng nhận dạng giọng nói của trang tạo ra",
+  "addSubtitlesFileTip": "Gắn vào tệp video",
+  "addFormatMp3Tip": "Chỉ âm thanh, dạng tệp mp3",
+  "addFormatM4aTip": "Chỉ âm thanh, dạng tệp m4a (không giảm chất lượng)",
+  "settingsJustAsk": "Cứ hỏi",
+  "settingsJustAskValue": "Chỉ hỗ trợ lệnh bằng tiếng Anh"
 }

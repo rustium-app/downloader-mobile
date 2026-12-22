@@ -14,8 +14,10 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 
 /**
- * Video sites (YouTube, Instagram, Facebook, TikTok, X and many more) through yt-dlp, the way
- * Seal and YTDLnis use youtubedl-android. Full edition only: the Google Play build has a stub.
+ * Video sites (YouTube, Instagram, Facebook, TikTok, X and many more, and any page yt-dlp can
+ * read) through yt-dlp, with youtubedl-android. Full edition only: the Google Play build has a
+ * stub. Choices match the computer's: a quality, sound only as m4a or mp3, and the video's own
+ * subtitles put into the file.
  */
 object VideoJobs {
     private class Job(
@@ -25,6 +27,9 @@ object VideoJobs {
         val format: String,
         val audioOnly: Boolean,
         val addedAt: Long,
+        /** A subtitle language to put into the video ("en"), or null; [subAuto]: the site's speech-made one. */
+        val subLang: String? = null,
+        val subAuto: Boolean = false,
     ) {
         @Volatile var state = "queued"
         @Volatile var error: String? = null
@@ -91,34 +96,57 @@ object VideoJobs {
         pool.execute {
             val r = runCatching {
                 ensureReady()
-                val req = YoutubeDLRequest(url).addOption("--no-playlist")
-                val info = YoutubeDL.getInstance().getInfo(req)
-                val formats = info.formats.orEmpty()
-                val audio = formats.filter { it.vcodec == "none" && it.acodec != null && it.acodec != "none" }
-                    .maxByOrNull { it.abr }
-                val audioSize = audio?.let { it.fileSize.takeIf { s -> s > 0 } ?: it.fileSizeApproximate } ?: 0L
-                val heights = formats.filter { it.height > 0 && it.vcodec != null && it.vcodec != "none" }
-                    .groupBy { it.height }
+                val req = YoutubeDLRequest(url).addOption("--no-playlist").addOption("--dump-json").addOption("--no-warnings")
+                val out = YoutubeDL.getInstance().execute(req).out
+                val info = JSONObject(out.lines().first { it.trimStart().startsWith("{") })
+                val formats = info.optJSONArray("formats")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty()
+                fun size(f: JSONObject) = f.optLong("filesize").takeIf { it > 0 } ?: f.optLong("filesize_approx").takeIf { it > 0 } ?: 0L
+                fun has(f: JSONObject, key: String) = f.optString(key).let { it.isNotEmpty() && it != "none" && it != "null" }
+                val audio = formats.filter { !has(it, "vcodec") && has(it, "acodec") }.maxByOrNull { it.optDouble("abr", 0.0) }
+                val audioSize = audio?.let { size(it) } ?: 0L
+                val heights = formats.filter { it.optInt("height") > 0 && has(it, "vcodec") }
+                    .groupBy { it.optInt("height") }
                     .toSortedMap(compareByDescending { it })
                 val choices = heights.entries.take(6).map { (h, fs) ->
-                    val best = fs.maxByOrNull { it.tbr }
-                    val vsize = best?.let { it.fileSize.takeIf { s -> s > 0 } ?: it.fileSizeApproximate } ?: 0L
-                    mapOf(
-                        "id" to "h$h",
-                        "label" to label(h),
-                        "size" to if (vsize > 0) vsize + audioSize else null,
-                    )
+                    val vsize = fs.maxByOrNull { it.optDouble("tbr", 0.0) }?.let { size(it) } ?: 0L
+                    mapOf("id" to "h$h", "label" to label(h), "size" to if (vsize > 0) vsize + audioSize else null)
                 }
+                fun text(key: String) = info.optString(key).takeIf { it.isNotEmpty() && it != "null" }
                 mapOf(
-                    "title" to (info.title ?: info.fulltitle ?: "Video"),
-                    "uploader" to info.uploader,
-                    "duration" to info.duration.takeIf { it > 0 },
-                    "thumbnail" to info.thumbnail,
+                    "title" to (text("title") ?: text("fulltitle") ?: "Video"),
+                    "uploader" to text("uploader"),
+                    "duration" to info.optDouble("duration", 0.0).toLong().takeIf { it > 0 },
+                    "thumbnail" to text("thumbnail"),
                     "formats" to choices,
+                    "subtitles" to subtitles(info),
                 )
             }
             main.post { done(r.recoverCatching { throw Exception(clean(it)) }) }
         }
+    }
+
+    /**
+     * The subtitle languages a video offers, as on the computer: those the site made, then the
+     * speech-made captions in the video's own language only (sites translate those into every
+     * language), English first, at most eight.
+     */
+    private fun subtitles(info: JSONObject): List<Map<String, Any>> {
+        fun nameOf(lang: String, list: JSONArray?) =
+            list?.optJSONObject(0)?.optString("name")?.takeIf { it.isNotEmpty() } ?: lang
+        val tracks = mutableListOf<Map<String, Any>>()
+        info.optJSONObject("subtitles")?.let { made ->
+            for (lang in made.keys()) {
+                if (lang == "live_chat") continue
+                tracks += mapOf("lang" to lang, "name" to nameOf(lang, made.optJSONArray(lang)), "auto" to false)
+            }
+        }
+        info.optJSONObject("automatic_captions")?.let { auto ->
+            val own = auto.keys().asSequence().firstNotNullOfOrNull { it.removeSuffix("-orig").takeIf { o -> o != it } }
+            if (own != null && tracks.none { it["lang"] == own }) {
+                tracks += mapOf("lang" to own, "name" to "${nameOf(own, auto.optJSONArray(own))} (auto)", "auto" to true)
+            }
+        }
+        return tracks.sortedBy { val l = it["lang"] as String; !(l == "en" || l.startsWith("en-")) }.take(8)
     }
 
     private fun label(h: Int) = when {
@@ -127,8 +155,8 @@ object VideoJobs {
         else -> "${h}p"
     }
 
-    fun add(url: String, format: String, title: String, audioOnly: Boolean): String {
-        val job = Job(UUID.randomUUID().toString().take(12), url, title, format, audioOnly, System.currentTimeMillis() / 1000)
+    fun add(url: String, format: String, title: String, audioOnly: Boolean, subLang: String?, subAuto: Boolean): String {
+        val job = Job(UUID.randomUUID().toString().take(12), url, title, format, audioOnly, System.currentTimeMillis() / 1000, subLang, subAuto)
         jobs[job.id] = job
         emit(job)
         save()
@@ -155,7 +183,13 @@ object VideoJobs {
                     .addOption("--progress")
                     .addOption("-o", "${dir.absolutePath}/%(title).120B [%(id)s].%(ext)s")
                     .addOption("--print", "after_move:filepath")
-                if (job.audioOnly) {
+                if (job.audioOnly && job.format == "mp3") {
+                    // The bundled ffmpeg turns the best sound into an mp3, at its best quality.
+                    req.addOption("-f", "bestaudio/best")
+                    req.addOption("-x")
+                    req.addOption("--audio-format", "mp3")
+                    req.addOption("--audio-quality", "0")
+                } else if (job.audioOnly) {
                     req.addOption("-f", "bestaudio[ext=m4a]/bestaudio/best")
                     req.addOption("-x")
                     req.addOption("--audio-format", "m4a")
@@ -163,6 +197,13 @@ object VideoJobs {
                     val h = job.format.removePrefix("h").toIntOrNull()
                     req.addOption("-f", if (h == null) "bestvideo+bestaudio/best" else "bestvideo[height<=$h]+bestaudio/best[height<=$h]/best")
                     req.addOption("--merge-output-format", "mp4")
+                    // The video's own subtitles, put into the file (ffmpeg is bundled).
+                    job.subLang?.let { lang ->
+                        req.addOption("--write-subs")
+                        req.addOption("--sub-langs", lang)
+                        if (job.subAuto) req.addOption("--write-auto-subs")
+                        req.addOption("--embed-subs")
+                    }
                 }
                 var lastEmit = 0L
                 val resp = YoutubeDL.getInstance().execute(req, job.id, false) { progress, etaSecs, line ->
@@ -236,7 +277,25 @@ object VideoJobs {
     private fun clean(e: Throwable): String {
         val text = e.message ?: e.javaClass.simpleName
         val err = text.lines().lastOrNull { it.startsWith("ERROR:") } ?: text.lines().firstOrNull { it.isNotBlank() } ?: text
-        return err.removePrefix("ERROR:").trim().take(220)
+        return friendly(err.removePrefix("ERROR:").trim()).take(220)
+    }
+
+    /** A short plain sentence for a yt-dlp error, as the computer words them. */
+    private fun friendly(error: String): String {
+        val e = error.lowercase()
+        fun says(vararg words: String) = words.any { e.contains(it) }
+        return when {
+            says("sign in to confirm", "login required", "log in", "cookies", "private video", "members-only", "join this channel") ->
+                "This video needs you signed in to the site, and the phone app can't sign in to sites."
+            says("requested format is not available") -> "That quality isn't available for this video. Try Best."
+            says("video unavailable", "has been removed", "not available", "does not exist", "http error 404") -> "This video isn't available."
+            says("is live", "live event", "premieres in") -> "Live streams can't be downloaded yet."
+            says("unsupported url") -> "No video was found at this link."
+            says("timed out", "connection", "network is unreachable", "getaddrinfo", "unable to resolve") ->
+                "The site could not be reached. Check the connection and try again."
+            // yt-dlp starts with "[site] id: "; the rest is the reason.
+            else -> error.substringAfter("] ", error).let { r -> r.substringBefore(": ").let { id -> if (id.contains(' ') || id == r) r else r.substringAfter(": ") } }
+        }
     }
 
     fun pause(id: String) {
@@ -293,6 +352,7 @@ object VideoJobs {
             arr.put(JSONObject().apply {
                 put("id", j.id); put("url", j.url); put("name", j.name); put("format", j.format)
                 put("audioOnly", j.audioOnly); put("addedAt", j.addedAt); put("path", j.path)
+                put("subLang", j.subLang ?: JSONObject.NULL); put("subAuto", j.subAuto)
                 put("total", j.total ?: JSONObject.NULL); put("done", j.done)
                 // A download cut off by the app closing comes back paused.
                 put("state", if (j.state == "done" || j.state == "failed") j.state else "paused")
@@ -308,7 +368,10 @@ object VideoJobs {
         val arr = runCatching { JSONArray(text) }.getOrNull() ?: return
         for (i in 0 until arr.length()) {
             val o = arr.getJSONObject(i)
-            val j = Job(o.getString("id"), o.getString("url"), o.optString("name"), o.optString("format", "best"), o.optBoolean("audioOnly"), o.optLong("addedAt"))
+            val j = Job(
+                o.getString("id"), o.getString("url"), o.optString("name"), o.optString("format", "best"), o.optBoolean("audioOnly"), o.optLong("addedAt"),
+                if (o.isNull("subLang")) null else o.optString("subLang").takeIf { it.isNotEmpty() }, o.optBoolean("subAuto"),
+            )
             j.state = o.optString("state", "paused")
             j.path = o.optString("path")
             j.total = if (o.isNull("total")) null else o.optLong("total")

@@ -453,5 +453,16 @@
   "tvCopyLink": "复制链接",
   "tvLinkCopied": "链接已复制",
   "tvSendLink": "发送链接",
-  "tvSendLinkTip": "将链接发送到其他设备"
+  "tvSendLinkTip": "将链接发送到其他设备",
+  "addLookForVideo": "在此页面上查找视频",
+  "addLookForVideoTip": "让 yt-dlp 检查此页面是否有可下载的视频",
+  "addSubtitles": "字幕",
+  "addSubtitlesOff": "关",
+  "addSubtitlesOffTip": "无字幕",
+  "addSubtitlesAutoTip": "由网站的语音识别生成",
+  "addSubtitlesFileTip": "嵌入视频文件中",
+  "addFormatMp3Tip": "仅音频，保存为 mp3 文件",
+  "addFormatM4aTip": "仅音频，保存为 m4a 文件（不损失音质）",
+  "settingsJustAsk": "直接问",
+  "settingsJustAskValue": "仅支持英文命令"
 }

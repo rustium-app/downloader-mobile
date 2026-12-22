@@ -1671,4 +1671,40 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get tvSendLinkTip => 'Gửi liên kết tới thiết bị khác';
+
+  @override
+  String get addLookForVideo => 'Tìm video trên trang này';
+
+  @override
+  String get addLookForVideoTip =>
+      'Hỏi yt-dlp xem trang này có video nào tải được không';
+
+  @override
+  String get addSubtitles => 'Phụ đề';
+
+  @override
+  String get addSubtitlesOff => 'Tắt';
+
+  @override
+  String get addSubtitlesOffTip => 'Không có phụ đề';
+
+  @override
+  String get addSubtitlesAutoTip =>
+      'Do tính năng nhận dạng giọng nói của trang tạo ra';
+
+  @override
+  String get addSubtitlesFileTip => 'Gắn vào tệp video';
+
+  @override
+  String get addFormatMp3Tip => 'Chỉ âm thanh, dạng tệp mp3';
+
+  @override
+  String get addFormatM4aTip =>
+      'Chỉ âm thanh, dạng tệp m4a (không giảm chất lượng)';
+
+  @override
+  String get settingsJustAsk => 'Cứ hỏi';
+
+  @override
+  String get settingsJustAskValue => 'Chỉ hỗ trợ lệnh bằng tiếng Anh';
 }

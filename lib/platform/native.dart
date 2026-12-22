@@ -138,8 +138,8 @@ class NativeJobs {
   static Future<Map<String, dynamic>> videoInfo(String url) async =>
       Map<String, dynamic>.from(await _ch.invokeMethod('videoInfo', {'url': url}) as Map);
 
-  static Future<String?> addVideo({required String url, required String format, required String title, required bool audioOnly}) =>
-      _ch.invokeMethod<String>('addVideo', {'url': url, 'format': format, 'title': title, 'audioOnly': audioOnly});
+  static Future<String?> addVideo({required String url, required String format, required String title, required bool audioOnly, String? subLang, bool subAuto = false}) =>
+      _ch.invokeMethod<String>('addVideo', {'url': url, 'format': format, 'title': title, 'audioOnly': audioOnly, 'subLang': subLang, 'subAuto': subAuto});
 
   static Future<void> pause(String id) => _ch.invokeMethod('pause', {'id': id});
   static Future<void> resume(String id) => _ch.invokeMethod('resume', {'id': id});

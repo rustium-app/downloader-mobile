@@ -30,4 +30,19 @@ void main() {
     expect(f.firstLink('magnet:?xt=urn:btih:abc&dn=x'), 'magnet:?xt=urn:btih:abc&dn=x');
     expect(f.firstLink('nothing here'), isNull);
   });
+
+  // The same cases as the computer's video/mod.rs tests.
+  test('video sites and pages that may hold a video', () {
+    expect(f.linkKind('https://www.youtube.com/watch?v=aqz-KE-bpKQ'), f.LinkKind.video);
+    expect(f.linkKind('https://m.youtube.com/watch?v=x'), f.LinkKind.video);
+    expect(f.linkKind('https://vm.tiktok.com/xyz/'), f.LinkKind.video);
+    expect(f.linkKind('https://bsky.app/profile/a/post/b'), f.LinkKind.video);
+    expect(f.linkKind('https://v.redd.it/abc'), f.LinkKind.video);
+    expect(f.linkKind('https://notyoutube.com/watch'), f.LinkKind.web);
+    expect(f.mayHoldVideo('https://video.blender.org/w/abc'), isTrue);
+    expect(f.mayHoldVideo('https://example.com/watch.php?id=1'), isTrue);
+    expect(f.mayHoldVideo('https://example.com/big.iso'), isFalse);
+    expect(f.mayHoldVideo('https://example.com/clip.mp4'), isFalse);
+    expect(f.mayHoldVideo('magnet:?xt=urn:btih:abc'), isFalse);
+  });
 }

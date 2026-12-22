@@ -92,6 +92,8 @@ class SettingsPage extends StatelessWidget {
                   value: _languageLabel(context, st.language),
                   onTap: () => go(context, LanguagePage(store: store)),
                 ),
+                // Just ask (the orb at the top) understands English only, typed or spoken.
+                SettingRow(icon: 'help', title: context.l.settingsJustAsk, value: context.l.settingsJustAskValue),
                 SettingRow(
                   icon: 'curves',
                   title: context.l.settingsSpeedHistory,

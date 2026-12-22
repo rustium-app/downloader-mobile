@@ -1645,4 +1645,37 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tvSendLinkTip => 'リンクを他のデバイスに送信';
+
+  @override
+  String get addLookForVideo => 'このページの動画を探す';
+
+  @override
+  String get addLookForVideoTip => 'このページにダウンロードできる動画があるか yt-dlp で確認';
+
+  @override
+  String get addSubtitles => '字幕';
+
+  @override
+  String get addSubtitlesOff => 'オフ';
+
+  @override
+  String get addSubtitlesOffTip => '字幕なし';
+
+  @override
+  String get addSubtitlesAutoTip => 'サイトの音声認識で作成された字幕';
+
+  @override
+  String get addSubtitlesFileTip => '動画ファイルに埋め込み';
+
+  @override
+  String get addFormatMp3Tip => '音声のみ、mp3 ファイルとして保存';
+
+  @override
+  String get addFormatM4aTip => '音声のみ、m4a ファイルとして保存（音質の劣化なし）';
+
+  @override
+  String get settingsJustAsk => '質問する';
+
+  @override
+  String get settingsJustAskValue => '英語のコマンドのみ対応しています';
 }

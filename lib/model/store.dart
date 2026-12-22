@@ -324,8 +324,8 @@ class Store extends ChangeNotifier {
     _refresh();
   }
 
-  Future<void> addVideo({required String url, required String format, required String title, required bool audioOnly}) async {
-    await NativeJobs.addVideo(url: url, format: format, title: title, audioOnly: audioOnly);
+  Future<void> addVideo({required String url, required String format, required String title, required bool audioOnly, String? subLang, bool subAuto = false}) async {
+    await NativeJobs.addVideo(url: url, format: format, title: title, audioOnly: audioOnly, subLang: subLang, subAuto: subAuto);
     _refresh();
   }
 
