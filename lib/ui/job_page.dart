@@ -222,9 +222,20 @@ class _JobPageState extends State<JobPage> {
       if (!j.finished) ('hourglass', l.jobPageTimeLeft, j.eta == null ? (j.running ? l.jobPageWorkingItOut : l.jobPageNotRunning) : f.eta(j.eta)),
       ('saved', l.jobPageSize, f.size(j.total)),
       if (j.source == 'torrent') ('curves', l.commonUpload, f.speed(j.upload)),
-      // iOS downloads each file over one connection.
+      // While running: how many are open. Once finished: how many it used (iOS uses one per file);
+      // otherwise the choice for this download.
       if (j.source == 'web')
-        ('connections', l.jobPageConnections, j.running ? l.jobPageConnectionsOpen(j.connections) : (j.runner == Runner.ios ? '1' : '${j.connectionsLimit ?? l.commonAuto}')),
+        (
+          'connections',
+          l.jobPageConnections,
+          j.running
+              ? l.jobPageConnectionsOpen(j.connections)
+              : j.runner == Runner.ios
+              ? '1'
+              : j.finished && (d?.connections.isNotEmpty ?? false)
+              ? '${d!.connections.length}'
+              : '${j.connectionsLimit ?? l.commonAuto}',
+        ),
       // Torrents do not report which network each byte came over: show it only when known.
       if (j.source == 'web' || nets.isNotEmpty) ('wifi', l.jobPageNetworks, nets.isEmpty ? l.jobPageNoneYet : nets.join(' + ')),
       if (d?.host != null) ('globe', l.jobPageServer, d!.host!),
