@@ -32,6 +32,10 @@ Stream<LicenseEntry> _licences() async* {
   yield LicenseEntryWithLineBreaks(['Rust crates'], crates);
   // Video sites: only the full Android edition holds these.
   if (await Native.edition() == 'full') {
+    // This edition as a whole is under GPL-3.0 (it includes youtubedl-android); the source offer.
+    final offer = await rootBundle.loadString('assets/licences/full-edition.txt');
+    final gpl = await rootBundle.loadString('assets/licences/LICENSE-GPL-3.0.txt');
+    yield LicenseEntryWithLineBreaks(['Rustium Downloader, full edition'], '$offer$gpl');
     final video = await rootBundle.loadString('assets/licences/video-tools.txt');
     yield LicenseEntryWithLineBreaks(['youtubedl-android', 'yt-dlp', 'FFmpeg', 'Python', 'QuickJS'], video);
   }

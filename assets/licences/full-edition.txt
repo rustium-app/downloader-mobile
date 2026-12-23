@@ -1,0 +1,8 @@
+Rustium Downloader for Android, full edition: licence and source
+
+This edition, from rustium.app and GitHub, can save videos from video sites. For that it includes youtubedl-android, which is under the GNU General Public License, version 3 (GPL-3.0), and brings yt-dlp, Python and FFmpeg with it. So the full edition as a whole is shared under GPL-3.0: you may use, copy, change and share it under that licence. Its full text follows.
+
+Our own code stays under the Apache License 2.0. The Google Play edition and the iPhone app do not include youtubedl-android and stay under Apache-2.0.
+
+The source of this app, of youtubedl-android 0.18.1 and of the FFmpeg and Python builds inside it is on the release page this app comes from (github.com/rustium-app/downloader-mobile/releases). If anything is missing, write to hello@rustium.app and we will send it, at no charge.
+
