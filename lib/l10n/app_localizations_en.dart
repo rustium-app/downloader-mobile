@@ -1753,4 +1753,115 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get computerRememberHint =>
       'To keep the pairing after Rustium Downloader closes on the computer, tick Remember this phone there before you scan.';
+
+  @override
+  String get streamPickTitle => 'Choose what to stream';
+
+  @override
+  String get streamPickNone => 'Nothing picked yet';
+
+  @override
+  String streamPicked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files picked, played in this order',
+      one: '$count file picked, played in this order',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamSelectedVideo => '1 video selected';
+
+  @override
+  String get streamSelectedSong => '1 song selected';
+
+  @override
+  String get streamSelectedFile => '1 file selected';
+
+  @override
+  String streamSelectedPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos selected',
+      one: '$count photo selected',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStartVideo => 'Stream video';
+
+  @override
+  String get streamStartSong => 'Stream song';
+
+  @override
+  String get streamStartFile => 'Stream file';
+
+  @override
+  String streamStartPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Stream $count photos',
+      one: 'Stream $count photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streamStartAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Stream $count files',
+      one: 'Stream $count file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStartTip => 'Start streaming';
+
+  @override
+  String get streamCancel => 'Cancel';
+
+  @override
+  String get streamCancelTip => 'Leave stream mode';
+
+  @override
+  String streamShareFileFailed(String name) {
+    return 'Couldn\'t share $name';
+  }
+
+  @override
+  String streamPhotosTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '$count photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streamFilesTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '$count file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStart => 'Stream';
+
+  @override
+  String get streamPickHint =>
+      'Tap what to play on a TV or another screen, in the order you want it. Tap again to take it out.';
 }

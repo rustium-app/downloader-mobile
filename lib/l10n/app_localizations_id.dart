@@ -1734,4 +1734,109 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get computerRememberHint =>
       'Agar sambungan tetap ada setelah Rustium Downloader di komputer ditutup, centang Ingat ponsel ini di sana sebelum memindai.';
+
+  @override
+  String get streamPickTitle => 'Pilih yang akan di-streaming';
+
+  @override
+  String get streamPickNone => 'Belum ada yang dipilih';
+
+  @override
+  String streamPicked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count file dipilih, diputar sesuai urutan ini',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamSelectedVideo => '1 video dipilih';
+
+  @override
+  String get streamSelectedSong => '1 lagu dipilih';
+
+  @override
+  String get streamSelectedFile => '1 file dipilih';
+
+  @override
+  String streamSelectedPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count foto dipilih',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStartVideo => 'Streaming video';
+
+  @override
+  String get streamStartSong => 'Streaming lagu';
+
+  @override
+  String get streamStartFile => 'Streaming file';
+
+  @override
+  String streamStartPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Streaming $count foto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streamStartAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Streaming $count file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStartTip => 'Mulai streaming';
+
+  @override
+  String get streamCancel => 'Batal';
+
+  @override
+  String get streamCancelTip => 'Keluar dari mode streaming';
+
+  @override
+  String streamShareFileFailed(String name) {
+    return 'Tidak dapat streaming $name';
+  }
+
+  @override
+  String streamPhotosTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count foto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streamFilesTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStart => 'Streaming';
+
+  @override
+  String get streamPickHint =>
+      'Ketuk yang ingin diputar di TV atau layar lain, sesuai urutan yang Anda mau. Ketuk lagi untuk mengeluarkannya.';
 }

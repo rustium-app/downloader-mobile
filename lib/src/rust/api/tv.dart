@@ -29,6 +29,9 @@ Future<void> tvPlay({required String screenId, required String fileId}) =>
 Future<void> tvStop({required String screenId}) =>
     RustLib.instance.api.crateApiTvTvStop(screenId: screenId);
 
+/// Stops sharing every file shared so far, so a new pick plays alone and in its own order.
+void tvUnshareAll() => RustLib.instance.api.crateApiTvTvUnshareAll();
+
 /// The home page of the share, for the QR code: every shared file is listed there.
 List<String> tvHome() => RustLib.instance.api.crateApiTvTvHome();
 

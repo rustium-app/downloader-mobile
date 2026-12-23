@@ -1701,4 +1701,109 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get computerRememberHint =>
       'パソコンの Rustium Downloader を閉じた後もペアリングを残すには、スキャンする前にパソコンで「このスマートフォンを記憶」にチェックを入れてください。';
+
+  @override
+  String get streamPickTitle => 'ストリーミングするものを選択';
+
+  @override
+  String get streamPickNone => 'まだ何も選んでいません';
+
+  @override
+  String streamPicked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count個のファイルを選択中（この順に再生）',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamSelectedVideo => '動画を1つ選択中';
+
+  @override
+  String get streamSelectedSong => '曲を1つ選択中';
+
+  @override
+  String get streamSelectedFile => 'ファイルを1つ選択中';
+
+  @override
+  String streamSelectedPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '写真を$count枚選択中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStartVideo => '動画をストリーミング';
+
+  @override
+  String get streamStartSong => '曲をストリーミング';
+
+  @override
+  String get streamStartFile => 'ファイルをストリーミング';
+
+  @override
+  String streamStartPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '写真$count枚をストリーミング',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streamStartAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count個のファイルをストリーミング',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStartTip => 'ストリーミングを開始';
+
+  @override
+  String get streamCancel => 'キャンセル';
+
+  @override
+  String get streamCancelTip => 'ストリーミングモードを終了';
+
+  @override
+  String streamShareFileFailed(String name) {
+    return '$nameを共有できませんでした';
+  }
+
+  @override
+  String streamPhotosTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '写真$count枚',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streamFilesTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count個のファイル',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStart => 'ストリーミング';
+
+  @override
+  String get streamPickHint =>
+      'テレビや別の画面で再生したいものを、再生したい順にタップします。もう一度タップすると外れます。';
 }

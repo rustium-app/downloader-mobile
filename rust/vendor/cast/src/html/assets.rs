@@ -236,14 +236,17 @@ if(m){
 }
 var pic=$('pic');
 if(pic)pic.addEventListener('error',function(){showNote('This browser could not show the picture.');});
-// Slideshow: ?show=1 moves on every 5 seconds, from the last photo back to the first.
+// Playing in order: ?show=1 moves on to the next file in the order it was
+// picked, when a video or song ends or after 5 seconds on a photo. A
+// slideshow (photos alone) goes from the last back to the first; anything
+// else stops at the end.
 var showb=$('show'),showing=/[?&]show=1/.test(location.search);
-function nextPhoto(){var a=$('next')||$('first');if(a)location.href=a.getAttribute('href')+'?show=1';}
+function onward(){var a=$('next')||$('first');if(a)location.href=a.getAttribute('href')+'?show=1';}
 if(showb){
- label(showb,showing?'Stop slideshow':'Play slideshow');
+ label(showb,showb.getAttribute(showing?'data-stop':'data-play'));
  showb.addEventListener('click',function(){location.href=location.pathname+(showing?'':'?show=1');});
- if(showing)setTimeout(nextPhoto,5000);
 }
+if(showing){if(m)m.addEventListener('ended',onward);else if(pic)setTimeout(onward,5000);}
 var tryb=$('try');
 if(tryb)tryb.addEventListener('click',function(){note.hidden=true;if(stage)stage.hidden=false;if(ctl)ctl.hidden=false;say('Trying to play...');if(m){m.load();play();}window.rustiumFocus(pp);});
 var copy=$('copy');

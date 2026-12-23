@@ -1729,4 +1729,109 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get computerRememberHint =>
       'Để giữ ghép nối sau khi đóng Rustium Downloader trên máy tính, hãy đánh dấu Ghi nhớ điện thoại này ở đó trước khi quét.';
+
+  @override
+  String get streamPickTitle => 'Chọn nội dung để phát';
+
+  @override
+  String get streamPickNone => 'Chưa chọn gì';
+
+  @override
+  String streamPicked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã chọn $count tệp, phát theo thứ tự này',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamSelectedVideo => 'Đã chọn 1 video';
+
+  @override
+  String get streamSelectedSong => 'Đã chọn 1 bài hát';
+
+  @override
+  String get streamSelectedFile => 'Đã chọn 1 tệp';
+
+  @override
+  String streamSelectedPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Đã chọn $count ảnh',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStartVideo => 'Phát video';
+
+  @override
+  String get streamStartSong => 'Phát bài hát';
+
+  @override
+  String get streamStartFile => 'Phát tệp';
+
+  @override
+  String streamStartPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Phát $count ảnh',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streamStartAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Phát $count tệp',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStartTip => 'Bắt đầu phát';
+
+  @override
+  String get streamCancel => 'Hủy';
+
+  @override
+  String get streamCancelTip => 'Thoát chế độ phát';
+
+  @override
+  String streamShareFileFailed(String name) {
+    return 'Không phát được $name';
+  }
+
+  @override
+  String streamPhotosTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ảnh',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streamFilesTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tệp',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStart => 'Phát';
+
+  @override
+  String get streamPickHint =>
+      'Chạm vào những gì muốn phát trên TV hoặc màn hình khác, theo thứ tự bạn muốn. Chạm lại để bỏ ra.';
 }

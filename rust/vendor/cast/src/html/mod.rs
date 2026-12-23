@@ -109,19 +109,14 @@ pub(crate) fn home_page(state: &State) -> String {
     page(&name, &body, HOME_JS)
 }
 
-/// Previous and next items of the same kind, in list order (newest first).
-fn neighbours(state: &State, e: &Entry) -> (Option<Entry>, Option<Entry>) {
-    let same: Vec<Entry> = state
-        .library
-        .list()
-        .into_iter()
-        .filter(|x| x.kind() == e.kind())
-        .collect();
-    let Some(i) = same.iter().position(|x| x.id == e.id) else {
+/// Previous and next items in list order, whatever their kind. The app shares
+/// a pick in reverse, so list order (newest first) is the order it was picked in.
+fn neighbours(items: &[Entry], e: &Entry) -> (Option<Entry>, Option<Entry>) {
+    let Some(i) = items.iter().position(|x| x.id == e.id) else {
         return (None, None);
     };
-    let prev = if i > 0 { same.get(i - 1).cloned() } else { None };
-    (prev, same.get(i + 1).cloned())
+    let prev = if i > 0 { items.get(i - 1).cloned() } else { None };
+    (prev, items.get(i + 1).cloned())
 }
 
 fn note_html(state: &State, e: &Entry, abs_url: &str, playable: bool, hidden: bool) -> String {
@@ -207,18 +202,25 @@ Use the TV's media app or VLC instead.</p>"
         ""
     };
 
-    let (prev, next) = neighbours(state, e);
-    let noun = if kind == MediaKind::Image { " photo" } else { "" };
+    let items = state.library.list();
+    let (prev, next) = neighbours(&items, e);
+    let photos = items.iter().all(|x| x.kind() == MediaKind::Image);
+    let noun = if photos { " photo" } else { "" };
     let mut nav = String::new();
-    // Several photos can play as a slideshow; the script moves to the next one,
-    // and from the last back to the first.
-    if kind == MediaKind::Image && (prev.is_some() || next.is_some()) {
+    // Several files can play one after another, in the order they were picked:
+    // the script moves on when a video or song ends, or after a while on a
+    // photo. Photos alone are a slideshow, which goes from the last back to
+    // the first; anything else stops at the end.
+    if prev.is_some() || next.is_some() {
+        let (play, stop) = if photos { ("Play slideshow", "Stop slideshow") } else { ("Play all in order", "Stop playing in order") };
         nav.push_str(&format!(
-            "<button class=\"btn primary\" id=\"show\" type=\"button\">{}<span class=\"lbl\">Play slideshow</span></button>",
+            "<button class=\"btn primary\" id=\"show\" type=\"button\" data-play=\"{play}\" data-stop=\"{stop}\">{}<span class=\"lbl\">{play}</span></button>",
             icon("stream")
         ));
-        if let Some(first) = state.library.list().into_iter().find(|x| x.kind() == kind && x.id != e.id) {
-            nav.push_str(&format!("<a id=\"first\" hidden href=\"{}\"></a>", esc(&first.page_path())));
+        if photos {
+            if let Some(first) = items.iter().find(|x| x.id != e.id) {
+                nav.push_str(&format!("<a id=\"first\" hidden href=\"{}\"></a>", esc(&first.page_path())));
+            }
         }
     }
     if let Some(p) = prev {

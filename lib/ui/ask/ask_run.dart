@@ -7,6 +7,7 @@ import '../../model/store.dart';
 import '../../platform/native.dart';
 import '../../src/rust/api/ask.dart' as rust;
 import '../rows.dart';
+import '../stream_pick_page.dart';
 import '../tv_page.dart';
 
 // Just ask speaks English, as on the computer: its commands are English words. Its replies
@@ -154,6 +155,8 @@ Future<AskDone> runAsk(
       return AskDone('Sending $name to the TV', then: () => go(host, TvPage(job: j)));
     case 'pick_stream':
       if (!s.jobs.any((j) => j.finished && const {'video', 'music', 'image'}.contains(j.kind))) return _no('Nothing finished to watch yet');
+      // Android picks in order and plays on a TV or another screen; the iPhone plays with AirPlay.
+      if (!Platform.isIOS) return AskDone('Pick what to watch', then: () => go(host, StreamPickPage(store: s)));
       s.setFilter(Filter.video);
       return AskDone('Pick what to watch', then: showDownloads);
     case 'folder':

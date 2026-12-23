@@ -1759,4 +1759,115 @@ class AppLocalizationsTe extends AppLocalizations {
   @override
   String get computerRememberHint =>
       'కంప్యూటర్‌లో Rustium Downloader మూసిన తర్వాత కూడా జత ఉండాలంటే, స్కాన్ చేసే ముందు అక్కడ \"ఈ ఫోన్‌ను గుర్తుంచుకో\" టిక్ చేయండి.';
+
+  @override
+  String get streamPickTitle => 'ఏం స్ట్రీమ్ చేయాలో ఎంచుకోండి';
+
+  @override
+  String get streamPickNone => 'ఇంకా ఏదీ ఎంచుకోలేదు';
+
+  @override
+  String streamPicked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ఫైళ్లు ఎంచుకోబడ్డాయి, ఈ క్రమంలో ప్లే అవుతాయి',
+      one: '$count ఫైల్ ఎంచుకోబడింది, ఈ క్రమంలో ప్లే అవుతుంది',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamSelectedVideo => '1 వీడియో ఎంచుకోబడింది';
+
+  @override
+  String get streamSelectedSong => '1 పాట ఎంచుకోబడింది';
+
+  @override
+  String get streamSelectedFile => '1 ఫైల్ ఎంచుకోబడింది';
+
+  @override
+  String streamSelectedPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ఫోటోలు ఎంచుకోబడ్డాయి',
+      one: '$count ఫోటో ఎంచుకోబడింది',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStartVideo => 'వీడియోను స్ట్రీమ్ చేయి';
+
+  @override
+  String get streamStartSong => 'పాటను స్ట్రీమ్ చేయి';
+
+  @override
+  String get streamStartFile => 'ఫైల్‌ను స్ట్రీమ్ చేయి';
+
+  @override
+  String streamStartPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ఫోటోలను స్ట్రీమ్ చేయి',
+      one: '$count ఫోటోను స్ట్రీమ్ చేయి',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streamStartAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ఫైళ్లను స్ట్రీమ్ చేయి',
+      one: '$count ఫైల్‌ను స్ట్రీమ్ చేయి',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStartTip => 'స్ట్రీమింగ్ ప్రారంభించు';
+
+  @override
+  String get streamCancel => 'రద్దు చేయి';
+
+  @override
+  String get streamCancelTip => 'స్ట్రీమ్ మోడ్ నుండి బయటకు వెళ్లు';
+
+  @override
+  String streamShareFileFailed(String name) {
+    return '$name: స్ట్రీమ్ చేయడం సాధ్యపడలేదు';
+  }
+
+  @override
+  String streamPhotosTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ఫోటోలు',
+      one: '$count ఫోటో',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streamFilesTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ఫైళ్లు',
+      one: '$count ఫైల్',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStart => 'స్ట్రీమ్ చేయి';
+
+  @override
+  String get streamPickHint =>
+      'టీవీలో లేదా మరో స్క్రీన్‌లో ప్లే చేయాల్సిన వాటిని, మీకు కావలసిన క్రమంలో నొక్కండి. తీసేయడానికి మళ్లీ నొక్కండి.';
 }

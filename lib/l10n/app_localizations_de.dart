@@ -1766,4 +1766,115 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get computerRememberHint =>
       'Damit die Kopplung bleibt, wenn Rustium Downloader auf dem Computer geschlossen wird, hake dort vor dem Scannen „Dieses Handy merken“ an.';
+
+  @override
+  String get streamPickTitle => 'Zum Streamen auswählen';
+
+  @override
+  String get streamPickNone => 'Noch nichts ausgewählt';
+
+  @override
+  String streamPicked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien ausgewählt, laufen in dieser Reihenfolge',
+      one: '$count Datei ausgewählt, läuft in dieser Reihenfolge',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamSelectedVideo => '1 Video ausgewählt';
+
+  @override
+  String get streamSelectedSong => '1 Song ausgewählt';
+
+  @override
+  String get streamSelectedFile => '1 Datei ausgewählt';
+
+  @override
+  String streamSelectedPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Fotos ausgewählt',
+      one: '$count Foto ausgewählt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStartVideo => 'Video streamen';
+
+  @override
+  String get streamStartSong => 'Song streamen';
+
+  @override
+  String get streamStartFile => 'Datei streamen';
+
+  @override
+  String streamStartPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Fotos streamen',
+      one: '$count Foto streamen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streamStartAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien streamen',
+      one: '$count Datei streamen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStartTip => 'Streamen starten';
+
+  @override
+  String get streamCancel => 'Abbrechen';
+
+  @override
+  String get streamCancelTip => 'Streammodus verlassen';
+
+  @override
+  String streamShareFileFailed(String name) {
+    return 'Freigabe von $name fehlgeschlagen';
+  }
+
+  @override
+  String streamPhotosTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Fotos',
+      one: '$count Foto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streamFilesTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien',
+      one: '$count Datei',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStart => 'Streamen';
+
+  @override
+  String get streamPickHint =>
+      'Tippe in der gewünschten Reihenfolge an, was auf einem Fernseher oder anderen Bildschirm laufen soll. Tippe noch einmal, um es herauszunehmen.';
 }

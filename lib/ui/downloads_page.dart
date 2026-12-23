@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -6,6 +8,7 @@ import '../model/store.dart';
 import 'job_menu.dart';
 import 'job_page.dart';
 import 'job_row.dart';
+import 'stream_pick_page.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -31,6 +34,8 @@ class DownloadsPage extends StatelessWidget {
       ];
       final anyPaused = s.jobs.any((j) => j.paused || j.failed);
       final anyRunning = s.jobs.any((j) => j.running || j.waiting);
+      // Stream picks finished videos, songs and photos to play on a TV or another screen.
+      final canPick = !Platform.isIOS && s.jobs.any((j) => j.finished && const {'video', 'music', 'image'}.contains(j.kind));
       return CustomScrollView(slivers: [
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
@@ -79,16 +84,19 @@ class DownloadsPage extends StatelessWidget {
             ]),
           ),
         ),
-        if (anyRunning || anyPaused)
+        if (anyRunning || anyPaused || canPick)
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
             sliver: SliverToBoxAdapter(
               child: Row(children: [
                 Text(l.downloadsCount(s.visible.length), style: txt(12.5, color: Rc.soft)),
                 const Spacer(),
+                if (canPick)
+                  IconPill(icon: 'stream', label: l.streamStart, tip: l.streamStartTip, onTap: () => go(context, StreamPickPage(store: s)), size: 34, tint: Rc.n4),
+                if (canPick && (anyRunning || anyPaused)) const SizedBox(width: 8),
                 if (anyRunning)
                   IconPill(icon: 'pause', label: l.downloadsPauseAll, tip: '${l.downloadsPauseAll}  ${key('Mod+Shift+P')}', onTap: s.pauseAll, size: 34, tint: Rc.amber, filled: true)
-                else
+                else if (anyPaused)
                   IconPill(icon: 'resume', label: l.downloadsResumeAll, tip: '${l.downloadsResumeAll}  ${key('Mod+Shift+R')}', onTap: s.resumeAll, size: 34, tint: Rc.n1, filled: true),
               ]),
             ),

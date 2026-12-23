@@ -1756,4 +1756,115 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get computerRememberHint =>
       'Bilgisayarda Rustium Downloader kapandıktan sonra da eşleme kalsın diye, taramadan önce orada Bu telefonu hatırla kutusunu işaretleyin.';
+
+  @override
+  String get streamPickTitle => 'Ne yayınlanacağını seçin';
+
+  @override
+  String get streamPickNone => 'Henüz bir şey seçilmedi';
+
+  @override
+  String streamPicked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dosya seçildi, bu sırayla oynatılır',
+      one: '$count dosya seçildi, bu sırayla oynatılır',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamSelectedVideo => '1 video seçildi';
+
+  @override
+  String get streamSelectedSong => '1 şarkı seçildi';
+
+  @override
+  String get streamSelectedFile => '1 dosya seçildi';
+
+  @override
+  String streamSelectedPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotoğraf seçildi',
+      one: '$count fotoğraf seçildi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStartVideo => 'Videoyu yayınla';
+
+  @override
+  String get streamStartSong => 'Şarkıyı yayınla';
+
+  @override
+  String get streamStartFile => 'Dosyayı yayınla';
+
+  @override
+  String streamStartPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotoğrafı yayınla',
+      one: '$count fotoğrafı yayınla',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streamStartAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dosyayı yayınla',
+      one: '$count dosyayı yayınla',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStartTip => 'Yayını başlat';
+
+  @override
+  String get streamCancel => 'İptal';
+
+  @override
+  String get streamCancelTip => 'Yayın modundan çık';
+
+  @override
+  String streamShareFileFailed(String name) {
+    return '$name yayınlanamadı';
+  }
+
+  @override
+  String streamPhotosTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotoğraf',
+      one: '$count fotoğraf',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streamFilesTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dosya',
+      one: '$count dosya',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStart => 'Yayınla';
+
+  @override
+  String get streamPickHint =>
+      'Bir TV\'de ya da başka bir ekranda oynatmak istediklerinize, istediğiniz sırayla dokunun. Çıkarmak için yeniden dokunun.';
 }

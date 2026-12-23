@@ -1812,4 +1812,127 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get computerRememberHint =>
       'Чтобы подключение сохранилось после закрытия Rustium Downloader на компьютере, перед сканированием отметьте там «Запомнить этот телефон».';
+
+  @override
+  String get streamPickTitle => 'Выберите, что транслировать';
+
+  @override
+  String get streamPickNone => 'Пока ничего не выбрано';
+
+  @override
+  String streamPicked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Выбрано $count файла, воспроизведение по порядку',
+      many: 'Выбрано $count файлов, воспроизведение по порядку',
+      few: 'Выбрано $count файла, воспроизведение по порядку',
+      one: 'Выбран $count файл, воспроизведение по порядку',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamSelectedVideo => 'Выбрано 1 видео';
+
+  @override
+  String get streamSelectedSong => 'Выбрана 1 песня';
+
+  @override
+  String get streamSelectedFile => 'Выбран 1 файл';
+
+  @override
+  String streamSelectedPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Выбрано $count фото',
+      many: 'Выбрано $count фото',
+      few: 'Выбрано $count фото',
+      one: 'Выбрано $count фото',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStartVideo => 'Транслировать видео';
+
+  @override
+  String get streamStartSong => 'Транслировать песню';
+
+  @override
+  String get streamStartFile => 'Транслировать файл';
+
+  @override
+  String streamStartPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Транслировать $count фото',
+      many: 'Транслировать $count фото',
+      few: 'Транслировать $count фото',
+      one: 'Транслировать $count фото',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streamStartAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Транслировать $count файла',
+      many: 'Транслировать $count файлов',
+      few: 'Транслировать $count файла',
+      one: 'Транслировать $count файл',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStartTip => 'Начать трансляцию';
+
+  @override
+  String get streamCancel => 'Отмена';
+
+  @override
+  String get streamCancelTip => 'Выйти из режима трансляции';
+
+  @override
+  String streamShareFileFailed(String name) {
+    return 'Не удалось открыть доступ к «$name»';
+  }
+
+  @override
+  String streamPhotosTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count фото',
+      many: '$count фото',
+      few: '$count фото',
+      one: '$count фото',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streamFilesTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count файла',
+      many: '$count файлов',
+      few: '$count файла',
+      one: '$count файл',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStart => 'Транслировать';
+
+  @override
+  String get streamPickHint =>
+      'Нажимайте то, что хотите воспроизвести на телевизоре или другом экране, в нужном порядке. Нажмите ещё раз, чтобы убрать.';
 }

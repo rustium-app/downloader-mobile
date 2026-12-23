@@ -70,7 +70,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 1075806261;
+  int get rustContentHash => -1856485512;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -222,6 +222,8 @@ abstract class RustLibApi extends BaseApi {
   Future<void> crateApiTvTvStart({required String deviceName});
 
   Future<void> crateApiTvTvStop({required String screenId});
+
+  void crateApiTvTvUnshareAll();
 }
 
 class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
@@ -1441,6 +1443,28 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kCrateApiTvTvStopConstMeta =>
       const TaskConstMeta(debugName: "tv_stop", argNames: ["screenId"]);
+
+  @override
+  void crateApiTvTvUnshareAll() {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 46)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiTvTvUnshareAllConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTvTvUnshareAllConstMeta =>
+      const TaskConstMeta(debugName: "tv_unshare_all", argNames: []);
 
   @protected
   AnyhowException dco_decode_AnyhowException(dynamic raw) {

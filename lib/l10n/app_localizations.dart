@@ -2949,6 +2949,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'To keep the pairing after Rustium Downloader closes on the computer, tick Remember this phone there before you scan.'**
   String get computerRememberHint;
+
+  /// Stream picker (as the computer's stream mode).
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to stream'**
+  String get streamPickTitle;
+
+  /// Stream picker (as the computer's stream mode).
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing picked yet'**
+  String get streamPickNone;
+
+  /// Stream picker (as the computer's stream mode).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} file picked, played in this order} other{{count} files picked, played in this order}}'**
+  String streamPicked(int count);
+
+  /// Stream picker (as the computer's stream mode).
+  ///
+  /// In en, this message translates to:
+  /// **'1 video selected'**
+  String get streamSelectedVideo;
+
+  /// Stream picker (as the computer's stream mode).
+  ///
+  /// In en, this message translates to:
+  /// **'1 song selected'**
+  String get streamSelectedSong;
+
+  /// Stream picker (as the computer's stream mode).
+  ///
+  /// In en, this message translates to:
+  /// **'1 file selected'**
+  String get streamSelectedFile;
+
+  /// Stream picker (as the computer's stream mode).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} photo selected} other{{count} photos selected}}'**
+  String streamSelectedPhotos(int count);
+
+  /// Stream picker (as the computer's stream mode).
+  ///
+  /// In en, this message translates to:
+  /// **'Stream video'**
+  String get streamStartVideo;
+
+  /// Stream picker (as the computer's stream mode).
+  ///
+  /// In en, this message translates to:
+  /// **'Stream song'**
+  String get streamStartSong;
+
+  /// Stream picker (as the computer's stream mode).
+  ///
+  /// In en, this message translates to:
+  /// **'Stream file'**
+  String get streamStartFile;
+
+  /// Stream picker (as the computer's stream mode).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Stream {count} photo} other{Stream {count} photos}}'**
+  String streamStartPhotos(int count);
+
+  /// Stream picker (as the computer's stream mode).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Stream {count} file} other{Stream {count} files}}'**
+  String streamStartAll(int count);
+
+  /// Stream picker (as the computer's stream mode).
+  ///
+  /// In en, this message translates to:
+  /// **'Start streaming'**
+  String get streamStartTip;
+
+  /// Stream picker (as the computer's stream mode).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get streamCancel;
+
+  /// Stream picker (as the computer's stream mode).
+  ///
+  /// In en, this message translates to:
+  /// **'Leave stream mode'**
+  String get streamCancelTip;
+
+  /// Stream picker (as the computer's stream mode).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t share {name}'**
+  String streamShareFileFailed(String name);
+
+  /// Stream picker (as the computer's stream mode).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} photo} other{{count} photos}}'**
+  String streamPhotosTitle(int count);
+
+  /// Stream picker (as the computer's stream mode).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} file} other{{count} files}}'**
+  String streamFilesTitle(int count);
+
+  /// Stream picker (as the computer's stream mode).
+  ///
+  /// In en, this message translates to:
+  /// **'Stream'**
+  String get streamStart;
+
+  /// Stream picker (as the computer's stream mode).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap what to play on a TV or another screen, in the order you want it. Tap again to take it out.'**
+  String get streamPickHint;
 }
 
 class _AppLocalizationsDelegate

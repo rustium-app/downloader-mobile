@@ -112,6 +112,17 @@ pub fn tv_stop(screen_id: String) -> anyhow::Result<()> {
     }
 }
 
+/// Stops sharing every file shared so far, so a new pick plays alone and in its own order.
+#[frb(sync)]
+pub fn tv_unshare_all() {
+    #[cfg(not(target_os = "ios"))]
+    if let Some(server) = crate::backend::cast_running() {
+        for item in server.items() {
+            server.unshare(&item.id);
+        }
+    }
+}
+
 /// The home page of the share, for the QR code: every shared file is listed there.
 #[frb(sync)]
 pub fn tv_home() -> Vec<String> {

@@ -14,8 +14,12 @@ import 'widgets.dart';
 /// Send a finished file to another screen: TVs on the same Wi-Fi play it directly, and any
 /// laptop, tablet or phone opens it in its browser from the link or the code.
 class TvPage extends StatefulWidget {
-  const TvPage({super.key, required this.job});
+  const TvPage({super.key, required this.job, this.jobs});
   final Job job;
+
+  /// From the stream picker: the picks, in the order they play. They are shared alone (what
+  /// was shared before stops), and the browser page plays them all in that order.
+  final List<Job>? jobs;
 
   @override
   State<TvPage> createState() => _TvPageState();
@@ -39,8 +43,23 @@ class _TvPageState extends State<TvPage> {
     try {
       await Native.tvListening(true);
       await tv.tvStart(deviceName: await Native.deviceName());
-      final file = await tv.tvShare(path: widget.job.path, title: widget.job.name);
-      if (!mounted) return;
+      final picks = widget.jobs;
+      tv.SharedFile? file;
+      if (picks == null) {
+        file = await tv.tvShare(path: widget.job.path, title: widget.job.name);
+      } else {
+        tv.tvUnshareAll();
+        // The page lists shared files newest first, so share in reverse: the first pick is
+        // shared last and lists, and plays, first (as on the computer).
+        for (final j in picks.reversed) {
+          try {
+            file = await tv.tvShare(path: j.path, title: j.name);
+          } catch (e) {
+            if (mounted) toast(context, context.l.streamShareFileFailed(j.name));
+          }
+        }
+      }
+      if (!mounted || file == null) return;
       setState(() => _file = file);
       _t = Timer.periodic(const Duration(seconds: 1), (_) {
         if (!mounted) return;
@@ -61,6 +80,12 @@ class _TvPageState extends State<TvPage> {
     super.dispose();
   }
 
+  bool get _many => (widget.jobs?.length ?? 0) > 1;
+  bool get _photos => widget.jobs?.every((j) => j.kind == 'image') ?? false;
+
+  /// The address to open: the first pick's page, playing them all in order when there are several.
+  String _page(tv.SharedFile f) => _many ? '${f.page}?show=1' : f.page;
+
   Future<void> _play(tv.Screen s) async {
     try {
       await tv.tvPlay(screenId: s.id, fileId: _file!.id);
@@ -73,7 +98,7 @@ class _TvPageState extends State<TvPage> {
   @override
   Widget build(BuildContext context) => PageFrame(
     title: context.l.tvTitle,
-    subtitle: widget.job.name,
+    subtitle: _many ? (_photos ? context.l.streamPhotosTitle(widget.jobs!.length) : context.l.streamFilesTitle(widget.jobs!.length)) : widget.job.name,
     child: ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
       children: [
@@ -170,18 +195,23 @@ class _TvPageState extends State<TvPage> {
           context.l.tvScanOrType,
           style: txt(12.5, color: Rc.soft),
         ),
+        // Several picks: the page plays them all, in the order they were picked.
+        if (_many) ...[
+          const SizedBox(height: 4),
+          Text(_photos ? context.l.streamSelectedPhotos(widget.jobs!.length) : context.l.streamPicked(widget.jobs!.length), style: txt(12.5, color: Rc.n2)),
+        ],
         const SizedBox(height: 14),
         Center(
           child: Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-            child: QrImageView(data: f.page, size: 180, padding: EdgeInsets.zero, backgroundColor: Colors.white),
+            child: QrImageView(data: _page(f), size: 180, padding: EdgeInsets.zero, backgroundColor: Colors.white),
           ),
         ),
         const SizedBox(height: 14),
         Center(
           child: SelectableText(
-            f.page,
+            _page(f),
             textAlign: TextAlign.center,
             style: fig(13.5, color: Rc.n2),
           ),
@@ -200,12 +230,12 @@ class _TvPageState extends State<TvPage> {
               tip: '${context.l.tvCopyLink}  ${key('Mod+C')}',
               size: 38,
               onTap: () {
-                Native.copy(f.page);
+                Native.copy(_page(f));
                 toast(context, context.l.tvLinkCopied);
               },
             ),
             const SizedBox(width: 8),
-            IconPill(icon: 'upload', label: context.l.tvSendLink, tip: context.l.tvSendLinkTip, size: 38, onTap: () => Native.shareText(f.page)),
+            IconPill(icon: 'upload', label: context.l.tvSendLink, tip: context.l.tvSendLinkTip, size: 38, onTap: () => Native.shareText(_page(f))),
           ],
         ),
       ],

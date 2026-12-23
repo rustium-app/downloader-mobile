@@ -1686,4 +1686,108 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get computerRememberHint =>
       '若想在电脑上的 Rustium Downloader 关闭后仍保留配对，请在扫描前在电脑上勾选“记住这部手机”。';
+
+  @override
+  String get streamPickTitle => '选择要投屏的内容';
+
+  @override
+  String get streamPickNone => '尚未选择';
+
+  @override
+  String streamPicked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已选择$count个文件，按此顺序播放',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamSelectedVideo => '已选择一个视频';
+
+  @override
+  String get streamSelectedSong => '已选择一首歌曲';
+
+  @override
+  String get streamSelectedFile => '已选择一个文件';
+
+  @override
+  String streamSelectedPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已选择$count张照片',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStartVideo => '投屏视频';
+
+  @override
+  String get streamStartSong => '投屏歌曲';
+
+  @override
+  String get streamStartFile => '投屏文件';
+
+  @override
+  String streamStartPhotos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '投屏$count张照片',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streamStartAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '投屏$count个文件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStartTip => '开始投屏';
+
+  @override
+  String get streamCancel => '取消';
+
+  @override
+  String get streamCancelTip => '退出投屏模式';
+
+  @override
+  String streamShareFileFailed(String name) {
+    return '无法共享“$name”';
+  }
+
+  @override
+  String streamPhotosTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count张照片',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String streamFilesTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count个文件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get streamStart => '投屏';
+
+  @override
+  String get streamPickHint => '按你想要的顺序点选要在电视或其他屏幕上播放的内容。再点一次即可取消。';
 }
