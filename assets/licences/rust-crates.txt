@@ -85,10 +85,10 @@ getrandom 0.3.4: MIT OR Apache-2.0
 getrandom 0.4.4: MIT OR Apache-2.0
 gimli 0.34.0: MIT OR Apache-2.0
 governor 0.10.4: MIT
-hashbrown 0.16.1: MIT OR Apache-2.0
-hashbrown 0.14.5: MIT OR Apache-2.0
-hashbrown 0.17.2: MIT OR Apache-2.0
 hashbrown 0.12.3: MIT OR Apache-2.0
+hashbrown 0.14.5: MIT OR Apache-2.0
+hashbrown 0.16.1: MIT OR Apache-2.0
+hashbrown 0.17.2: MIT OR Apache-2.0
 hex 0.4.3: MIT OR Apache-2.0
 http 1.6.0: MIT OR Apache-2.0
 http-body 1.1.0: MIT
@@ -110,8 +110,8 @@ ident_case 1.0.1: MIT/Apache-2.0
 idna 1.1.0: MIT OR Apache-2.0
 idna_adapter 1.2.2: Apache-2.0 OR MIT
 if-addrs 0.14.0: MIT OR BSD-3-Clause
-indexmap 2.14.2: Apache-2.0 OR MIT
 indexmap 1.9.3: Apache-2.0 OR MIT
+indexmap 2.14.2: Apache-2.0 OR MIT
 intervaltree 0.2.7: MIT
 ipnet 2.12.3: MIT OR Apache-2.0
 itertools 0.15.0: MIT OR Apache-2.0
@@ -120,11 +120,11 @@ jiff 0.2.46: Unlicense OR MIT
 jiff 1.1.0: Unlicense OR MIT
 jiff-core 0.1.8: Unlicense OR MIT
 jiff-core 1.1.0: Unlicense OR MIT
-jni 0.22.4: MIT OR Apache-2.0
 jni 0.21.1: MIT/Apache-2.0
+jni 0.22.4: MIT OR Apache-2.0
 jni-macros 0.22.4: MIT OR Apache-2.0
-jni-sys 0.4.1: MIT OR Apache-2.0
 jni-sys 0.3.1: MIT OR Apache-2.0
+jni-sys 0.4.1: MIT OR Apache-2.0
 jni-sys-macros 0.4.1: MIT OR Apache-2.0
 lazy_static 1.5.1: MIT OR Apache-2.0
 leaky-bucket 1.1.3: MIT OR Apache-2.0
@@ -143,8 +143,8 @@ librqbit-tracker-comms 9.1.0: Apache-2.0
 librqbit-upnp 9.1.0: Apache-2.0
 librqbit-utp 0.7.0: Apache-2.0
 litemap 0.8.3: Unicode-3.0
-lock_api 0.5.0: MIT OR Apache-2.0
 lock_api 0.4.14: MIT OR Apache-2.0
+lock_api 0.5.0: MIT OR Apache-2.0
 log 0.4.35: MIT OR Apache-2.0
 matchit 0.8.4: MIT AND BSD-3-Clause
 md-5 0.10.6: MIT OR Apache-2.0
@@ -172,8 +172,8 @@ once_cell 1.21.4: MIT OR Apache-2.0
 option-ext 0.2.0: MPL-2.0
 parking_lot 0.12.5: MIT OR Apache-2.0
 parking_lot 0.13.0: MIT OR Apache-2.0
-parking_lot_core 0.9.12: MIT OR Apache-2.0
 parking_lot_core 0.10.0: MIT OR Apache-2.0
+parking_lot_core 0.9.12: MIT OR Apache-2.0
 percent-encoding 2.3.2: MIT OR Apache-2.0
 pin-project-lite 0.2.19: Apache-2.0 OR MIT
 portable-atomic 1.15.0: Apache-2.0 OR MIT
@@ -186,8 +186,8 @@ quanta 0.12.6: MIT
 quick-xml 0.41.0: MIT
 quote 1.0.47: MIT OR Apache-2.0
 radium 0.7.0: MIT
-rand 0.9.5: MIT OR Apache-2.0
 rand 0.10.4: MIT OR Apache-2.0
+rand 0.9.5: MIT OR Apache-2.0
 rand_chacha 0.9.0: MIT OR Apache-2.0
 rand_core 0.10.1: MIT OR Apache-2.0
 rand_core 0.9.5: MIT OR Apache-2.0
@@ -213,8 +213,8 @@ rustls-webpki 0.103.17: ISC
 rustversion 1.0.23: MIT OR Apache-2.0
 ryu 1.0.23: Apache-2.0 OR BSL-1.0
 same-file 1.0.6: Unlicense/MIT
-schemars 1.2.3: MIT
 schemars 0.9.0: MIT
+schemars 1.2.3: MIT
 scopeguard 1.2.0: MIT OR Apache-2.0
 serde 1.0.229: MIT OR Apache-2.0
 serde_core 1.0.229: MIT OR Apache-2.0
@@ -236,8 +236,8 @@ spinning_top 0.3.1: MIT OR Apache-2.0
 stable_deref_trait 1.2.1: MIT OR Apache-2.0
 strsim 0.11.1: MIT
 subtle 2.6.1: BSD-3-Clause
-syn 3.0.10: MIT OR Apache-2.0
 syn 2.0.119: MIT OR Apache-2.0
+syn 3.0.10: MIT OR Apache-2.0
 sync_wrapper 1.0.3: Apache-2.0
 synstructure 0.14.0: MIT
 tap 1.0.1: MIT
