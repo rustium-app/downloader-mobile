@@ -1515,7 +1515,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '这需要电脑上的 Rustium Downloader 下次更新后才能使用。更新发布后，几秒钟即可完成配对。';
 
   @override
-  String get computerStep1 => '在电脑上打开 Rustium Downloader，然后选择“手机”。';
+  String get computerStep1 => '在电脑上打开 Rustium Downloader，点“你的手机”，再点“配对手机”。';
 
   @override
   String get computerStep1Sub => 'Mac 或 Windows，与此手机连接同一个 Wi-Fi。';
@@ -1524,7 +1524,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get computerStep2 => '会出现一个二维码。';
 
   @override
-  String get computerStep2Sub => '在你扫描之前，它会一直显示在电脑屏幕上。';
+  String get computerStep2Sub => '二维码只能用一次，10 分钟内有效。';
 
   @override
   String get computerStep3 => '用手机相机对准它，然后点按出现的链接。';
@@ -1666,4 +1666,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsJustAskValue => '仅支持英文命令';
+
+  @override
+  String get computerNoAnswer =>
+      '电脑没有回应。它是否连着同一个 Wi-Fi，并且打开了 Rustium Downloader？';
+
+  @override
+  String get computerForgotten => '电脑已不再认识这部手机。请重新配对。';
+
+  @override
+  String get computerNeedsNewer => '请在电脑上更新 Rustium Downloader 后再使用。';
+
+  @override
+  String get computerNotACode => '这不是 Rustium 配对码。';
 }

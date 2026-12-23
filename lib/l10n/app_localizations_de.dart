@@ -1583,7 +1583,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get computerStep1 =>
-      'Öffne auf deinem Computer Rustium Downloader und wähle Handy.';
+      'Öffne auf deinem Computer Rustium Downloader, klicke auf Dein Handy und dann auf Handy koppeln.';
 
   @override
   String get computerStep1Sub =>
@@ -1593,8 +1593,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get computerStep2 => 'Ein Code erscheint.';
 
   @override
-  String get computerStep2Sub =>
-      'Er bleibt auf dem Bildschirm des Computers, bis du ihn scannst.';
+  String get computerStep2Sub => 'Der Code gilt einmal, 10 Minuten lang.';
 
   @override
   String get computerStep3 =>
@@ -1744,4 +1743,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsJustAskValue => 'Nur englische Befehle werden unterstützt';
+
+  @override
+  String get computerNoAnswer =>
+      'Der Computer antwortet nicht. Ist er im selben WLAN und ist Rustium Downloader geöffnet?';
+
+  @override
+  String get computerForgotten =>
+      'Der Computer kennt dieses Handy nicht mehr. Kopple es erneut.';
+
+  @override
+  String get computerNeedsNewer =>
+      'Aktualisiere Rustium Downloader auf dem Computer, um das zu nutzen.';
+
+  @override
+  String get computerNotACode => 'Das ist kein Rustium-Kopplungscode.';
 }

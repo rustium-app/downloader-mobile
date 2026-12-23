@@ -1574,7 +1574,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get computerStep1 =>
-      'अपने कंप्यूटर पर Rustium Downloader खोलें और \"फ़ोन\" चुनें।';
+      'अपने कंप्यूटर पर Rustium Downloader खोलें, \"आपका फ़ोन\" दबाएँ, फिर \"फ़ोन पेयर करें\" चुनें।';
 
   @override
   String get computerStep1Sub =>
@@ -1584,8 +1584,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get computerStep2 => 'एक कोड दिखेगा।';
 
   @override
-  String get computerStep2Sub =>
-      'स्कैन करने तक यह कंप्यूटर की स्क्रीन पर बना रहता है।';
+  String get computerStep2Sub => 'कोड एक ही बार, 10 मिनट तक काम करता है।';
 
   @override
   String get computerStep3 =>
@@ -1734,4 +1733,19 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsJustAskValue => 'केवल अंग्रेज़ी कमांड समर्थित हैं';
+
+  @override
+  String get computerNoAnswer =>
+      'कंप्यूटर ने जवाब नहीं दिया। क्या वह उसी वाई-फ़ाई पर है और Rustium Downloader खुला है?';
+
+  @override
+  String get computerForgotten =>
+      'कंप्यूटर अब इस फ़ोन को नहीं पहचानता। फिर से पेयर करें।';
+
+  @override
+  String get computerNeedsNewer =>
+      'इसे इस्तेमाल करने के लिए कंप्यूटर पर Rustium Downloader अपडेट करें।';
+
+  @override
+  String get computerNotACode => 'यह Rustium का पेयरिंग कोड नहीं है।';
 }

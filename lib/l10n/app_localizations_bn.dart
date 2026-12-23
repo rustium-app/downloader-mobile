@@ -1574,7 +1574,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get computerStep1 =>
-      'আপনার কম্পিউটারে Rustium Downloader খুলুন এবং \"ফোন\" বেছে নিন।';
+      'আপনার কম্পিউটারে Rustium Downloader খুলুন, \"আপনার ফোন\" চাপুন, তারপর \"ফোন পেয়ার করুন\" বেছে নিন।';
 
   @override
   String get computerStep1Sub => 'Mac বা Windows, এই ফোনের একই ওয়াই-ফাইয়ে।';
@@ -1583,8 +1583,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get computerStep2 => 'একটি কোড দেখা যাবে।';
 
   @override
-  String get computerStep2Sub =>
-      'স্ক্যান না করা পর্যন্ত এটি কম্পিউটারের স্ক্রিনে থাকে।';
+  String get computerStep2Sub => 'কোডটি একবারই, 10 মিনিটের জন্য কাজ করে।';
 
   @override
   String get computerStep3 =>
@@ -1732,4 +1731,19 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get settingsJustAskValue => 'শুধু ইংরেজি কমান্ড সমর্থিত';
+
+  @override
+  String get computerNoAnswer =>
+      'কম্পিউটার সাড়া দেয়নি। এটি কি একই ওয়াই-ফাইয়ে আছে, আর Rustium Downloader খোলা আছে?';
+
+  @override
+  String get computerForgotten =>
+      'কম্পিউটার আর এই ফোনটিকে চেনে না। আবার পেয়ার করুন।';
+
+  @override
+  String get computerNeedsNewer =>
+      'এটি ব্যবহার করতে কম্পিউটারে Rustium Downloader আপডেট করুন।';
+
+  @override
+  String get computerNotACode => 'এটি Rustium-এর পেয়ারিং কোড নয়।';
 }

@@ -52,6 +52,12 @@ class _AskSheetState extends State<AskSheet> {
   double _level = 0;
   int _stamp = 0;
   bool _voice = false, _listening = false;
+
+  /// The second press came: answer as soon as the words are in.
+  bool _answerAsked = false;
+
+  /// The phone stopped listening by itself: the words wait in the field for the second press.
+  bool _heardWaiting = false;
   StreamSubscription<Map<String, dynamic>>? _heard;
   Timer? _settle;
 
@@ -137,11 +143,20 @@ class _AskSheetState extends State<AskSheet> {
     _text.clear();
   }
 
-  /// A tap on the orb: listen until tapped again or the speaker goes quiet.
+  /// One press starts listening, the next press answers, as on the computer. Never held.
   Future<void> _talk() async {
     if (_listening) {
+      setState(() {
+        _answerAsked = true;
+        _mood = OrbMood.thinking;
+        _level = 0;
+      });
       await Voice.stop();
       return;
+    }
+    if (_heardWaiting && _text.text.trim().isNotEmpty) {
+      _heardWaiting = false;
+      return _submit();
     }
     if (!_voice) {
       _answer('Voice needs speech recognition on this phone. Type a command instead', ok: false);
@@ -149,6 +164,8 @@ class _AskSheetState extends State<AskSheet> {
     }
     FocusScope.of(context).unfocus();
     _text.clear();
+    _answerAsked = false;
+    _heardWaiting = false;
     switch (await Voice.listen()) {
       case 'ok':
         _hearing();
@@ -162,7 +179,7 @@ class _AskSheetState extends State<AskSheet> {
   void _hearing() => setState(() {
     _listening = true;
     _mood = OrbMood.listening;
-    _reply = 'Listening';
+    _reply = 'Listening. Press the orb again to answer';
     _replyOk = true;
   });
 
@@ -176,10 +193,7 @@ class _AskSheetState extends State<AskSheet> {
       case 'partial':
         _text.text = e['text'] as String? ?? '';
       case 'end':
-        setState(() {
-          _mood = OrbMood.thinking;
-          _level = 0;
-        });
+        setState(() => _level = 0);
       case 'final':
         final said = (e['text'] as String? ?? '').trim();
         setState(() {
@@ -189,8 +203,16 @@ class _AskSheetState extends State<AskSheet> {
         _text.text = said;
         if (said.isEmpty) {
           _answer("Didn't hear a command", ok: false);
-        } else {
+        } else if (_answerAsked) {
           _submit();
+        } else {
+          // Stopped by itself after a pause: the second press answers.
+          setState(() {
+            _heardWaiting = true;
+            _mood = OrbMood.idle;
+            _reply = 'Press the orb again to answer';
+            _replyOk = true;
+          });
         }
       case 'denied':
         setState(() => _listening = false);
@@ -241,11 +263,9 @@ class _AskSheetState extends State<AskSheet> {
           padding: const EdgeInsets.only(right: 8),
           child: Row(children: [
             Tooltip(
-              message: _listening ? 'Stop listening' : (_voice ? 'Say a command: tap, or hold while you speak' : 'Voice is off on this phone'),
+              message: _listening || _heardWaiting ? 'Press again to answer' : (_voice ? 'Press to talk, press again to answer' : 'Voice is off on this phone'),
               child: GestureDetector(
                 onTap: _talk,
-                onLongPressStart: (_) => _listening ? null : _talk(),
-                onLongPressEnd: (_) => _listening ? Voice.stop() : null,
                 child: AskOrb(size: 68, mood: _mood, level: _level, stamp: _stamp),
               ),
             ),
@@ -277,7 +297,7 @@ class _AskSheetState extends State<AskSheet> {
         Padding(
           padding: const EdgeInsets.only(right: 8),
           child: Text(
-            _reply ?? (_voice ? 'Type a command, or tap the orb and say it' : 'Type a command'),
+            _reply ?? (_voice ? 'Type a command, or press the orb and say it' : 'Type a command'),
             style: txt(12.5, color: _replyOk ? Rc.soft : Rc.amber),
           ),
         ),

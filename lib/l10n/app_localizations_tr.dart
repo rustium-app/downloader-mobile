@@ -1573,7 +1573,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get computerStep1 =>
-      'Bilgisayarınızda Rustium Downloader\'ı açın ve Telefon\'u seçin.';
+      'Bilgisayarınızda Rustium Downloader\'ı açın, Telefonunuz\'a, ardından Telefon eşle\'ye tıklayın.';
 
   @override
   String get computerStep1Sub =>
@@ -1583,8 +1583,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get computerStep2 => 'Bir kod görünür.';
 
   @override
-  String get computerStep2Sub =>
-      'Siz tarayana kadar bilgisayar ekranında kalır.';
+  String get computerStep2Sub => 'Kod bir kez ve 10 dakika boyunca çalışır.';
 
   @override
   String get computerStep3 =>
@@ -1734,4 +1733,19 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsJustAskValue => 'Yalnızca İngilizce komutlar desteklenir';
+
+  @override
+  String get computerNoAnswer =>
+      'Bilgisayar yanıt vermedi. Aynı Wi-Fi ağında ve Rustium Downloader açık mı?';
+
+  @override
+  String get computerForgotten =>
+      'Bilgisayar artık bu telefonu tanımıyor. Yeniden eşleyin.';
+
+  @override
+  String get computerNeedsNewer =>
+      'Bunu kullanmak için bilgisayardaki Rustium Downloader\'ı güncelleyin.';
+
+  @override
+  String get computerNotACode => 'Bu bir Rustium eşleme kodu değil.';
 }

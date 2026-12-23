@@ -419,10 +419,10 @@
   "computerSubtitle": "మీ కంప్యూటర్‌లోని Rustiumకు లింక్‌లను పంపండి",
   "computerForget": "ఈ కంప్యూటర్‌ను విస్మరించు",
   "computerNeedsUpdate": "దీనికి మీ కంప్యూటర్‌లో Rustium Downloader తర్వాతి అప్‌డేట్ అవసరం. అది వచ్చాక, జత చేయడానికి కొన్ని సెకన్లే పడుతుంది.",
-  "computerStep1": "మీ కంప్యూటర్‌లో Rustium Downloaderను తెరిచి, ఫోన్ ఎంచుకోండి.",
+  "computerStep1": "మీ కంప్యూటర్‌లో Rustium Downloaderను తెరిచి, మీ ఫోన్ నొక్కి, ఆపై ఫోన్‌ను జత చేయి ఎంచుకోండి.",
   "computerStep1Sub": "Mac లేదా Windows, ఈ ఫోన్ ఉన్న అదే Wi-Fiలో.",
   "computerStep2": "ఒక కోడ్ కనిపిస్తుంది.",
-  "computerStep2Sub": "మీరు స్కాన్ చేసే వరకు అది కంప్యూటర్ స్క్రీన్‌పై ఉంటుంది.",
+  "computerStep2Sub": "ఈ కోడ్ ఒక్కసారి మాత్రమే, 10 నిమిషాల పాటు పనిచేస్తుంది.",
   "computerStep3": "మీ ఫోన్ కెమెరాను దాని వైపు చూపి, కనిపించే లింక్‌ను నొక్కండి.",
   "computerStep3Sub": "Rustium ఇక్కడ తెరుచుకుంటుంది, రెండూ జత అవుతాయి. ఏదీ ఇంటర్నెట్ ద్వారా వెళ్లదు.",
   "computerPastePairingLink": "లేదా జత చేసే లింక్‌ను అతికించండి",
@@ -464,5 +464,9 @@
   "addFormatMp3Tip": "ఆడియో మాత్రమే, mp3 ఫైల్‌గా",
   "addFormatM4aTip": "ఆడియో మాత్రమే, m4a ఫైల్‌గా (క్వాలిటీ తగ్గదు)",
   "settingsJustAsk": "అడగండి",
-  "settingsJustAskValue": "ఇంగ్లీష్ ఆదేశాలకు మాత్రమే మద్దతు ఉంది"
+  "settingsJustAskValue": "ఇంగ్లీష్ ఆదేశాలకు మాత్రమే మద్దతు ఉంది",
+  "computerNoAnswer": "కంప్యూటర్ స్పందించలేదు. అది అదే Wi-Fiలో ఉందా, Rustium Downloader తెరిచి ఉందా?",
+  "computerForgotten": "కంప్యూటర్‌కు ఈ ఫోన్ ఇక తెలియదు. మళ్లీ జత చేయండి.",
+  "computerNeedsNewer": "దీన్ని వాడేందుకు కంప్యూటర్‌లో Rustium Downloaderను అప్‌డేట్ చేయండి.",
+  "computerNotACode": "ఇది Rustium జత కోడ్ కాదు."
 }

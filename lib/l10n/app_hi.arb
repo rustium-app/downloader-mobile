@@ -419,10 +419,10 @@
   "computerSubtitle": "अपने कंप्यूटर पर Rustium को लिंक भेजें",
   "computerForget": "इस कंप्यूटर को भूल जाएं",
   "computerNeedsUpdate": "इसके लिए आपके कंप्यूटर पर Rustium Downloader का अगला अपडेट चाहिए। उसके आने के बाद पेयर करने में कुछ ही सेकंड लगेंगे।",
-  "computerStep1": "अपने कंप्यूटर पर Rustium Downloader खोलें और \"फ़ोन\" चुनें।",
+  "computerStep1": "अपने कंप्यूटर पर Rustium Downloader खोलें, \"आपका फ़ोन\" दबाएँ, फिर \"फ़ोन पेयर करें\" चुनें।",
   "computerStep1Sub": "Mac या Windows, उसी वाई-फ़ाई पर जिस पर यह फ़ोन है।",
   "computerStep2": "एक कोड दिखेगा।",
-  "computerStep2Sub": "स्कैन करने तक यह कंप्यूटर की स्क्रीन पर बना रहता है।",
+  "computerStep2Sub": "कोड एक ही बार, 10 मिनट तक काम करता है।",
   "computerStep3": "फ़ोन का कैमरा उस पर रखें और दिखने वाले लिंक पर टैप करें।",
   "computerStep3Sub": "Rustium यहां खुलेगा और दोनों पेयर हो जाएंगे। कुछ भी इंटरनेट से होकर नहीं जाता।",
   "computerPastePairingLink": "या पेयरिंग लिंक चिपकाएं",
@@ -464,5 +464,9 @@
   "addFormatMp3Tip": "सिर्फ़ आवाज़, mp3 फ़ाइल के रूप में",
   "addFormatM4aTip": "सिर्फ़ आवाज़, m4a फ़ाइल के रूप में (क्वालिटी में कोई कमी नहीं)",
   "settingsJustAsk": "बस पूछें",
-  "settingsJustAskValue": "केवल अंग्रेज़ी कमांड समर्थित हैं"
+  "settingsJustAskValue": "केवल अंग्रेज़ी कमांड समर्थित हैं",
+  "computerNoAnswer": "कंप्यूटर ने जवाब नहीं दिया। क्या वह उसी वाई-फ़ाई पर है और Rustium Downloader खुला है?",
+  "computerForgotten": "कंप्यूटर अब इस फ़ोन को नहीं पहचानता। फिर से पेयर करें।",
+  "computerNeedsNewer": "इसे इस्तेमाल करने के लिए कंप्यूटर पर Rustium Downloader अपडेट करें।",
+  "computerNotACode": "यह Rustium का पेयरिंग कोड नहीं है।"
 }

@@ -16,9 +16,9 @@ import 'widgets.dart';
 /// Your computer: send a link from the phone to Rustium Downloader on a computer on the same
 /// Wi-Fi, and watch what it is downloading.
 
-/// Settings shows "Your computer" only once the desktop app answers the phone link
-/// (protocol v1 in rust/src/api/computer.rs). Off until that ships end to end.
-const computerLinkReady = false;
+/// Settings shows "Your computer": the computer app answers the phone link (protocol v1 in
+/// rust/src/api/computer.rs; the computer's side is rustium crates/phonelink).
+const computerLinkReady = true;
 
 class ComputerPage extends StatefulWidget {
   const ComputerPage({super.key, required this.store, this.pairLink});
@@ -97,7 +97,17 @@ class _ComputerPageState extends State<ComputerPage> {
     }
   }
 
-  String _clean(Object e) => '$e'.replaceFirst('AnyhowException(', '').replaceAll(RegExp(r'\)$'), '').split('\n').first;
+  /// The link's errors (rust/src/api/computer.rs) in the app's language; a computer's own
+  /// explanation of a bad link stays as it said it.
+  String _clean(Object e) {
+    final t = '$e'.replaceFirst('AnyhowException(', '').replaceAll(RegExp(r'\)$'), '').split('\n').first;
+    final l = context.l;
+    if (t.contains('did not answer') || t.contains('Cannot find') || t.contains('os error')) return l.computerNoAnswer;
+    if (t.contains('no longer knows this phone')) return l.computerForgotten;
+    if (t.contains('Update Rustium Downloader on the computer')) return l.computerNeedsNewer;
+    if (t.contains('not a Rustium pairing code') || t.contains('The code has no')) return l.computerNotACode;
+    return t;
+  }
 
   Future<void> _send() async {
     final c = _pc;
@@ -147,23 +157,6 @@ class _ComputerPageState extends State<ComputerPage> {
   Widget _pairView() => ListView(
     padding: const EdgeInsets.fromLTRB(16, 4, 16, 40),
     children: [
-      Panel(
-        glow: Rc.amber,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Glyph('warning', size: 18),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                context.l.computerNeedsUpdate,
-                style: txt(12.5, color: Rc.soft),
-              ),
-            ),
-          ],
-        ),
-      ),
-      const SizedBox(height: 16),
       for (final (i, step) in [
         (context.l.computerStep1, context.l.computerStep1Sub),
         (context.l.computerStep2, context.l.computerStep2Sub),

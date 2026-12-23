@@ -419,10 +419,10 @@
   "computerSubtitle": "Gửi liên kết tới Rustium trên máy tính của bạn",
   "computerForget": "Hủy ghép nối máy tính này",
   "computerNeedsUpdate": "Tính năng này cần bản cập nhật tới của Rustium Downloader trên máy tính. Khi có bản đó, ghép nối chỉ mất vài giây.",
-  "computerStep1": "Trên máy tính, mở Rustium Downloader và chọn Điện thoại.",
+  "computerStep1": "Trên máy tính, mở Rustium Downloader, nhấn Điện thoại của bạn, rồi chọn Ghép nối điện thoại.",
   "computerStep1Sub": "Mac hoặc Windows, cùng mạng Wi-Fi với điện thoại này.",
   "computerStep2": "Một mã sẽ hiện ra.",
-  "computerStep2Sub": "Mã sẽ ở trên màn hình máy tính cho đến khi bạn quét.",
+  "computerStep2Sub": "Mã chỉ dùng được một lần, trong 10 phút.",
   "computerStep3": "Hướng camera điện thoại vào mã và nhấn vào liên kết hiện ra.",
   "computerStep3Sub": "Rustium sẽ mở ở đây và hai máy được ghép nối. Không có gì đi qua internet.",
   "computerPastePairingLink": "Hoặc dán liên kết ghép nối",
@@ -464,5 +464,9 @@
   "addFormatMp3Tip": "Chỉ âm thanh, dạng tệp mp3",
   "addFormatM4aTip": "Chỉ âm thanh, dạng tệp m4a (không giảm chất lượng)",
   "settingsJustAsk": "Cứ hỏi",
-  "settingsJustAskValue": "Chỉ hỗ trợ lệnh bằng tiếng Anh"
+  "settingsJustAskValue": "Chỉ hỗ trợ lệnh bằng tiếng Anh",
+  "computerNoAnswer": "Máy tính không phản hồi. Máy có dùng cùng Wi-Fi và đang mở Rustium Downloader không?",
+  "computerForgotten": "Máy tính không còn nhận ra điện thoại này. Hãy ghép nối lại.",
+  "computerNeedsNewer": "Hãy cập nhật Rustium Downloader trên máy tính để dùng tính năng này.",
+  "computerNotACode": "Đây không phải mã ghép nối của Rustium."
 }

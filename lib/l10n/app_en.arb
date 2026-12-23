@@ -2049,7 +2049,7 @@
   "@computerNeedsUpdate": {
     "description": "Your computer: warning at the top of the pairing steps. Keep the app name Rustium Downloader as it is."
   },
-  "computerStep1": "On your computer, open Rustium Downloader and choose Phone.",
+  "computerStep1": "On your computer, open Rustium Downloader, press Your phone, then Pair a phone.",
   "@computerStep1": {
     "description": "Your computer: pairing step 1. Keep Rustium Downloader as it is; 'Phone' is the menu item in the computer app."
   },
@@ -2061,7 +2061,7 @@
   "@computerStep2": {
     "description": "Your computer: pairing step 2. The code is a QR code on the computer screen."
   },
-  "computerStep2Sub": "It stays on the computer's screen until you scan it.",
+  "computerStep2Sub": "The code works once, for 10 minutes.",
   "@computerStep2Sub": {
     "description": "Your computer: small line under pairing step 2."
   },
@@ -2244,5 +2244,13 @@
   "settingsJustAsk": "Just ask",
   "@settingsJustAsk": {"description": "Settings: the name of Just ask, the command sheet behind the orb."},
   "settingsJustAskValue": "Only English commands are supported",
-  "@settingsJustAskValue": {"description": "Settings: under Just ask. Only English commands work, typed or spoken."}
+  "@settingsJustAskValue": {"description": "Settings: under Just ask. Only English commands work, typed or spoken."},
+  "computerNoAnswer": "The computer did not answer. Is it on the same Wi-Fi, with Rustium Downloader open?",
+  "@computerNoAnswer": {"description": "Your computer: the paired computer did not answer."},
+  "computerForgotten": "The computer no longer knows this phone. Pair again.",
+  "@computerForgotten": {"description": "Your computer: the computer removed this phone (or the key is wrong)."},
+  "computerNeedsNewer": "Update Rustium Downloader on the computer to use this.",
+  "@computerNeedsNewer": {"description": "Your computer: the computer runs an older Rustium Downloader without the phone link."},
+  "computerNotACode": "This is not a Rustium pairing code.",
+  "@computerNotACode": {"description": "Your computer: the scanned or pasted text is not a pairing code."}
 }

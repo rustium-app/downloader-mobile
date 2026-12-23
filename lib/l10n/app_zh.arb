@@ -419,10 +419,10 @@
   "computerSubtitle": "将链接发送到电脑上的 Rustium",
   "computerForget": "忘记此电脑",
   "computerNeedsUpdate": "这需要电脑上的 Rustium Downloader 下次更新后才能使用。更新发布后，几秒钟即可完成配对。",
-  "computerStep1": "在电脑上打开 Rustium Downloader，然后选择“手机”。",
+  "computerStep1": "在电脑上打开 Rustium Downloader，点“你的手机”，再点“配对手机”。",
   "computerStep1Sub": "Mac 或 Windows，与此手机连接同一个 Wi-Fi。",
   "computerStep2": "会出现一个二维码。",
-  "computerStep2Sub": "在你扫描之前，它会一直显示在电脑屏幕上。",
+  "computerStep2Sub": "二维码只能用一次，10 分钟内有效。",
   "computerStep3": "用手机相机对准它，然后点按出现的链接。",
   "computerStep3Sub": "Rustium 会在这里打开，两台设备即完成配对。数据不经过互联网。",
   "computerPastePairingLink": "或粘贴配对链接",
@@ -464,5 +464,9 @@
   "addFormatMp3Tip": "仅音频，保存为 mp3 文件",
   "addFormatM4aTip": "仅音频，保存为 m4a 文件（不损失音质）",
   "settingsJustAsk": "直接问",
-  "settingsJustAskValue": "仅支持英文命令"
+  "settingsJustAskValue": "仅支持英文命令",
+  "computerNoAnswer": "电脑没有回应。它是否连着同一个 Wi-Fi，并且打开了 Rustium Downloader？",
+  "computerForgotten": "电脑已不再认识这部手机。请重新配对。",
+  "computerNeedsNewer": "请在电脑上更新 Rustium Downloader 后再使用。",
+  "computerNotACode": "这不是 Rustium 配对码。"
 }

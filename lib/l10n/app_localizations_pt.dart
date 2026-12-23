@@ -1576,7 +1576,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get computerStep1 =>
-      'No computador, abra o Rustium Downloader e escolha Celular.';
+      'No computador, abra o Rustium Downloader, clique em Seu celular e depois em Parear um celular.';
 
   @override
   String get computerStep1Sub =>
@@ -1586,8 +1586,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get computerStep2 => 'Um código aparece.';
 
   @override
-  String get computerStep2Sub =>
-      'Ele fica na tela do computador até você escanear.';
+  String get computerStep2Sub => 'O código vale uma vez, por 10 minutos.';
 
   @override
   String get computerStep3 =>
@@ -1737,4 +1736,20 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsJustAskValue => 'Só são aceitos comandos em inglês';
+
+  @override
+  String get computerNoAnswer =>
+      'O computador não respondeu. Ele está no mesmo Wi-Fi, com o Rustium Downloader aberto?';
+
+  @override
+  String get computerForgotten =>
+      'O computador não reconhece mais este celular. Pareie de novo.';
+
+  @override
+  String get computerNeedsNewer =>
+      'Atualize o Rustium Downloader no computador para usar isto.';
+
+  @override
+  String get computerNotACode =>
+      'Este não é um código de pareamento do Rustium.';
 }

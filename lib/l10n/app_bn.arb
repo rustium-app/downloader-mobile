@@ -419,10 +419,10 @@
   "computerSubtitle": "আপনার কম্পিউটারের Rustium-এ লিঙ্ক পাঠান",
   "computerForget": "এই কম্পিউটার ভুলে যান",
   "computerNeedsUpdate": "এর জন্য আপনার কম্পিউটারে Rustium Downloader-এর পরের আপডেট লাগবে। সেটি এলে পেয়ার করতে কয়েক সেকেন্ড লাগবে।",
-  "computerStep1": "আপনার কম্পিউটারে Rustium Downloader খুলুন এবং \"ফোন\" বেছে নিন।",
+  "computerStep1": "আপনার কম্পিউটারে Rustium Downloader খুলুন, \"আপনার ফোন\" চাপুন, তারপর \"ফোন পেয়ার করুন\" বেছে নিন।",
   "computerStep1Sub": "Mac বা Windows, এই ফোনের একই ওয়াই-ফাইয়ে।",
   "computerStep2": "একটি কোড দেখা যাবে।",
-  "computerStep2Sub": "স্ক্যান না করা পর্যন্ত এটি কম্পিউটারের স্ক্রিনে থাকে।",
+  "computerStep2Sub": "কোডটি একবারই, 10 মিনিটের জন্য কাজ করে।",
   "computerStep3": "ফোনের ক্যামেরা এর দিকে ধরুন, তারপর যে লিঙ্ক দেখা যাবে তাতে ট্যাপ করুন।",
   "computerStep3Sub": "Rustium এখানে খুলবে এবং দুটি পেয়ার হয়ে যাবে। কিছুই ইন্টারনেট দিয়ে যায় না।",
   "computerPastePairingLink": "অথবা পেয়ারিং লিঙ্ক পেস্ট করুন",
@@ -464,5 +464,9 @@
   "addFormatMp3Tip": "শুধু অডিও, mp3 ফাইল হিসেবে",
   "addFormatM4aTip": "শুধু অডিও, m4a ফাইল হিসেবে (কোয়ালিটি কমে না)",
   "settingsJustAsk": "জিজ্ঞেস করুন",
-  "settingsJustAskValue": "শুধু ইংরেজি কমান্ড সমর্থিত"
+  "settingsJustAskValue": "শুধু ইংরেজি কমান্ড সমর্থিত",
+  "computerNoAnswer": "কম্পিউটার সাড়া দেয়নি। এটি কি একই ওয়াই-ফাইয়ে আছে, আর Rustium Downloader খোলা আছে?",
+  "computerForgotten": "কম্পিউটার আর এই ফোনটিকে চেনে না। আবার পেয়ার করুন।",
+  "computerNeedsNewer": "এটি ব্যবহার করতে কম্পিউটারে Rustium Downloader আপডেট করুন।",
+  "computerNotACode": "এটি Rustium-এর পেয়ারিং কোড নয়।"
 }

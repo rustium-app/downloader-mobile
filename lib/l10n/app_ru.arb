@@ -419,10 +419,10 @@
   "computerSubtitle": "Отправляйте ссылки в Rustium на компьютере",
   "computerForget": "Забыть этот компьютер",
   "computerNeedsUpdate": "Для этого нужно следующее обновление Rustium Downloader на компьютере. Когда оно выйдет, сопряжение займёт пару секунд.",
-  "computerStep1": "На компьютере откройте Rustium Downloader и выберите «Телефон».",
+  "computerStep1": "На компьютере откройте Rustium Downloader, нажмите «Ваш телефон», затем «Подключить телефон».",
   "computerStep1Sub": "Mac или Windows, в той же сети Wi-Fi, что и этот телефон.",
   "computerStep2": "Появится код.",
-  "computerStep2Sub": "Он остаётся на экране компьютера, пока вы его не отсканируете.",
+  "computerStep2Sub": "Код можно использовать один раз в течение 10 минут.",
   "computerStep3": "Наведите камеру телефона на код и нажмите на появившуюся ссылку.",
   "computerStep3Sub": "Здесь откроется Rustium, и устройства будут сопряжены. Ничего не идёт через интернет.",
   "computerPastePairingLink": "Или вставьте ссылку для сопряжения",
@@ -464,5 +464,9 @@
   "addFormatMp3Tip": "Только звук, файл mp3",
   "addFormatM4aTip": "Только звук, файл m4a (без потери качества)",
   "settingsJustAsk": "Просто спросите",
-  "settingsJustAskValue": "Поддерживаются только команды на английском"
+  "settingsJustAskValue": "Поддерживаются только команды на английском",
+  "computerNoAnswer": "Компьютер не ответил. Он в той же сети Wi-Fi и Rustium Downloader открыт?",
+  "computerForgotten": "Компьютер больше не знает этот телефон. Подключите его снова.",
+  "computerNeedsNewer": "Чтобы пользоваться этим, обновите Rustium Downloader на компьютере.",
+  "computerNotACode": "Это не код подключения Rustium."
 }

@@ -1547,7 +1547,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get computerStep1 =>
-      'Trên máy tính, mở Rustium Downloader và chọn Điện thoại.';
+      'Trên máy tính, mở Rustium Downloader, nhấn Điện thoại của bạn, rồi chọn Ghép nối điện thoại.';
 
   @override
   String get computerStep1Sub =>
@@ -1557,8 +1557,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get computerStep2 => 'Một mã sẽ hiện ra.';
 
   @override
-  String get computerStep2Sub =>
-      'Mã sẽ ở trên màn hình máy tính cho đến khi bạn quét.';
+  String get computerStep2Sub => 'Mã chỉ dùng được một lần, trong 10 phút.';
 
   @override
   String get computerStep3 =>
@@ -1707,4 +1706,19 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsJustAskValue => 'Chỉ hỗ trợ lệnh bằng tiếng Anh';
+
+  @override
+  String get computerNoAnswer =>
+      'Máy tính không phản hồi. Máy có dùng cùng Wi-Fi và đang mở Rustium Downloader không?';
+
+  @override
+  String get computerForgotten =>
+      'Máy tính không còn nhận ra điện thoại này. Hãy ghép nối lại.';
+
+  @override
+  String get computerNeedsNewer =>
+      'Hãy cập nhật Rustium Downloader trên máy tính để dùng tính năng này.';
+
+  @override
+  String get computerNotACode => 'Đây không phải mã ghép nối của Rustium.';
 }

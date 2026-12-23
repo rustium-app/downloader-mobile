@@ -1588,7 +1588,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get computerStep1 =>
-      'Sur votre ordinateur, ouvrez Rustium Downloader et choisissez Téléphone.';
+      'Sur votre ordinateur, ouvrez Rustium Downloader, cliquez sur Votre téléphone, puis sur Associer un téléphone.';
 
   @override
   String get computerStep1Sub =>
@@ -1599,7 +1599,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get computerStep2Sub =>
-      'Il reste à l\'écran de l\'ordinateur jusqu\'à ce que vous le scanniez.';
+      'Le code ne sert qu\'une fois, pendant 10 minutes.';
 
   @override
   String get computerStep3 =>
@@ -1752,4 +1752,20 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settingsJustAskValue =>
       'Seules les commandes en anglais sont prises en charge';
+
+  @override
+  String get computerNoAnswer =>
+      'L\'ordinateur n\'a pas répondu. Est-il sur le même Wi-Fi, avec Rustium Downloader ouvert ?';
+
+  @override
+  String get computerForgotten =>
+      'L\'ordinateur ne reconnaît plus ce téléphone. Associez-le à nouveau.';
+
+  @override
+  String get computerNeedsNewer =>
+      'Mettez à jour Rustium Downloader sur l\'ordinateur pour utiliser cette fonction.';
+
+  @override
+  String get computerNotACode =>
+      'Ce n\'est pas un code d\'association Rustium.';
 }

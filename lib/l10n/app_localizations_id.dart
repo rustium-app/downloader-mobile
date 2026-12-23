@@ -1550,7 +1550,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get computerStep1 =>
-      'Di komputer, buka Rustium Downloader dan pilih Ponsel.';
+      'Di komputer, buka Rustium Downloader, klik Ponsel Anda, lalu Sambungkan ponsel.';
 
   @override
   String get computerStep1Sub =>
@@ -1561,7 +1561,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get computerStep2Sub =>
-      'Kode tetap di layar komputer sampai Anda memindainya.';
+      'Kode ini hanya berlaku sekali, selama 10 menit.';
 
   @override
   String get computerStep3 =>
@@ -1711,4 +1711,19 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get settingsJustAskValue =>
       'Hanya perintah bahasa Inggris yang didukung';
+
+  @override
+  String get computerNoAnswer =>
+      'Komputer tidak menjawab. Apakah komputer di Wi-Fi yang sama dan Rustium Downloader terbuka?';
+
+  @override
+  String get computerForgotten =>
+      'Komputer tidak lagi mengenali ponsel ini. Sambungkan lagi.';
+
+  @override
+  String get computerNeedsNewer =>
+      'Perbarui Rustium Downloader di komputer untuk memakai ini.';
+
+  @override
+  String get computerNotACode => 'Ini bukan kode sambungan Rustium.';
 }

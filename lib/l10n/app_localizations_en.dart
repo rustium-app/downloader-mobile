@@ -1572,7 +1572,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get computerStep1 =>
-      'On your computer, open Rustium Downloader and choose Phone.';
+      'On your computer, open Rustium Downloader, press Your phone, then Pair a phone.';
 
   @override
   String get computerStep1Sub =>
@@ -1582,8 +1582,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get computerStep2 => 'A code appears.';
 
   @override
-  String get computerStep2Sub =>
-      'It stays on the computer\'s screen until you scan it.';
+  String get computerStep2Sub => 'The code works once, for 10 minutes.';
 
   @override
   String get computerStep3 =>
@@ -1731,4 +1730,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsJustAskValue => 'Only English commands are supported';
+
+  @override
+  String get computerNoAnswer =>
+      'The computer did not answer. Is it on the same Wi-Fi, with Rustium Downloader open?';
+
+  @override
+  String get computerForgotten =>
+      'The computer no longer knows this phone. Pair again.';
+
+  @override
+  String get computerNeedsNewer =>
+      'Update Rustium Downloader on the computer to use this.';
+
+  @override
+  String get computerNotACode => 'This is not a Rustium pairing code.';
 }

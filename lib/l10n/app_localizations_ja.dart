@@ -1525,7 +1525,8 @@ class AppLocalizationsJa extends AppLocalizations {
       'パソコンの Rustium Downloader の次回アップデートが必要です。公開後は、数秒でペアリングできます。';
 
   @override
-  String get computerStep1 => 'パソコンで Rustium Downloader を開き、「スマートフォン」を選びます。';
+  String get computerStep1 =>
+      'パソコンで Rustium Downloader を開き、「スマートフォン」を押して「スマートフォンをペアリング」を選びます。';
 
   @override
   String get computerStep1Sub =>
@@ -1535,7 +1536,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get computerStep2 => 'コードが表示されます。';
 
   @override
-  String get computerStep2Sub => 'スキャンするまで、パソコンの画面に表示されたままです。';
+  String get computerStep2Sub => 'コードは1回だけ、10分間使えます。';
 
   @override
   String get computerStep3 => 'スマートフォンのカメラをコードに向け、表示されたリンクをタップします。';
@@ -1678,4 +1679,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsJustAskValue => '英語のコマンドのみ対応しています';
+
+  @override
+  String get computerNoAnswer =>
+      'パソコンから応答がありません。同じ Wi-Fi に接続し、Rustium Downloader を開いていますか？';
+
+  @override
+  String get computerForgotten => 'パソコンはこのスマートフォンを認識しなくなりました。もう一度ペアリングしてください。';
+
+  @override
+  String get computerNeedsNewer =>
+      'これを使うには、パソコンの Rustium Downloader を更新してください。';
+
+  @override
+  String get computerNotACode => 'これは Rustium のペアリングコードではありません。';
 }

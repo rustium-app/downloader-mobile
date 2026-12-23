@@ -2641,7 +2641,7 @@ abstract class AppLocalizations {
   /// Your computer: pairing step 1. Keep Rustium Downloader as it is; 'Phone' is the menu item in the computer app.
   ///
   /// In en, this message translates to:
-  /// **'On your computer, open Rustium Downloader and choose Phone.'**
+  /// **'On your computer, open Rustium Downloader, press Your phone, then Pair a phone.'**
   String get computerStep1;
 
   /// Your computer: small line under pairing step 1. Keep Mac and Windows as they are.
@@ -2659,7 +2659,7 @@ abstract class AppLocalizations {
   /// Your computer: small line under pairing step 2.
   ///
   /// In en, this message translates to:
-  /// **'It stays on the computer\'s screen until you scan it.'**
+  /// **'The code works once, for 10 minutes.'**
   String get computerStep2Sub;
 
   /// Your computer: pairing step 3.
@@ -2913,6 +2913,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only English commands are supported'**
   String get settingsJustAskValue;
+
+  /// Your computer: the paired computer did not answer.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer did not answer. Is it on the same Wi-Fi, with Rustium Downloader open?'**
+  String get computerNoAnswer;
+
+  /// Your computer: the computer removed this phone (or the key is wrong).
+  ///
+  /// In en, this message translates to:
+  /// **'The computer no longer knows this phone. Pair again.'**
+  String get computerForgotten;
+
+  /// Your computer: the computer runs an older Rustium Downloader without the phone link.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Rustium Downloader on the computer to use this.'**
+  String get computerNeedsNewer;
+
+  /// Your computer: the scanned or pasted text is not a pairing code.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a Rustium pairing code.'**
+  String get computerNotACode;
 }
 
 class _AppLocalizationsDelegate

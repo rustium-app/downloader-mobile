@@ -1577,7 +1577,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get computerStep1 =>
-      'మీ కంప్యూటర్‌లో Rustium Downloaderను తెరిచి, ఫోన్ ఎంచుకోండి.';
+      'మీ కంప్యూటర్‌లో Rustium Downloaderను తెరిచి, మీ ఫోన్ నొక్కి, ఆపై ఫోన్‌ను జత చేయి ఎంచుకోండి.';
 
   @override
   String get computerStep1Sub => 'Mac లేదా Windows, ఈ ఫోన్ ఉన్న అదే Wi-Fiలో.';
@@ -1587,7 +1587,7 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get computerStep2Sub =>
-      'మీరు స్కాన్ చేసే వరకు అది కంప్యూటర్ స్క్రీన్‌పై ఉంటుంది.';
+      'ఈ కోడ్ ఒక్కసారి మాత్రమే, 10 నిమిషాల పాటు పనిచేస్తుంది.';
 
   @override
   String get computerStep3 =>
@@ -1736,4 +1736,19 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get settingsJustAskValue => 'ఇంగ్లీష్ ఆదేశాలకు మాత్రమే మద్దతు ఉంది';
+
+  @override
+  String get computerNoAnswer =>
+      'కంప్యూటర్ స్పందించలేదు. అది అదే Wi-Fiలో ఉందా, Rustium Downloader తెరిచి ఉందా?';
+
+  @override
+  String get computerForgotten =>
+      'కంప్యూటర్‌కు ఈ ఫోన్ ఇక తెలియదు. మళ్లీ జత చేయండి.';
+
+  @override
+  String get computerNeedsNewer =>
+      'దీన్ని వాడేందుకు కంప్యూటర్‌లో Rustium Downloaderను అప్‌డేట్ చేయండి.';
+
+  @override
+  String get computerNotACode => 'ఇది Rustium జత కోడ్ కాదు.';
 }

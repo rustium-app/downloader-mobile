@@ -419,10 +419,10 @@
   "computerSubtitle": "Links an Rustium auf deinem Computer senden",
   "computerForget": "Diesen Computer vergessen",
   "computerNeedsUpdate": "Dafür brauchst du das nächste Update von Rustium Downloader auf deinem Computer. Sobald es da ist, dauert das Koppeln nur Sekunden.",
-  "computerStep1": "Öffne auf deinem Computer Rustium Downloader und wähle Handy.",
+  "computerStep1": "Öffne auf deinem Computer Rustium Downloader, klicke auf Dein Handy und dann auf Handy koppeln.",
   "computerStep1Sub": "Mac oder Windows, im selben WLAN wie dieses Handy.",
   "computerStep2": "Ein Code erscheint.",
-  "computerStep2Sub": "Er bleibt auf dem Bildschirm des Computers, bis du ihn scannst.",
+  "computerStep2Sub": "Der Code gilt einmal, 10 Minuten lang.",
   "computerStep3": "Richte die Kamera deines Handys darauf und tippe auf den Link, der erscheint.",
   "computerStep3Sub": "Rustium öffnet sich hier und beide sind gekoppelt. Nichts läuft über das Internet.",
   "computerPastePairingLink": "Oder füge den Kopplungslink ein",
@@ -464,5 +464,9 @@
   "addFormatMp3Tip": "Nur Ton, als mp3-Datei",
   "addFormatM4aTip": "Nur Ton, als m4a-Datei (ohne Qualitätsverlust)",
   "settingsJustAsk": "Einfach fragen",
-  "settingsJustAskValue": "Nur englische Befehle werden unterstützt"
+  "settingsJustAskValue": "Nur englische Befehle werden unterstützt",
+  "computerNoAnswer": "Der Computer antwortet nicht. Ist er im selben WLAN und ist Rustium Downloader geöffnet?",
+  "computerForgotten": "Der Computer kennt dieses Handy nicht mehr. Kopple es erneut.",
+  "computerNeedsNewer": "Aktualisiere Rustium Downloader auf dem Computer, um das zu nutzen.",
+  "computerNotACode": "Das ist kein Rustium-Kopplungscode."
 }

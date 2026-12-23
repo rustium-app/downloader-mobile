@@ -1627,7 +1627,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get computerStep1 =>
-      'На компьютере откройте Rustium Downloader и выберите «Телефон».';
+      'На компьютере откройте Rustium Downloader, нажмите «Ваш телефон», затем «Подключить телефон».';
 
   @override
   String get computerStep1Sub =>
@@ -1638,7 +1638,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get computerStep2Sub =>
-      'Он остаётся на экране компьютера, пока вы его не отсканируете.';
+      'Код можно использовать один раз в течение 10 минут.';
 
   @override
   String get computerStep3 =>
@@ -1789,4 +1789,19 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get settingsJustAskValue =>
       'Поддерживаются только команды на английском';
+
+  @override
+  String get computerNoAnswer =>
+      'Компьютер не ответил. Он в той же сети Wi-Fi и Rustium Downloader открыт?';
+
+  @override
+  String get computerForgotten =>
+      'Компьютер больше не знает этот телефон. Подключите его снова.';
+
+  @override
+  String get computerNeedsNewer =>
+      'Чтобы пользоваться этим, обновите Rustium Downloader на компьютере.';
+
+  @override
+  String get computerNotACode => 'Это не код подключения Rustium.';
 }

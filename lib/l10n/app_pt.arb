@@ -419,10 +419,10 @@
   "computerSubtitle": "Envie links para o Rustium no seu computador",
   "computerForget": "Esquecer este computador",
   "computerNeedsUpdate": "Isso requer a próxima atualização do Rustium Downloader no seu computador. Quando ela sair, o pareamento leva poucos segundos.",
-  "computerStep1": "No computador, abra o Rustium Downloader e escolha Celular.",
+  "computerStep1": "No computador, abra o Rustium Downloader, clique em Seu celular e depois em Parear um celular.",
   "computerStep1Sub": "Mac ou Windows, no mesmo Wi-Fi que este celular.",
   "computerStep2": "Um código aparece.",
-  "computerStep2Sub": "Ele fica na tela do computador até você escanear.",
+  "computerStep2Sub": "O código vale uma vez, por 10 minutos.",
   "computerStep3": "Aponte a câmera do celular para ele e toque no link que aparecer.",
   "computerStep3Sub": "O Rustium abre aqui e os dois ficam pareados. Nada passa pela internet.",
   "computerPastePairingLink": "Ou cole o link de pareamento",
@@ -464,5 +464,9 @@
   "addFormatMp3Tip": "Só áudio, em arquivo mp3",
   "addFormatM4aTip": "Só áudio, em arquivo m4a (sem perda de qualidade)",
   "settingsJustAsk": "É só perguntar",
-  "settingsJustAskValue": "Só são aceitos comandos em inglês"
+  "settingsJustAskValue": "Só são aceitos comandos em inglês",
+  "computerNoAnswer": "O computador não respondeu. Ele está no mesmo Wi-Fi, com o Rustium Downloader aberto?",
+  "computerForgotten": "O computador não reconhece mais este celular. Pareie de novo.",
+  "computerNeedsNewer": "Atualize o Rustium Downloader no computador para usar isto.",
+  "computerNotACode": "Este não é um código de pareamento do Rustium."
 }

@@ -419,10 +419,10 @@
   "computerSubtitle": "Kirim link ke Rustium di komputer Anda",
   "computerForget": "Lupakan komputer ini",
   "computerNeedsUpdate": "Fitur ini memerlukan pembaruan Rustium Downloader berikutnya di komputer Anda. Setelah tersedia, penyambungan hanya perlu beberapa detik.",
-  "computerStep1": "Di komputer, buka Rustium Downloader dan pilih Ponsel.",
+  "computerStep1": "Di komputer, buka Rustium Downloader, klik Ponsel Anda, lalu Sambungkan ponsel.",
   "computerStep1Sub": "Mac atau Windows, di Wi-Fi yang sama dengan ponsel ini.",
   "computerStep2": "Kode akan muncul.",
-  "computerStep2Sub": "Kode tetap di layar komputer sampai Anda memindainya.",
+  "computerStep2Sub": "Kode ini hanya berlaku sekali, selama 10 menit.",
   "computerStep3": "Arahkan kamera ponsel ke kode itu dan ketuk link yang muncul.",
   "computerStep3Sub": "Rustium terbuka di sini dan keduanya tersambung. Tidak ada yang lewat internet.",
   "computerPastePairingLink": "Atau tempel link penyambungan",
@@ -464,5 +464,9 @@
   "addFormatMp3Tip": "Audio saja, sebagai file mp3",
   "addFormatM4aTip": "Audio saja, sebagai file m4a (kualitas tidak berkurang)",
   "settingsJustAsk": "Tanya saja",
-  "settingsJustAskValue": "Hanya perintah bahasa Inggris yang didukung"
+  "settingsJustAskValue": "Hanya perintah bahasa Inggris yang didukung",
+  "computerNoAnswer": "Komputer tidak menjawab. Apakah komputer di Wi-Fi yang sama dan Rustium Downloader terbuka?",
+  "computerForgotten": "Komputer tidak lagi mengenali ponsel ini. Sambungkan lagi.",
+  "computerNeedsNewer": "Perbarui Rustium Downloader di komputer untuk memakai ini.",
+  "computerNotACode": "Ini bukan kode sambungan Rustium."
 }

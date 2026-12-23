@@ -419,10 +419,10 @@
   "computerSubtitle": "パソコンの Rustium にリンクを送信",
   "computerForget": "このパソコンとの連携を解除",
   "computerNeedsUpdate": "パソコンの Rustium Downloader の次回アップデートが必要です。公開後は、数秒でペアリングできます。",
-  "computerStep1": "パソコンで Rustium Downloader を開き、「スマートフォン」を選びます。",
+  "computerStep1": "パソコンで Rustium Downloader を開き、「スマートフォン」を押して「スマートフォンをペアリング」を選びます。",
   "computerStep1Sub": "Mac または Windows のパソコンを、このスマートフォンと同じ Wi-Fi に接続してください。",
   "computerStep2": "コードが表示されます。",
-  "computerStep2Sub": "スキャンするまで、パソコンの画面に表示されたままです。",
+  "computerStep2Sub": "コードは1回だけ、10分間使えます。",
   "computerStep3": "スマートフォンのカメラをコードに向け、表示されたリンクをタップします。",
   "computerStep3Sub": "ここで Rustium が開き、ペアリングが完了します。インターネットは経由しません。",
   "computerPastePairingLink": "またはペアリング用リンクを貼り付け",
@@ -464,5 +464,9 @@
   "addFormatMp3Tip": "音声のみ、mp3 ファイルとして保存",
   "addFormatM4aTip": "音声のみ、m4a ファイルとして保存（音質の劣化なし）",
   "settingsJustAsk": "質問する",
-  "settingsJustAskValue": "英語のコマンドのみ対応しています"
+  "settingsJustAskValue": "英語のコマンドのみ対応しています",
+  "computerNoAnswer": "パソコンから応答がありません。同じ Wi-Fi に接続し、Rustium Downloader を開いていますか？",
+  "computerForgotten": "パソコンはこのスマートフォンを認識しなくなりました。もう一度ペアリングしてください。",
+  "computerNeedsNewer": "これを使うには、パソコンの Rustium Downloader を更新してください。",
+  "computerNotACode": "これは Rustium のペアリングコードではありません。"
 }

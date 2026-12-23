@@ -1584,7 +1584,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get computerStep1 =>
-      'உங்கள் கணினியில் Rustium Downloader-ஐத் திறந்து, ஃபோன் என்பதைத் தேர்ந்தெடுங்கள்.';
+      'உங்கள் கணினியில் Rustium Downloader-ஐத் திறந்து, உங்கள் ஃபோன் என்பதை அழுத்தி, பிறகு ஃபோனை இணை என்பதைத் தேர்ந்தெடுங்கள்.';
 
   @override
   String get computerStep1Sub =>
@@ -1595,7 +1595,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get computerStep2Sub =>
-      'நீங்கள் ஸ்கேன் செய்யும் வரை அது கணினித் திரையில் இருக்கும்.';
+      'இந்தக் குறியீடு ஒருமுறை மட்டுமே, 10 நிமிடங்களுக்கு வேலை செய்யும்.';
 
   @override
   String get computerStep3 =>
@@ -1746,4 +1746,19 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get settingsJustAskValue =>
       'ஆங்கிலக் கட்டளைகள் மட்டுமே ஆதரிக்கப்படும்';
+
+  @override
+  String get computerNoAnswer =>
+      'கணினி பதிலளிக்கவில்லை. அது அதே வைஃபையில், Rustium Downloader திறந்த நிலையில் உள்ளதா?';
+
+  @override
+  String get computerForgotten =>
+      'கணினிக்கு இந்த ஃபோன் இனி தெரியாது. மீண்டும் இணையுங்கள்.';
+
+  @override
+  String get computerNeedsNewer =>
+      'இதைப் பயன்படுத்த, கணினியில் Rustium Downloader-ஐப் புதுப்பியுங்கள்.';
+
+  @override
+  String get computerNotACode => 'இது Rustium இணைப்புக் குறியீடு அல்ல.';
 }

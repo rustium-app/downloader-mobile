@@ -419,10 +419,10 @@
   "computerSubtitle": "Envoyer des liens à Rustium sur votre ordinateur",
   "computerForget": "Oublier cet ordinateur",
   "computerNeedsUpdate": "Cette fonction nécessite la prochaine mise à jour de Rustium Downloader sur votre ordinateur. Une fois disponible, l'association ne prend que quelques secondes.",
-  "computerStep1": "Sur votre ordinateur, ouvrez Rustium Downloader et choisissez Téléphone.",
+  "computerStep1": "Sur votre ordinateur, ouvrez Rustium Downloader, cliquez sur Votre téléphone, puis sur Associer un téléphone.",
   "computerStep1Sub": "Mac ou Windows, sur le même Wi-Fi que ce téléphone.",
   "computerStep2": "Un code s'affiche.",
-  "computerStep2Sub": "Il reste à l'écran de l'ordinateur jusqu'à ce que vous le scanniez.",
+  "computerStep2Sub": "Le code ne sert qu'une fois, pendant 10 minutes.",
   "computerStep3": "Pointez l'appareil photo de votre téléphone vers le code et appuyez sur le lien qui apparaît.",
   "computerStep3Sub": "Rustium s'ouvre ici et les deux appareils sont associés. Rien ne passe par Internet.",
   "computerPastePairingLink": "Ou collez le lien d'association",
@@ -464,5 +464,9 @@
   "addFormatMp3Tip": "Son uniquement, en fichier mp3",
   "addFormatM4aTip": "Son uniquement, en fichier m4a (sans perte de qualité)",
   "settingsJustAsk": "Demandez",
-  "settingsJustAskValue": "Seules les commandes en anglais sont prises en charge"
+  "settingsJustAskValue": "Seules les commandes en anglais sont prises en charge",
+  "computerNoAnswer": "L'ordinateur n'a pas répondu. Est-il sur le même Wi-Fi, avec Rustium Downloader ouvert ?",
+  "computerForgotten": "L'ordinateur ne reconnaît plus ce téléphone. Associez-le à nouveau.",
+  "computerNeedsNewer": "Mettez à jour Rustium Downloader sur l'ordinateur pour utiliser cette fonction.",
+  "computerNotACode": "Ce n'est pas un code d'association Rustium."
 }

@@ -419,10 +419,10 @@
   "computerSubtitle": "Envía enlaces a Rustium en tu computadora",
   "computerForget": "Olvidar esta computadora",
   "computerNeedsUpdate": "Esto requiere la próxima actualización de Rustium Downloader en tu computadora. Cuando salga, la vinculación tomará unos segundos.",
-  "computerStep1": "En tu computadora, abre Rustium Downloader y elige Teléfono.",
+  "computerStep1": "En tu computadora, abre Rustium Downloader, pulsa Tu teléfono y luego Vincular un teléfono.",
   "computerStep1Sub": "Mac o Windows, en la misma red Wi-Fi que este teléfono.",
   "computerStep2": "Aparece un código.",
-  "computerStep2Sub": "Se queda en la pantalla de la computadora hasta que lo escanees.",
+  "computerStep2Sub": "El código sirve una sola vez, durante 10 minutos.",
   "computerStep3": "Apunta la cámara del teléfono hacia el código y toca el enlace que aparezca.",
   "computerStep3Sub": "Rustium se abre aquí y quedan vinculados. Nada pasa por internet.",
   "computerPastePairingLink": "O pega el enlace de vinculación",
@@ -464,5 +464,9 @@
   "addFormatMp3Tip": "Solo sonido, como archivo mp3",
   "addFormatM4aTip": "Solo sonido, como archivo m4a (sin pérdida de calidad)",
   "settingsJustAsk": "Solo pregunta",
-  "settingsJustAskValue": "Solo se admiten comandos en inglés"
+  "settingsJustAskValue": "Solo se admiten comandos en inglés",
+  "computerNoAnswer": "La computadora no respondió. ¿Está en el mismo Wi-Fi y con Rustium Downloader abierto?",
+  "computerForgotten": "La computadora ya no reconoce este teléfono. Vuelve a vincularlo.",
+  "computerNeedsNewer": "Actualiza Rustium Downloader en la computadora para usar esto.",
+  "computerNotACode": "Esto no es un código de vinculación de Rustium."
 }
