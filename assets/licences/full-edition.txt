@@ -4,5 +4,5 @@ This edition, from rustium.app and GitHub, can save videos from video sites. For
 
 Our own code stays under the Apache License 2.0. The Google Play edition and the iPhone app do not include youtubedl-android and stay under Apache-2.0.
 
-The source of this app, of youtubedl-android 0.18.1 and of the FFmpeg and Python builds inside it is on the release page this app comes from (github.com/rustium-app/downloader-mobile/releases). If anything is missing, write to hello@rustium.app and we will send it, at no charge.
+The source of this app, of youtubedl-android 0.18.1 and of the FFmpeg and Python builds inside it is on the release page this app comes from (github.com/rustium-app/downloader/releases). If anything is missing, write to hello@rustium.app and we will send it, at no charge.
 
