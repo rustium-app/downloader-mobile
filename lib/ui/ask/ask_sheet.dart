@@ -23,11 +23,7 @@ class AskButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => TopIcon(
-    tip: 'Just ask  ${key('Mod+K')}',
-    onTap: onTap,
-    child: const AskOrb(size: 30, still: true),
-  );
+  Widget build(BuildContext context) => TopIcon(tip: 'Just ask  ${key('Mod+K')}', onTap: onTap, child: const AskOrb(size: 30, still: true));
 }
 
 class AskSheet extends StatefulWidget {
@@ -53,11 +49,17 @@ class _AskSheetState extends State<AskSheet> {
   int _stamp = 0;
   bool _voice = false, _listening = false;
 
-  /// The second press came: answer as soon as the words are in.
-  bool _answerAsked = false;
+  /// Listening ends by itself after speech and about 0.9 s of quiet, or after 8 s in all, as on
+  /// the computer.
+  Timer? _quiet;
+  DateTime _startedAt = DateTime.now(), _spokeAt = DateTime.now();
+  bool _saidSomething = false;
 
-  /// The phone stopped listening by itself: the words wait in the field for the second press.
-  bool _heardWaiting = false;
+  /// The second press (or the quiet) came: the words are on their way.
+  bool _stopping = false;
+
+  /// Back or Escape cancelled the listen: what arrives from it is dropped.
+  bool _dropped = false;
   StreamSubscription<Map<String, dynamic>>? _heard;
   Timer? _settle;
 
@@ -93,6 +95,7 @@ class _AskSheetState extends State<AskSheet> {
   @override
   void dispose() {
     if (_listening) Voice.cancel();
+    _quiet?.cancel();
     _heard?.cancel();
     _settle?.cancel();
     _text.dispose();
@@ -119,10 +122,21 @@ class _AskSheetState extends State<AskSheet> {
     });
   }
 
-  Future<void> _submit() async {
+  Future<void> _submit({bool spoken = false}) async {
     final r = rust.askUnderstand(text: _text.text, limitBps: _limit);
     if (r == null) return;
-    if (r.command case final c?) return _run(c);
+    if (r.command case final c?) {
+      // A spoken cancel waits for a tap on it or Enter, as on the computer.
+      if (spoken && c.action == 'cancel') {
+        setState(() {
+          _mood = OrbMood.idle;
+          _reply = 'Tap "${askLabel(c)}" or press Enter to confirm';
+          _replyOk = true;
+        });
+        return;
+      }
+      return _run(c);
+    }
     _answer(r.unsure ?? 'Not sure what to do. Try "pause all" or "what is left"', ok: false);
   }
 
@@ -143,29 +157,16 @@ class _AskSheetState extends State<AskSheet> {
     _text.clear();
   }
 
-  /// One press starts listening, the next press answers, as on the computer. Never held.
+  /// One press starts listening at once, the next press stops and answers, as on the
+  /// computer. Nothing is held.
   Future<void> _talk() async {
-    if (_listening) {
-      setState(() {
-        _answerAsked = true;
-        _mood = OrbMood.thinking;
-        _level = 0;
-      });
-      await Voice.stop();
-      return;
-    }
-    if (_heardWaiting && _text.text.trim().isNotEmpty) {
-      _heardWaiting = false;
-      return _submit();
-    }
+    if (_listening) return _finish();
     if (!_voice) {
       _answer('Voice needs speech recognition on this phone. Type a command instead', ok: false);
       return;
     }
     FocusScope.of(context).unfocus();
     _text.clear();
-    _answerAsked = false;
-    _heardWaiting = false;
     switch (await Voice.listen()) {
       case 'ok':
         _hearing();
@@ -176,54 +177,101 @@ class _AskSheetState extends State<AskSheet> {
     }
   }
 
-  void _hearing() => setState(() {
-    _listening = true;
-    _mood = OrbMood.listening;
-    _reply = 'Listening. Press the orb again to answer';
-    _replyOk = true;
-  });
+  /// Stops listening; the words then come in and are answered.
+  Future<void> _finish() async {
+    if (!_listening || _stopping) return;
+    _stopping = true;
+    _quiet?.cancel();
+    setState(() {
+      _mood = OrbMood.thinking;
+      _level = 0;
+    });
+    await Voice.stop();
+  }
+
+  /// Back or Escape while listening: what was heard is dropped and Just ask stays open.
+  void _cancelListening() {
+    _quiet?.cancel();
+    _dropped = true;
+    Voice.cancel();
+    _text.clear();
+    setState(() {
+      _listening = false;
+      _stopping = false;
+      _level = 0;
+      _mood = OrbMood.idle;
+      _reply = null;
+      _replyOk = true;
+    });
+  }
+
+  void _hearing() {
+    _startedAt = _spokeAt = DateTime.now();
+    _saidSomething = false;
+    _stopping = false;
+    _dropped = false;
+    _quiet?.cancel();
+    _quiet = Timer.periodic(const Duration(milliseconds: 100), (_) {
+      final now = DateTime.now();
+      final long = now.difference(_startedAt) > const Duration(seconds: 8);
+      final quiet = _saidSomething && now.difference(_spokeAt) > const Duration(milliseconds: 900);
+      if (long || quiet) _finish();
+    });
+    setState(() {
+      _listening = true;
+      _mood = OrbMood.listening;
+      _reply = "Press the orb again when you're done. Back cancels";
+      _replyOk = true;
+    });
+  }
 
   void _onVoice(Map<String, dynamic> e) {
     if (!mounted) return;
     switch (e['type']) {
       case 'ready':
-        _hearing();
+        if (!_listening) _hearing();
       case 'level':
-        setState(() => _level = (e['value'] as num).toDouble());
+        final v = (e['value'] as num).toDouble();
+        if (v > 0.25) _spokeAt = DateTime.now();
+        if (_listening && !_stopping) setState(() => _level = v);
       case 'partial':
-        _text.text = e['text'] as String? ?? '';
+        if (_dropped) return;
+        final heard = e['text'] as String? ?? '';
+        if (heard.trim().isNotEmpty && heard != _text.text) {
+          _saidSomething = true;
+          _spokeAt = DateTime.now();
+        }
+        _text.text = heard;
       case 'end':
         setState(() => _level = 0);
       case 'final':
+        _quiet?.cancel();
+        if (_dropped) return;
         final said = (e['text'] as String? ?? '').trim();
         setState(() {
           _listening = false;
+          _stopping = false;
           _level = 0;
         });
         _text.text = said;
         if (said.isEmpty) {
-          _answer("Didn't hear a command", ok: false);
-        } else if (_answerAsked) {
-          _submit();
+          _answer("Didn't catch that. Press the orb and speak", ok: false);
         } else {
-          // Stopped by itself after a pause: the second press answers.
-          setState(() {
-            _heardWaiting = true;
-            _mood = OrbMood.idle;
-            _reply = 'Press the orb again to answer';
-            _replyOk = true;
-          });
+          _submit(spoken: true);
         }
       case 'denied':
         setState(() => _listening = false);
         _answer('Voice needs the microphone. You can type instead', ok: false);
       case 'error':
+        _quiet?.cancel();
+        if (_dropped) return;
         setState(() {
           _listening = false;
+          _stopping = false;
           _level = 0;
         });
         _answer(switch (e['code']) {
-          6 || 7 || -1 => "Didn't hear a command",
+          6 || 7 || -1 => "Didn't catch that. Press the orb and speak",
           9 => 'Voice needs the microphone. You can type instead',
           12 || 13 => 'This phone has no English speech for voice yet. Type a command instead',
           _ => 'Voice stopped. Type a command instead',
@@ -238,82 +286,111 @@ class _AskSheetState extends State<AskSheet> {
       onTap: () => _run(c),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 9),
-        child: Row(children: [
-          Glyph(_icons[c.action] ?? 'help', size: 16),
-          const SizedBox(width: 12),
-          Expanded(child: Text(askLabel(c), maxLines: 1, overflow: TextOverflow.ellipsis, style: txt(13.5))),
-          if (first && _text.text.isNotEmpty) Text('Enter', style: txt(11, color: Rc.faint)),
-        ]),
+        child: Row(
+          children: [
+            Glyph(_icons[c.action] ?? 'help', size: 16),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(askLabel(c), maxLines: 1, overflow: TextOverflow.ellipsis, style: txt(13.5)),
+            ),
+            if (first && _text.text.isNotEmpty) Text('Enter', style: txt(11, color: Rc.faint)),
+          ],
+        ),
       ),
     ),
   );
 
   @override
-  Widget build(BuildContext context) => CallbackShortcuts(
-    bindings: {const SingleActivator(LogicalKeyboardKey.escape): () => Navigator.of(context).maybePop()},
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 8, 16),
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Text('Just ask', style: txt(16, weight: FontWeight.w600)),
-          const Spacer(),
-          TopIcon(icon: 'close', tip: 'Close  Esc', onTap: () => Navigator.of(context).maybePop()),
-        ]),
-        Padding(
-          padding: const EdgeInsets.only(right: 8),
-          child: Row(children: [
-            Tooltip(
-              message: _listening || _heardWaiting ? 'Press again to answer' : (_voice ? 'Press to talk, press again to answer' : 'Voice is off on this phone'),
-              child: GestureDetector(
-                onTap: _talk,
-                child: AskOrb(size: 68, mood: _mood, level: _level, stamp: _stamp),
-              ),
+  Widget build(BuildContext context) => PopScope(
+    // Back while listening cancels the listen and keeps Just ask open; back again closes it.
+    canPop: !_listening,
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop && _listening) _cancelListening();
+    },
+    child: CallbackShortcuts(
+      bindings: {const SingleActivator(LogicalKeyboardKey.escape): () => _listening ? _cancelListening() : Navigator.of(context).maybePop()},
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 8, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text('Just ask', style: txt(16, weight: FontWeight.w600)),
+                const Spacer(),
+                TopIcon(icon: 'close', tip: 'Close  Esc', onTap: () => Navigator.of(context).maybePop()),
+              ],
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(14, 2, 4, 2),
-                decoration: BoxDecoration(color: Rc.sunk, borderRadius: BorderRadius.circular(14), border: Border.all(color: Rc.lineStrong)),
-                child: Row(children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _text,
-                      autofocus: !Platform.isIOS,
-                      textInputAction: TextInputAction.go,
-                      style: txt(14.5),
-                      decoration: InputDecoration(border: InputBorder.none, hintText: 'Ask, like "pause all"', hintStyle: txt(14.5, color: Rc.muted)),
-                      onSubmitted: (_) => _submit(),
-                      // Stay ready for the next command after one runs.
-                      onEditingComplete: () {},
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Row(
+                children: [
+                  Tooltip(
+                    message: _listening ? "Press the orb again when you're done" : (_voice ? 'Press to talk' : 'Voice is off on this phone'),
+                    child: GestureDetector(
+                      onTap: _talk,
+                      child: AskOrb(size: 68, mood: _mood, level: _level, stamp: _stamp),
                     ),
                   ),
-                  if (_text.text.isNotEmpty) IconButton(tooltip: 'Clear', icon: const Glyph('close', size: 14), onPressed: _text.clear),
-                ]),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(14, 2, 4, 2),
+                      decoration: BoxDecoration(
+                        color: Rc.sunk,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: Rc.lineStrong),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _text,
+                              autofocus: !Platform.isIOS,
+                              textInputAction: TextInputAction.go,
+                              style: txt(14.5),
+                              decoration: InputDecoration(
+                                border: InputBorder.none,
+                                hintText: 'Ask, like "pause all"',
+                                hintStyle: txt(14.5, color: Rc.muted),
+                              ),
+                              onSubmitted: (_) => _submit(),
+                              // Stay ready for the next command after one runs.
+                              onEditingComplete: () {},
+                            ),
+                          ),
+                          if (_text.text.isNotEmpty) IconButton(tooltip: 'Clear', icon: const Glyph('close', size: 14), onPressed: _text.clear),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ]),
+            const SizedBox(height: 8),
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Text(
+                _reply ?? (_voice ? 'Voice is ready. Press the orb and speak' : 'Type a command'),
+                style: txt(12.5, color: _replyOk ? Rc.soft : Rc.amber),
+              ),
+            ),
+            const SizedBox(height: 6),
+            for (final (i, c) in _rows.indexed) _row(c, i == 0),
+            const SizedBox(height: 6),
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Text(
+                _voice
+                    ? 'Only English commands are supported, typed or spoken. Your voice is heard by this phone alone and never leaves it.'
+                    : 'Only English commands are supported. This phone has no on-device speech recognition, so Just ask is typed here.',
+                style: txt(11, color: Rc.muted),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 8),
-        Padding(
-          padding: const EdgeInsets.only(right: 8),
-          child: Text(
-            _reply ?? (_voice ? 'Type a command, or press the orb and say it' : 'Type a command'),
-            style: txt(12.5, color: _replyOk ? Rc.soft : Rc.amber),
-          ),
-        ),
-        const SizedBox(height: 6),
-        for (final (i, c) in _rows.indexed) _row(c, i == 0),
-        const SizedBox(height: 6),
-        Padding(
-          padding: const EdgeInsets.only(right: 8),
-          child: Text(
-            _voice
-                ? 'Only English commands are supported, typed or spoken. Your voice is heard by this phone alone and never leaves it.'
-                : 'Only English commands are supported. This phone has no on-device speech recognition, so Just ask is typed here.',
-            style: txt(11, color: Rc.muted),
-          ),
-        ),
-      ]),
+      ),
     ),
   );
 }

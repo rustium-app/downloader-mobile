@@ -8,13 +8,14 @@ import '../theme.dart';
 /// What Just ask's face is doing.
 enum OrbMood { idle, listening, thinking, done, unsure }
 
-/// Glim: Just ask's face. The Stream orb grown up, thirty thin rings of neon light (every fifth
-/// one pink) with two block eyes (rustium-brand/rustio/rustio-3-glim.png):
-/// - idle: the rings turn slowly, each at its own pace, and it blinks;
-/// - listening: the rings gather into one level band that moves with the voice;
-/// - thinking: they fall into an even pattern and turn together;
-/// - done: they come to rest as a calm globe, a green light passes through once, the eyes smile.
-/// Moods ease into each other; nothing bounces.
+/// Glim: Just ask's face, the orb's thirty lines of light with two block eyes. The numbers are
+/// the computer's (rustium crates/app/src/ask/glim.rs and face.rs, from the brand drawings in
+/// rustium-brand/rustio), so both look the same:
+/// - idle: the lines turn slowly, each at its own pace, and it blinks;
+/// - listening: the lines gather into one level band that moves with the voice, eyes taller;
+/// - thinking: an even pattern turning together, eyes narrowed and glancing aside;
+/// - done: a calm level globe, green passes through once, the eyes close, pleased.
+/// Each mood is a set of numbers and the face eases from one to the next: no bounce or flash.
 class AskOrb extends StatefulWidget {
   const AskOrb({super.key, this.size = 64, this.mood = OrbMood.idle, this.level = 0, this.stamp = 0, this.still = false});
   final double size;
@@ -33,13 +34,77 @@ class AskOrb extends StatefulWidget {
   State<AskOrb> createState() => _AskOrbState();
 }
 
-/// One frame: the clock, how much of each arrangement shows (they add up to 1), and the rest.
-class _Look {
-  _Look({this.t = 4.2, this.idle = 1, this.band = 0, this.even = 0, this.globe = 0, this.level = 0, this.warm = 0, this.glow = 1, this.blink = 0, this.green = -1});
-  double t, idle, band, even, globe, level, warm, glow, blink;
+const _lines = 30;
 
-  /// Where the green light is passing, -1 (top) to 1 (bottom); below -1 when it is not.
-  double green;
+/// One line: an ellipse with half axes [rx] and [ry] (shares of the radius), turned by [turn]
+/// and moved down by [lift] (a share of the radius).
+class _Line {
+  const _Line(this.rx, this.ry, this.turn, this.lift);
+  final double rx, ry, turn, lift;
+}
+
+/// Where line [i] wants to be in [mood] at [t] seconds of motion, with the voice at [level].
+_Line _target(OrbMood mood, int i, double t, double level) {
+  const n = _lines;
+  final tilt = i / n * math.pi;
+  switch (mood) {
+    case OrbMood.listening:
+      final band = 0.035 + 0.3 * math.pow(math.cos(tilt).abs(), 1.6);
+      return _Line(
+        0.94 + 0.06 * math.sin(i * 2.3),
+        band * (0.55 + 0.9 * level.clamp(0.0, 1.0)),
+        (7 * math.sin(i * 1.7) + 2 * math.sin(t * 0.9 + i)) * math.pi / 180,
+        0,
+      );
+    case OrbMood.thinking:
+      return _Line(1, 0.44, i * math.pi / n + t * 0.35, 0);
+    case OrbMood.done:
+      final y = (i - (n - 1) / 2) / (n / 2) * 0.93;
+      final rx = math.sqrt(math.max(0.01, 1 - y * y));
+      return _Line(rx, rx * 0.15, 0, y);
+    case OrbMood.idle:
+    case OrbMood.unsure:
+      final pace = 0.75 + 0.5 * ((i * 0.618034) % 1);
+      return _Line(1, math.cos(tilt + t * 0.2 * pace), 0.5 * math.sin(i * 1.7 + t * 0.26), 0);
+  }
+}
+
+/// From one turn towards another the short way round: a line looks the same after half a turn.
+double _turnToward(double from, double to, double ease) {
+  final d = ((to - from + math.pi / 2) % math.pi) - math.pi / 2;
+  return from + d * ease;
+}
+
+/// The eyes: their height (1 at rest), where they glance, how far they have closed into the
+/// pleased chevrons, and a blink.
+class _Eyes {
+  const _Eyes({this.height = 1, this.lookX = 0, this.lookY = 0, this.happy = 0, this.blink = 0});
+  final double height, lookX, lookY, happy, blink;
+}
+
+/// A blink closes and opens the eyes in a sixth of a second, every 4.7 seconds.
+double _blink(double clock) {
+  final c = (clock + 1.3) % 4.7;
+  return c < 0.16 ? 1 - (c / 0.08 - 1).abs() : 0;
+}
+
+_Eyes _eyesFor(OrbMood mood, double clock) => switch (mood) {
+  OrbMood.idle => _Eyes(blink: _blink(clock)),
+  OrbMood.listening => const _Eyes(height: 1.32),
+  OrbMood.thinking => const _Eyes(height: 0.86, lookX: 0.076),
+  OrbMood.done => const _Eyes(happy: 1),
+  OrbMood.unsure => const _Eyes(height: 0.8, lookY: 0.03),
+};
+
+/// One frame of the face.
+class _Look {
+  _Look() : lines = [for (var i = 0; i < _lines; i++) _target(OrbMood.idle, i, 4.2, 0)];
+  final List<_Line> lines;
+  double t = 4.2, glow = 1, warm = 0, sweep = 0;
+
+  /// Seconds since a done answer (green passes through), large when there is none.
+  double done = 9;
+  _Eyes eyes = const _Eyes();
 }
 
 class _AskOrbState extends State<AskOrb> with SingleTickerProviderStateMixin {
@@ -74,55 +139,59 @@ class _AskOrbState extends State<AskOrb> with SingleTickerProviderStateMixin {
     _clock += dt;
     final held = DateTime.now().difference(_since).inMilliseconds / 1000;
     final m = widget.mood;
-    final (speed, glow) = switch (m) {
-      OrbMood.idle => (0.6, 1.0),
-      OrbMood.listening => (0.7, 1.15 + 0.3 * widget.level.clamp(0.0, 1.0)),
-      OrbMood.thinking => (1.4, 1.12),
-      OrbMood.done => (0.35, 1.0 + 0.4 * math.exp(-2 * held)),
-      OrbMood.unsure => (0.6, 0.9),
+    final level = widget.level.clamp(0.0, 1.0);
+    final (speed, glow, sweep, warm) = switch (m) {
+      OrbMood.idle => (0.6, 1.0, 0.0, 0.0),
+      OrbMood.listening => (0.7, 1.18 + 0.35 * level, 0.0, 0.0),
+      OrbMood.thinking => (1.5, 1.15, 1.0, 0.0),
+      OrbMood.done => (0.6, 1.0 + 0.55 * math.exp(-2.2 * held), 0.0, 0.0),
+      OrbMood.unsure => (0.6, 0.9, 0.0, math.exp(-1.5 * held)),
     };
-    final ease = 1 - math.exp(-dt * 6);
-    double toward(double from, double to) => from + (to - from) * ease;
+    // Shapes ease slower than light and eyes.
+    final shape = 1 - math.exp(-5 * dt), light = 1 - math.exp(-7 * dt);
+    double toward(double a, double b, double e) => a + (b - a) * e;
     final l = _look;
     l.t += dt * speed;
-    l.idle = toward(l.idle, m == OrbMood.idle || m == OrbMood.unsure ? 1 : 0);
-    l.band = toward(l.band, m == OrbMood.listening ? 1 : 0);
-    l.even = toward(l.even, m == OrbMood.thinking ? 1 : 0);
-    l.globe = toward(l.globe, m == OrbMood.done ? 1 : 0);
-    final sum = l.idle + l.band + l.even + l.globe;
+    for (var i = 0; i < _lines; i++) {
+      final from = l.lines[i], to = _target(m, i, l.t, level);
+      l.lines[i] = _Line(
+        toward(from.rx, to.rx, shape),
+        toward(from.ry, to.ry, shape),
+        _turnToward(from.turn, to.turn, shape),
+        toward(from.lift, to.lift, shape),
+      );
+    }
     l
-      ..idle /= sum
-      ..band /= sum
-      ..even /= sum
-      ..globe /= sum
-      ..level = toward(l.level, m == OrbMood.listening ? widget.level.clamp(0.0, 1.0) : 0)
-      ..warm = toward(l.warm, m == OrbMood.unsure ? math.exp(-1.5 * held) : 0)
-      ..glow = toward(l.glow, glow)
-      // A green light passes through the globe once, from top to bottom.
-      ..green = m == OrbMood.done && held < 1.4 ? held / 0.7 - 1 : -2;
-    // A short blink every few seconds while idle.
-    final cycle = _clock % 4.6;
-    l.blink = l.idle > 0.6 && cycle > 4.45 ? math.sin((cycle - 4.45) / 0.15 * math.pi) : 0;
+      ..glow = toward(l.glow, glow, light)
+      ..sweep = toward(l.sweep, sweep, light)
+      ..warm = toward(l.warm, warm, light)
+      ..done = m == OrbMood.done ? held : 9;
+    final e = l.eyes, want = _eyesFor(m, _clock);
+    l.eyes = _Eyes(
+      height: toward(e.height, want.height, light),
+      lookX: toward(e.lookX, want.lookX, light),
+      lookY: toward(e.lookY, want.lookY, light),
+      happy: toward(e.happy, want.happy, light),
+      blink: want.blink,
+    );
     setState(() {});
   }
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: widget.size,
-    child: RepaintBoundary(child: CustomPaint(painter: _GlimPainter(widget.still ? _Look() : _look, small: widget.size < 44))),
+    child: RepaintBoundary(child: CustomPaint(painter: _GlimPainter(_look, _clock))),
   );
 }
 
 class _GlimPainter extends CustomPainter {
-  _GlimPainter(this.look, {required this.small})
-    : _key = Object.hash(look.t, look.idle, look.band, look.even, look.globe, look.level, look.warm, look.glow, look.blink, look.green);
+  _GlimPainter(this.look, this.clock);
   final _Look look;
+  final double clock;
 
-  /// A small orb (the top bar): rim and eyes, the lines only faint.
-  final bool small;
-  final int _key;
-
-  static const _rings = 30, _steps = 40;
+  static const _steps = 44;
+  static const _eyeApart = 0.22, _eyeDown = 0.045, _eyeWide = 0.159, _eyeTall = 0.303;
+  static const _eye = Color(0xFFF5F5F7);
 
   Color _ramp(double u) {
     const set = Rc.ramp;
@@ -131,49 +200,23 @@ class _GlimPainter extends CustomPainter {
     return Color.lerp(set[i], set[i + 1], p - i)!;
   }
 
-  /// Ring [i] as a centre offset, its two radii and its turn, mixed from the four arrangements.
-  (double, double, double, double) _shape(int i, double r) {
-    final t = look.t;
-    final own = 0.75 + 0.5 * ((i * 0.618) % 1);
-    // Idle: each ring at its own tilt and pace.
-    final tilt = i / _rings * math.pi + t * 0.2 * own;
-    final idle = (0.0, r, r * math.cos(tilt), 0.5 * math.sin(i * 1.7 + t * 0.26 * own));
-    // Listening: one level band, as tall as the voice is loud.
-    final band = (0.0, r, r * (0.05 + 0.28 * look.level + 0.03 * math.sin(i * 0.9 + t * 3)), 0.03 * math.sin(i + t));
-    // Thinking: an even pattern turning together.
-    final even = (0.0, r, r * 0.4, i / _rings * math.pi + t * 0.9);
-    // Done: a calm globe of level lines.
-    final lat = -1.3 + 2.6 * i / (_rings - 1);
-    final globe = (r * math.sin(lat), r * math.cos(lat), r * math.cos(lat) * 0.13, 0.0);
-    double mix(double Function((double, double, double, double)) of) =>
-        of(idle) * look.idle + of(band) * look.band + of(even) * look.even + of(globe) * look.globe;
-    return (mix((s) => s.$1), mix((s) => s.$2), mix((s) => s.$3), mix((s) => s.$4));
-  }
-
-  Path _ring(int i, Offset c, double r) {
-    final (cy, rx, ry, turn) = _shape(i, r);
+  Path _path(_Line l, Offset c, double r) {
+    final cs = math.cos(l.turn), sn = math.sin(l.turn);
     final path = Path();
     for (var k = 0; k <= _steps; k++) {
       final a = k / _steps * math.pi * 2;
-      final wobble = 1 + 0.03 * look.idle * math.sin(a * 3 + i + look.t * 0.8);
-      final x = math.cos(a) * rx * wobble, y = math.sin(a) * ry;
-      final p = Offset(c.dx + x * math.cos(turn) - y * math.sin(turn), c.dy + cy + x * math.sin(turn) + y * math.cos(turn));
+      final x = math.cos(a) * l.rx, y = math.sin(a) * l.ry;
+      final p = Offset(c.dx + (x * cs - y * sn) * r, c.dy + (x * sn + y * cs + l.lift) * r);
       k == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
     }
     return path..close();
   }
 
-  void _haze(Canvas canvas, Offset c, Color color, double alpha, double radius) {
-    final reach = radius * 1.4;
-    canvas.drawCircle(
-      c,
-      reach,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [color.withValues(alpha: alpha * 0.6), color.withValues(alpha: alpha * 0.35), color.withValues(alpha: 0)],
-          stops: const [0, 0.4, 1],
-        ).createShader(Rect.fromCircle(center: c, radius: reach)),
-    );
+  /// How green line [i] is while a done answer is [held] seconds old: one band passing down.
+  double _green(int i, double held) {
+    final y = (i - (_lines - 1) / 2) / (_lines / 2);
+    final pass = -1.4 + 2.8 * held;
+    return (i % 3 == 0 ? 0.85 : 0.35) * math.exp(-math.pow((y - pass) / 0.3, 2));
   }
 
   Paint _pen(double w, Color c, double a) => Paint()
@@ -182,71 +225,133 @@ class _GlimPainter extends CustomPainter {
     ..strokeCap = StrokeCap.round
     ..color = c.withValues(alpha: a.clamp(0.0, 1.0));
 
+  void _haze(Canvas canvas, Offset c, Color color, double alpha, double radius) {
+    final reach = radius * 1.4;
+    canvas.drawCircle(
+      c,
+      reach,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            color.withValues(alpha: alpha * 0.6),
+            color.withValues(alpha: alpha * 0.35),
+            color.withValues(alpha: 0),
+          ],
+          stops: const [0, 0.4, 1],
+        ).createShader(Rect.fromCircle(center: c, radius: reach)),
+    );
+  }
+
+  void _rim(Canvas canvas, Offset c, double r, double glow) {
+    const light = -0.75 * math.pi;
+    final rect = Rect.fromCircle(center: c, radius: r);
+    final thin = (r * 0.08).clamp(0.6, 1.2), halo = (r * 0.28).clamp(1.6, 4.0);
+    final violet = Rc.ramp.last;
+    canvas.drawCircle(c, r, _pen(halo, violet, 0.12 * glow));
+    canvas.drawCircle(c, r, _pen(thin, violet, 0.5 * glow));
+    final lit = Color.lerp(_ramp(0.15 + 0.35 * (0.5 - 0.5 * math.cos(look.t * 0.04))), Colors.white, 0.35)!;
+    for (final (span, a) in const [(1.3, 0.22), (0.85, 0.28), (0.45, 0.34)]) {
+      canvas.drawArc(rect, light - span, span * 2, false, _pen(halo, lit, a * 0.4 * glow));
+      canvas.drawArc(rect, light - span, span * 2, false, _pen(thin, lit, a * glow));
+    }
+    canvas.drawArc(rect, light + math.pi - 0.6, 1.2, false, _pen(thin, Rc.pink, 0.3 * glow));
+  }
+
   void _eyes(Canvas canvas, Offset c, double r) {
-    final white = Paint()..color = const Color(0xFFF5F5F7);
-    final glow = Paint()
-      ..color = Colors.white.withValues(alpha: 0.35)
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.05);
-    // Open eyes: tall while listening, small while thinking; the blink squeezes them shut.
-    final open = 1 - look.globe;
-    if (open > 0.02) {
-      final w = r * (0.15 * look.idle + 0.12 * look.band + 0.14 * look.even + 0.14 * look.globe);
-      final h = r * (0.34 * look.idle + 0.40 * look.band + 0.22 * look.even + 0.3 * look.globe) * (1 - 0.85 * look.blink);
-      for (final side in const [-1.0, 1.0]) {
-        final rect = RRect.fromRectAndRadius(Rect.fromCenter(center: c + Offset(side * r * 0.2, 0), width: w, height: h), Radius.circular(w * 0.45));
-        canvas.drawRRect(rect.inflate(r * 0.02), glow..color = Colors.white.withValues(alpha: 0.35 * open));
-        canvas.drawRRect(rect, white..color = const Color(0xFFF5F5F7).withValues(alpha: open));
+    final e = look.eyes;
+    final open = 1 - e.happy;
+    if (open > 0.01) {
+      final h = _eyeTall * e.height * (1 - 0.9 * e.blink);
+      final corner = math.min(_eyeWide * 0.3, h / 2);
+      for (final x in const [-_eyeApart, _eyeApart]) {
+        final rect = Rect.fromLTWH(c.dx + (x - _eyeWide / 2 + e.lookX) * r, c.dy + (_eyeDown - h / 2 + e.lookY) * r, _eyeWide * r, h * r);
+        canvas.drawRRect(RRect.fromRectAndRadius(rect, Radius.circular(corner * r)), Paint()..color = _eye.withValues(alpha: open));
       }
     }
-    // Done: smiling block eyes, each a small caret of three squares.
-    if (look.globe > 0.02) {
-      final s = r * 0.075;
-      for (final side in const [-1.0, 1.0]) {
-        final e = c + Offset(side * r * 0.2, 0);
-        for (final (dx, dy) in const [(-1.0, 0.5), (0.0, -0.5), (1.0, 0.5)]) {
-          canvas.drawRect(Rect.fromCenter(center: e + Offset(dx * s, dy * s), width: s, height: s), white..color = const Color(0xFFF5F5F7).withValues(alpha: look.globe));
+    if (e.happy > 0.01) {
+      // Pleased: each eye a little chevron of three cells.
+      const s = _eyeWide * 0.56;
+      for (final x in const [-_eyeApart, _eyeApart]) {
+        for (final (dx, dy) in const [(-1.5, 0.35), (-0.5, -0.65), (0.5, 0.35)]) {
+          final rect = Rect.fromLTWH(c.dx + (x + dx * s) * r, c.dy + (_eyeDown + dy * s) * r, s * r, s * r);
+          canvas.drawRRect(RRect.fromRectAndRadius(rect, Radius.circular(s * r * 0.18)), Paint()..color = _eye.withValues(alpha: e.happy));
         }
       }
+    }
+  }
+
+  /// Below 32 px: the brand icon (24 grid): a gradient ring, two crossed lines turning slowly,
+  /// a black middle and the two eyes.
+  void _icon(Canvas canvas, Offset c, double side) {
+    final s = side / 24;
+    final r = 9.25 * s;
+    final aqua = Rc.ramp[1], violet = Rc.ramp.last;
+    final turn = 0.56 + look.t * 0.05;
+    for (final (k, col) in [(1.0, aqua), (-1.0, violet)]) {
+      canvas.drawPath(_path(_Line(1, 3.6 / 9.25, k * turn, 0), c, r), _pen(s, col, 0.8));
+    }
+    const pieces = 16;
+    for (var k = 0; k < pieces; k++) {
+      final a0 = k / pieces * math.pi * 2, a1 = (k + 1) / pieces * math.pi * 2;
+      final mid = (a0 + a1) / 2;
+      final u = 0.5 + 0.23 * (math.cos(mid) + math.sin(mid));
+      final col = u < 0.55 ? Color.lerp(aqua, violet, u / 0.55)! : Color.lerp(violet, Rc.pink, (u - 0.55) / 0.45)!;
+      canvas.drawArc(Rect.fromCircle(center: c, radius: r), a0, a1 - a0 + 0.02, false, _pen(1.5 * s, col, 0.95)..strokeCap = StrokeCap.butt);
+    }
+    final middle = c + Offset(0, 0.4 * s);
+    canvas.drawCircle(middle, 5.6 * s, Paint()..color = Colors.black);
+    final e = look.eyes;
+    final h = 4.8 * s * e.height * (1 - 0.9 * e.blink);
+    for (final x in const [-2.3, 2.3]) {
+      final rect = Rect.fromLTWH(c.dx + (x - 1.1) * s, middle.dy - h / 2, 2.2 * s, h);
+      canvas.drawRRect(RRect.fromRectAndRadius(rect, Radius.circular(0.7 * s)), Paint()..color = _eye);
     }
   }
 
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
+    if (size.shortestSide < 32) return _icon(canvas, c, size.shortestSide);
     final r = size.shortestSide * 0.4;
     final glow = math.min(look.glow, 1.6);
     final aqua = Rc.ramp[1];
-    _haze(canvas, c, Rc.ramp.last, 0.5 * glow, r * 2.0);
-    _haze(canvas, c + Offset(-r * 0.4, -r * 0.4), aqua, 0.25 * glow, r * 1.15);
-    _haze(canvas, c + Offset(r * 0.35, r * 0.45), Rc.pink, 0.18 * glow, r * 1.0);
-    // Dark inside, so the eyes read on the light theme too.
-    canvas.drawCircle(c, r * 1.02, Paint()..color = const Color(0xF2050507));
+    // Soft light behind the sphere: violet all round, aqua where the light falls, pink low on the other side.
+    _haze(canvas, c, Rc.ramp.last, 0.55 * glow, r * 2.0);
+    _haze(canvas, c + Offset(-r * 0.4, -r * 0.4), aqua, 0.3 * glow, r * 1.15);
+    _haze(canvas, c + Offset(r * 0.35, r * 0.45), Rc.pink, 0.2 * glow, r * 1.0);
     final t = look.t;
-    for (var i = 0; i < _rings; i++) {
+    for (var i = 0; i < _lines; i++) {
       final accent = i % 5 == 0;
-      var color = accent ? Rc.pink : _ramp((i / _rings + t * 0.02) % 1);
+      var color = accent ? Rc.pink : _ramp((i / _lines + t * 0.02) % 1);
+      if (look.done < 3) color = Color.lerp(color, Rc.n1, _green(i, look.done).clamp(0.0, 1.0))!;
       if (look.warm > 0.01) color = Color.lerp(color, Rc.amber, 0.6 * look.warm)!;
-      if (look.green >= -1.2) {
-        final y = math.sin(-1.3 + 2.6 * i / (_rings - 1));
-        final pass = math.exp(-math.pow((y - look.green) / 0.28, 2)) * look.globe;
-        color = Color.lerp(color, Rc.n1, pass.clamp(0.0, 1.0))!;
+      final pulse = math.pow(0.5 + 0.5 * math.sin(t * 0.7 + i * 0.9), 3);
+      // Thinking: a light running round, brightest on the lines it passes.
+      final sweep = look.sweep * math.pow(0.5 + 0.5 * math.sin(t * 2.4 - i * 0.42), 6);
+      final alpha = math.min(1.0, (0.2 + 0.36 * pulse) * look.glow + 0.45 * sweep).toDouble();
+      final core = Color.lerp(color, Colors.white, 0.12 + 0.4 * sweep)!;
+      final path = _path(look.lines[i], c, r);
+      if (accent) {
+        canvas.drawPath(path, _pen(4.4, color, alpha * 0.077));
+        canvas.drawPath(path, _pen(3.6, color, alpha * 0.2));
       }
-      final pulse = math.pow(0.5 + 0.5 * math.sin(t * 0.7 + i * 0.9), 3) * look.idle;
-      final alpha = math.min(1.0, (0.28 + 0.3 * pulse + 0.2 * (1 - look.idle)) * look.glow) * (small ? 0.45 : 1);
-      final path = _ring(i, c, r);
-      if (accent && !small) canvas.drawPath(path, _pen(3.2, color, alpha * 0.18));
-      canvas.drawPath(path, _pen(small ? 0.6 : 0.9, color, alpha));
+      canvas.drawPath(path, _pen(0.8, core, alpha));
     }
-    // The rim: a violet line all round, lit from the top left.
-    final rect = Rect.fromCircle(center: c, radius: r * 1.05);
-    final rim = small ? 1.6 : 1.1;
-    canvas.drawCircle(c, r * 1.05, _pen(rim * 3, Rc.ramp.last, 0.14 * glow));
-    canvas.drawCircle(c, r * 1.05, _pen(rim, Rc.ramp.last, 0.7 * glow));
-    canvas.drawArc(rect, -0.75 * math.pi - 0.9, 1.8, false, _pen(rim, Color.lerp(aqua, Colors.white, 0.3)!, 0.6 * glow));
-    canvas.drawArc(rect, 0.25 * math.pi - 0.6, 1.2, false, _pen(rim, Rc.pink, 0.45 * glow));
+    _rim(canvas, c, r * 1.05, glow);
+    // A dark veil behind the eyes, soft at its edge, so they read over any line.
+    final veil = c + Offset(0, r * 0.03);
+    canvas.drawCircle(
+      veil,
+      r * 0.72,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [Colors.black.withValues(alpha: 0.82), Colors.black.withValues(alpha: 0.82), Colors.black.withValues(alpha: 0)],
+          stops: const [0, 0.42 / 0.72, 1],
+        ).createShader(Rect.fromCircle(center: veil, radius: r * 0.72)),
+    );
     _eyes(canvas, c, r);
   }
 
   @override
-  bool shouldRepaint(_GlimPainter old) => old._key != _key || old.small != small;
+  bool shouldRepaint(_GlimPainter old) => true;
 }
