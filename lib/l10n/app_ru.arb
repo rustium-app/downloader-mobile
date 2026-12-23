@@ -468,5 +468,7 @@
   "computerNoAnswer": "Компьютер не ответил. Он в той же сети Wi-Fi и Rustium Downloader открыт?",
   "computerForgotten": "Компьютер больше не знает этот телефон. Подключите его снова.",
   "computerNeedsNewer": "Чтобы пользоваться этим, обновите Rustium Downloader на компьютере.",
-  "computerNotACode": "Это не код подключения Rustium."
+  "computerNotACode": "Это не код подключения Rustium.",
+  "computerPhoneTooOld": "Обновите Rustium Downloader на этом телефоне, чтобы подключить его к этому компьютеру.",
+  "computerRememberHint": "Чтобы подключение сохранилось после закрытия Rustium Downloader на компьютере, перед сканированием отметьте там «Запомнить этот телефон»."
 }

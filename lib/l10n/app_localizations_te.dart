@@ -1751,4 +1751,12 @@ class AppLocalizationsTe extends AppLocalizations {
 
   @override
   String get computerNotACode => 'ఇది Rustium జత కోడ్ కాదు.';
+
+  @override
+  String get computerPhoneTooOld =>
+      'ఈ కంప్యూటర్‌తో జత చేయడానికి ఈ ఫోన్‌లో Rustium Downloaderను అప్‌డేట్ చేయండి.';
+
+  @override
+  String get computerRememberHint =>
+      'కంప్యూటర్‌లో Rustium Downloader మూసిన తర్వాత కూడా జత ఉండాలంటే, స్కాన్ చేసే ముందు అక్కడ \"ఈ ఫోన్‌ను గుర్తుంచుకో\" టిక్ చేయండి.';
 }

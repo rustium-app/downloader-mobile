@@ -2252,5 +2252,9 @@
   "computerNeedsNewer": "Update Rustium Downloader on the computer to use this.",
   "@computerNeedsNewer": {"description": "Your computer: the computer runs an older Rustium Downloader without the phone link."},
   "computerNotACode": "This is not a Rustium pairing code.",
-  "@computerNotACode": {"description": "Your computer: the scanned or pasted text is not a pairing code."}
+  "@computerNotACode": {"description": "Your computer: the scanned or pasted text is not a pairing code."},
+  "computerPhoneTooOld": "Update Rustium Downloader on this phone to pair with this computer.",
+  "@computerPhoneTooOld": {"description": "Your computer: the pairing code is a newer link version than this app understands."},
+  "computerRememberHint": "To keep the pairing after Rustium Downloader closes on the computer, tick Remember this phone there before you scan.",
+  "@computerRememberHint": {"description": "Your computer: under the pairing steps. 'Remember this phone' is a tick box under the computer's QR code."}
 }

@@ -1748,4 +1748,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get computerNotACode => 'यह Rustium का पेयरिंग कोड नहीं है।';
+
+  @override
+  String get computerPhoneTooOld =>
+      'इस कंप्यूटर से पेयर करने के लिए इस फ़ोन पर Rustium Downloader अपडेट करें।';
+
+  @override
+  String get computerRememberHint =>
+      'कंप्यूटर पर Rustium Downloader बंद होने के बाद भी पेयरिंग बनाए रखने के लिए, स्कैन करने से पहले वहाँ \"इस फ़ोन को याद रखें\" पर टिक करें।';
 }

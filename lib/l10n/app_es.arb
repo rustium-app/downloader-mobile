@@ -468,5 +468,7 @@
   "computerNoAnswer": "La computadora no respondió. ¿Está en el mismo Wi-Fi y con Rustium Downloader abierto?",
   "computerForgotten": "La computadora ya no reconoce este teléfono. Vuelve a vincularlo.",
   "computerNeedsNewer": "Actualiza Rustium Downloader en la computadora para usar esto.",
-  "computerNotACode": "Esto no es un código de vinculación de Rustium."
+  "computerNotACode": "Esto no es un código de vinculación de Rustium.",
+  "computerPhoneTooOld": "Actualiza Rustium Downloader en este teléfono para vincularlo con esta computadora.",
+  "computerRememberHint": "Para que la vinculación siga después de cerrar Rustium Downloader en la computadora, marca allí Recordar este teléfono antes de escanear."
 }

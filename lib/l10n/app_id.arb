@@ -468,5 +468,7 @@
   "computerNoAnswer": "Komputer tidak menjawab. Apakah komputer di Wi-Fi yang sama dan Rustium Downloader terbuka?",
   "computerForgotten": "Komputer tidak lagi mengenali ponsel ini. Sambungkan lagi.",
   "computerNeedsNewer": "Perbarui Rustium Downloader di komputer untuk memakai ini.",
-  "computerNotACode": "Ini bukan kode sambungan Rustium."
+  "computerNotACode": "Ini bukan kode sambungan Rustium.",
+  "computerPhoneTooOld": "Perbarui Rustium Downloader di ponsel ini untuk menyambungkannya dengan komputer ini.",
+  "computerRememberHint": "Agar sambungan tetap ada setelah Rustium Downloader di komputer ditutup, centang Ingat ponsel ini di sana sebelum memindai."
 }

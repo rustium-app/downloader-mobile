@@ -1693,4 +1693,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get computerNotACode => 'これは Rustium のペアリングコードではありません。';
+
+  @override
+  String get computerPhoneTooOld =>
+      'このパソコンとペアリングするには、このスマートフォンの Rustium Downloader を更新してください。';
+
+  @override
+  String get computerRememberHint =>
+      'パソコンの Rustium Downloader を閉じた後もペアリングを残すには、スキャンする前にパソコンで「このスマートフォンを記憶」にチェックを入れてください。';
 }

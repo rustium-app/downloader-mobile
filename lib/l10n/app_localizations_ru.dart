@@ -1804,4 +1804,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get computerNotACode => 'Это не код подключения Rustium.';
+
+  @override
+  String get computerPhoneTooOld =>
+      'Обновите Rustium Downloader на этом телефоне, чтобы подключить его к этому компьютеру.';
+
+  @override
+  String get computerRememberHint =>
+      'Чтобы подключение сохранилось после закрытия Rustium Downloader на компьютере, перед сканированием отметьте там «Запомнить этот телефон».';
 }

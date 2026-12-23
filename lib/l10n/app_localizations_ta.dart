@@ -1761,4 +1761,12 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get computerNotACode => 'இது Rustium இணைப்புக் குறியீடு அல்ல.';
+
+  @override
+  String get computerPhoneTooOld =>
+      'இந்தக் கணினியுடன் இணைக்க, இந்த ஃபோனில் Rustium Downloader-ஐப் புதுப்பியுங்கள்.';
+
+  @override
+  String get computerRememberHint =>
+      'கணினியில் Rustium Downloader மூடிய பிறகும் இணைப்பு நீடிக்க, ஸ்கேன் செய்யும் முன் அங்கே \"இந்த ஃபோனை நினைவில் வை\" என்பதைத் தேர்வுசெய்யுங்கள்.';
 }

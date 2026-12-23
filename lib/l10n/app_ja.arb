@@ -468,5 +468,7 @@
   "computerNoAnswer": "パソコンから応答がありません。同じ Wi-Fi に接続し、Rustium Downloader を開いていますか？",
   "computerForgotten": "パソコンはこのスマートフォンを認識しなくなりました。もう一度ペアリングしてください。",
   "computerNeedsNewer": "これを使うには、パソコンの Rustium Downloader を更新してください。",
-  "computerNotACode": "これは Rustium のペアリングコードではありません。"
+  "computerNotACode": "これは Rustium のペアリングコードではありません。",
+  "computerPhoneTooOld": "このパソコンとペアリングするには、このスマートフォンの Rustium Downloader を更新してください。",
+  "computerRememberHint": "パソコンの Rustium Downloader を閉じた後もペアリングを残すには、スキャンする前にパソコンで「このスマートフォンを記憶」にチェックを入れてください。"
 }

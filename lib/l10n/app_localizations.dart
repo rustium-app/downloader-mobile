@@ -2937,6 +2937,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is not a Rustium pairing code.'**
   String get computerNotACode;
+
+  /// Your computer: the pairing code is a newer link version than this app understands.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Rustium Downloader on this phone to pair with this computer.'**
+  String get computerPhoneTooOld;
+
+  /// Your computer: under the pairing steps. 'Remember this phone' is a tick box under the computer's QR code.
+  ///
+  /// In en, this message translates to:
+  /// **'To keep the pairing after Rustium Downloader closes on the computer, tick Remember this phone there before you scan.'**
+  String get computerRememberHint;
 }
 
 class _AppLocalizationsDelegate

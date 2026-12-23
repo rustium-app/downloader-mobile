@@ -1745,4 +1745,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get computerNotACode => 'This is not a Rustium pairing code.';
+
+  @override
+  String get computerPhoneTooOld =>
+      'Update Rustium Downloader on this phone to pair with this computer.';
+
+  @override
+  String get computerRememberHint =>
+      'To keep the pairing after Rustium Downloader closes on the computer, tick Remember this phone there before you scan.';
 }

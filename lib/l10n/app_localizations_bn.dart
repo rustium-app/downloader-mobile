@@ -1746,4 +1746,12 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get computerNotACode => 'এটি Rustium-এর পেয়ারিং কোড নয়।';
+
+  @override
+  String get computerPhoneTooOld =>
+      'এই কম্পিউটারের সঙ্গে পেয়ার করতে এই ফোনে Rustium Downloader আপডেট করুন।';
+
+  @override
+  String get computerRememberHint =>
+      'কম্পিউটারে Rustium Downloader বন্ধ হওয়ার পরও পেয়ারিং রাখতে, স্ক্যান করার আগে সেখানে \"এই ফোনটি মনে রাখুন\" টিক দিন।';
 }

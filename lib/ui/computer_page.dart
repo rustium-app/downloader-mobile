@@ -105,6 +105,7 @@ class _ComputerPageState extends State<ComputerPage> {
     if (t.contains('did not answer') || t.contains('Cannot find') || t.contains('os error')) return l.computerNoAnswer;
     if (t.contains('no longer knows this phone')) return l.computerForgotten;
     if (t.contains('Update Rustium Downloader on the computer')) return l.computerNeedsNewer;
+    if (t.contains('Update Rustium Downloader on this phone')) return l.computerPhoneTooOld;
     if (t.contains('not a Rustium pairing code') || t.contains('The code has no')) return l.computerNotACode;
     return t;
   }
@@ -204,7 +205,8 @@ class _ComputerPageState extends State<ComputerPage> {
             ),
           ),
         ),
-      const SizedBox(height: 6),
+      Text(context.l.computerRememberHint, style: txt(12, color: Rc.muted)),
+      const SizedBox(height: 14),
       Text(context.l.computerPastePairingLink, style: txt(12.5, color: Rc.soft)),
       const SizedBox(height: 8),
       _field(_pair, 'rustium://pair?...', 'link', () => _pairWith(_pair.text)),

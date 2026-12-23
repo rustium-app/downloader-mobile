@@ -468,5 +468,7 @@
   "computerNoAnswer": "కంప్యూటర్ స్పందించలేదు. అది అదే Wi-Fiలో ఉందా, Rustium Downloader తెరిచి ఉందా?",
   "computerForgotten": "కంప్యూటర్‌కు ఈ ఫోన్ ఇక తెలియదు. మళ్లీ జత చేయండి.",
   "computerNeedsNewer": "దీన్ని వాడేందుకు కంప్యూటర్‌లో Rustium Downloaderను అప్‌డేట్ చేయండి.",
-  "computerNotACode": "ఇది Rustium జత కోడ్ కాదు."
+  "computerNotACode": "ఇది Rustium జత కోడ్ కాదు.",
+  "computerPhoneTooOld": "ఈ కంప్యూటర్‌తో జత చేయడానికి ఈ ఫోన్‌లో Rustium Downloaderను అప్‌డేట్ చేయండి.",
+  "computerRememberHint": "కంప్యూటర్‌లో Rustium Downloader మూసిన తర్వాత కూడా జత ఉండాలంటే, స్కాన్ చేసే ముందు అక్కడ \"ఈ ఫోన్‌ను గుర్తుంచుకో\" టిక్ చేయండి."
 }

@@ -468,5 +468,7 @@
   "computerNoAnswer": "Der Computer antwortet nicht. Ist er im selben WLAN und ist Rustium Downloader geöffnet?",
   "computerForgotten": "Der Computer kennt dieses Handy nicht mehr. Kopple es erneut.",
   "computerNeedsNewer": "Aktualisiere Rustium Downloader auf dem Computer, um das zu nutzen.",
-  "computerNotACode": "Das ist kein Rustium-Kopplungscode."
+  "computerNotACode": "Das ist kein Rustium-Kopplungscode.",
+  "computerPhoneTooOld": "Aktualisiere Rustium Downloader auf diesem Handy, um es mit diesem Computer zu koppeln.",
+  "computerRememberHint": "Damit die Kopplung bleibt, wenn Rustium Downloader auf dem Computer geschlossen wird, hake dort vor dem Scannen „Dieses Handy merken“ an."
 }

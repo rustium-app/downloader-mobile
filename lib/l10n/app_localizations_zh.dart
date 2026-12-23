@@ -1679,4 +1679,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get computerNotACode => '这不是 Rustium 配对码。';
+
+  @override
+  String get computerPhoneTooOld => '请更新这部手机上的 Rustium Downloader，才能与这台电脑配对。';
+
+  @override
+  String get computerRememberHint =>
+      '若想在电脑上的 Rustium Downloader 关闭后仍保留配对，请在扫描前在电脑上勾选“记住这部手机”。';
 }

@@ -1753,4 +1753,12 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get computerNotACode =>
       'Esto no es un código de vinculación de Rustium.';
+
+  @override
+  String get computerPhoneTooOld =>
+      'Actualiza Rustium Downloader en este teléfono para vincularlo con esta computadora.';
+
+  @override
+  String get computerRememberHint =>
+      'Para que la vinculación siga después de cerrar Rustium Downloader en la computadora, marca allí Recordar este teléfono antes de escanear.';
 }

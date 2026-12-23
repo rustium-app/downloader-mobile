@@ -1748,4 +1748,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get computerNotACode => 'Bu bir Rustium eşleme kodu değil.';
+
+  @override
+  String get computerPhoneTooOld =>
+      'Bu bilgisayarla eşlemek için bu telefondaki Rustium Downloader\'ı güncelleyin.';
+
+  @override
+  String get computerRememberHint =>
+      'Bilgisayarda Rustium Downloader kapandıktan sonra da eşleme kalsın diye, taramadan önce orada Bu telefonu hatırla kutusunu işaretleyin.';
 }

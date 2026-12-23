@@ -1758,4 +1758,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get computerNotACode => 'Das ist kein Rustium-Kopplungscode.';
+
+  @override
+  String get computerPhoneTooOld =>
+      'Aktualisiere Rustium Downloader auf diesem Handy, um es mit diesem Computer zu koppeln.';
+
+  @override
+  String get computerRememberHint =>
+      'Damit die Kopplung bleibt, wenn Rustium Downloader auf dem Computer geschlossen wird, hake dort vor dem Scannen „Dieses Handy merken“ an.';
 }

@@ -3,7 +3,8 @@
 //!
 //! Protocol (version 1, plain HTTP on the home network, JSON bodies):
 //! - Pairing: the computer shows a QR code holding
-//!   `rustium://pair?host=192.168.1.24:8201&key=<secret>&name=<computer name>`.
+//!   `rustium://pair?v=1&host=192.168.1.24:8201&key=<secret>&name=<computer name>`. `v` is the
+//!   link's version (missing: 1). A higher one needs a newer phone app (v=2 will be encrypted).
 //! - Every request carries the header `X-Rustium-Key: <secret>`; a wrong key gets 401.
 //! - `GET  /remote/v1/status` returns
 //!   `{"name": str, "down": int, "up": int, "items": [{"id": int, "name": str, "state": str,
@@ -112,7 +113,7 @@ pub fn computer_from_link(link: String) -> anyhow::Result<Computer> {
     let query = link
         .strip_prefix("rustium://pair?")
         .ok_or_else(|| anyhow::anyhow!("This is not a Rustium pairing code"))?;
-    let (mut host, mut key, mut name) = (None, None, None);
+    let (mut host, mut key, mut name, mut version) = (None, None, None, None);
     for pair in query.split('&') {
         let (k, v) = pair.split_once('=').unwrap_or((pair, ""));
         let v = unescape(v);
@@ -120,8 +121,13 @@ pub fn computer_from_link(link: String) -> anyhow::Result<Computer> {
             "host" => host = Some(v),
             "key" => key = Some(v),
             "name" => name = Some(v),
+            "v" => version = Some(v),
             _ => {}
         }
+    }
+    // A newer link than this app speaks: ask for an update instead of trying plain HTTP.
+    if version.map_or(1, |v| v.trim().parse::<u32>().unwrap_or(u32::MAX)) > 1 {
+        anyhow::bail!("Update Rustium Downloader on this phone to pair with this computer");
     }
     let host = host.filter(|h| valid_host(h)).ok_or_else(|| anyhow::anyhow!("The code has no computer address"))?;
     let key = key.filter(|k| !k.is_empty() && k.len() <= 128).ok_or_else(|| anyhow::anyhow!("The code has no key"))?;
@@ -287,6 +293,15 @@ mod tests {
         assert_eq!(c.name, "Living room PC");
         assert!(computer_from_link("https://example.com".into()).is_err());
         assert!(computer_from_link("rustium://pair?host=a b&key=k".into()).is_err());
+    }
+
+    #[test]
+    fn newer_links_ask_for_an_update() {
+        let one = computer_from_link("rustium://pair?v=1&host=192.168.1.24:8201&key=k&name=PC".into()).unwrap();
+        assert_eq!(one.host, "192.168.1.24:8201");
+        let two = computer_from_link("rustium://pair?v=2&host=192.168.1.24:8201&key=k".into()).unwrap_err();
+        assert_eq!(two.to_string(), "Update Rustium Downloader on this phone to pair with this computer");
+        assert!(computer_from_link("rustium://pair?v=x&host=192.168.1.24:8201&key=k".into()).is_err());
     }
 
     #[test]

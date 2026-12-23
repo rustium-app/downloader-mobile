@@ -468,5 +468,7 @@
   "computerNoAnswer": "Bilgisayar yanıt vermedi. Aynı Wi-Fi ağında ve Rustium Downloader açık mı?",
   "computerForgotten": "Bilgisayar artık bu telefonu tanımıyor. Yeniden eşleyin.",
   "computerNeedsNewer": "Bunu kullanmak için bilgisayardaki Rustium Downloader'ı güncelleyin.",
-  "computerNotACode": "Bu bir Rustium eşleme kodu değil."
+  "computerNotACode": "Bu bir Rustium eşleme kodu değil.",
+  "computerPhoneTooOld": "Bu bilgisayarla eşlemek için bu telefondaki Rustium Downloader'ı güncelleyin.",
+  "computerRememberHint": "Bilgisayarda Rustium Downloader kapandıktan sonra da eşleme kalsın diye, taramadan önce orada Bu telefonu hatırla kutusunu işaretleyin."
 }

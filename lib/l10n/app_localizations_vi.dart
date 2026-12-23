@@ -1721,4 +1721,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get computerNotACode => 'Đây không phải mã ghép nối của Rustium.';
+
+  @override
+  String get computerPhoneTooOld =>
+      'Hãy cập nhật Rustium Downloader trên điện thoại này để ghép nối với máy tính này.';
+
+  @override
+  String get computerRememberHint =>
+      'Để giữ ghép nối sau khi đóng Rustium Downloader trên máy tính, hãy đánh dấu Ghi nhớ điện thoại này ở đó trước khi quét.';
 }

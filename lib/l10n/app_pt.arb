@@ -468,5 +468,7 @@
   "computerNoAnswer": "O computador não respondeu. Ele está no mesmo Wi-Fi, com o Rustium Downloader aberto?",
   "computerForgotten": "O computador não reconhece mais este celular. Pareie de novo.",
   "computerNeedsNewer": "Atualize o Rustium Downloader no computador para usar isto.",
-  "computerNotACode": "Este não é um código de pareamento do Rustium."
+  "computerNotACode": "Este não é um código de pareamento do Rustium.",
+  "computerPhoneTooOld": "Atualize o Rustium Downloader neste celular para pareá-lo com este computador.",
+  "computerRememberHint": "Para manter o pareamento depois de fechar o Rustium Downloader no computador, marque Lembrar este celular lá antes de escanear."
 }
