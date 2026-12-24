@@ -1,5 +1,7 @@
 # Rustium Downloader for Android and iPhone
 
+The Android app is coming very soon. The iPhone app is planned.
+
 The phone app of [Rustium Downloader](https://github.com/rustium-app/downloader): web downloads and torrents in one list, over Wi-Fi and mobile data at once, with a speed test for each network.
 
 - Each download can come in over Wi-Fi and mobile data together, every connection pinned to its own network (Android).
@@ -10,7 +12,7 @@ The phone app of [Rustium Downloader](https://github.com/rustium-app/downloader)
 
 ## Download from anywhere
 
-The Android app from [rustium.app](https://rustium.app/downloader/) is a video downloader too: paste a link from any of these sites to save its video.
+The Android app from [rustium.app](https://rustium.app/downloader/), coming very soon, is a video downloader too: paste a link from any of these sites to save its video.
 
 <table>
 <tr><td align="center" width="16%"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sites/dark/youtube.svg"><img src=".github/assets/sites/light/youtube.svg" width="28" height="28" alt=""></picture><br><sub>YouTube</sub></td><td align="center" width="16%"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sites/dark/instagram.svg"><img src=".github/assets/sites/light/instagram.svg" width="28" height="28" alt=""></picture><br><sub>Instagram</sub></td><td align="center" width="16%"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sites/dark/facebook.svg"><img src=".github/assets/sites/light/facebook.svg" width="28" height="28" alt=""></picture><br><sub>Facebook</sub></td><td align="center" width="16%"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sites/dark/tiktok.svg"><img src=".github/assets/sites/light/tiktok.svg" width="28" height="28" alt=""></picture><br><sub>TikTok</sub></td><td align="center" width="16%"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sites/dark/x.svg"><img src=".github/assets/sites/light/x.svg" width="28" height="28" alt=""></picture><br><sub>X</sub></td><td align="center" width="16%"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sites/dark/reddit.svg"><img src=".github/assets/sites/light/reddit.svg" width="28" height="28" alt=""></picture><br><sub>Reddit</sub></td></tr>
@@ -27,11 +29,11 @@ The Android app from [rustium.app](https://rustium.app/downloader/) is a video d
 
 | Edition | Where | What it has |
 |---|---|---|
-| `full` | GitHub releases and rustium.app | Web downloads, torrents, video links (through yt-dlp), Wi-Fi plus mobile data, TV |
-| `play` | Google Play | The same without video links |
-| iPhone | | Web downloads through iOS background transfers, AirPlay playback |
+| `full` | rustium.app and GitHub releases, coming very soon | Web downloads, torrents, video links (through yt-dlp), Wi-Fi plus mobile data, TV |
+| `play` | Google Play, later | The same without video links |
+| iPhone | Planned | Web downloads through iOS background transfers, AirPlay playback |
 
-Android 7.0 or later; iPhone with iOS 13 or later.
+Android 7.0 or later. The iPhone app, when it comes, needs iOS 13 or later.
 
 ## How it is made
 
@@ -61,6 +63,6 @@ Bug reports and ideas are welcome as issues. Please report security problems by 
 
 ## Licence
 
-Apache License 2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)). The Rustium name and logos are not part of that licence: see [TRADEMARKS.md](TRADEMARKS.md).
+The code in this repository is under the Apache License 2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)). The full Android download includes youtubedl-android, which is under GPL-3.0, so when it comes out that download as a whole is shared under GPL-3.0, with the GPL-3.0 text and the source of every part beside it. The Rustium name and logos are not part of either licence: see [TRADEMARKS.md](TRADEMARKS.md).
 
 Rust is a trademark of the Rust Foundation. Rustium is an independent project and is not affiliated with or endorsed by the Rust Foundation.
